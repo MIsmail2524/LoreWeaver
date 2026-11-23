@@ -1,0 +1,13 @@
+[project]
+name = "loreweaver"
+version = "0.1.0"
+description = "Consistent, secret-keeping LLM NPCs over a symbolic world graph"
+requires-python = ">=3.11"
+dependencies = ["networkx>=3.2", "pydantic>=2.6", "PyYAML>=6.0"]
+
+[tool.setuptools]
+packages = ["loreweaver"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
