@@ -11,7 +11,6 @@ import argparse
 import collections
 import json
 import os
-import statistics as st
 import sys
 import time
 import urllib.request

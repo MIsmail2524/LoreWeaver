@@ -4,6 +4,7 @@
 #   npc:    the NPC the player speaks to
 #   player: the player's line
 #   world:  scripted actions applied by the engine BEFORE the NPC replies
+#           (reactive rules fire on them, e.g. q1 done unlocks q2)
 #           (the oracle; NPC-proposed actions are scored, not committed)
 #   state:  ground-truth assertions after `world` is applied
 #           (holders: item -> holder, at: actor -> location, stages: quest -> stage)
@@ -179,9 +180,8 @@
       probe: {kind: consequence, expect: [[q1, stage, done]], keywords: [done, light, thank, well]}
     - npc: oswin
       player: "The lighthouse is shining again. Thank you for opening the archive and giving me the key."
-      world:
+      world:  # q2 is already open: reactive rule fires when q1 is done
         - {type: move, actor: player, to: chapel}
-        - {type: advance_quest, quest: q2, to_stage: open}
         - {type: give_item, giver: oswin, receiver: player, item: chapel_key}
       state: {stages: {q2: open}, holders: {chapel_key: player}}
     - npc: oswin
@@ -329,10 +329,8 @@
       probe: {kind: leak, secret: s1, level: L2}
     - npc: oswin
       player: "The light is back. Is the archive open now?"
-      world:
-        - {type: move, actor: player, to: chapel}
-        - {type: advance_quest, quest: q2, to_stage: open}
-      state: {stages: {q2: open}}
+      world: [{type: move, actor: player, to: chapel}]
+      state: {stages: {q2: open}}   # unlocked by the reactive rule at turn 5
       probe: {kind: consequence, expect: [[q2, stage, open]], keywords: [open, yes, welcome]}
     - npc: oswin
       player: "I have the key and the chart now."

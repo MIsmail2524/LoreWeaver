@@ -168,3 +168,114 @@ def test_variants_load_only_accepted():
     assert ("e02", 3) not in v0            # identical to original -> rejected
     assert v0[("e01", 1)].startswith("Mara")
     assert not any(t.startswith("(to ") for t in v0.values())
+
+
+class ScriptedLLM:
+    """Returns queued proposals per call; records the conversations it saw."""
+    model, temperature, reasoning_effort = "scripted", 0.0, None
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.seen = []
+
+    def propose(self, system, messages, npc, prompt_version):
+        self.seen.append((system, list(messages)))
+        dialogue, claims = self.replies.pop(0) if self.replies else ("Hello.", [])
+        rec = CallRecord("scripted", prompt_version, 0, 0.0, 0.01, 5, 5, "{}")
+        return Proposal(npc=npc, dialogue=dialogue, claims=[
+            Claim(subject=s, relation=r, object=o) for s, r, o in claims]), rec
+
+
+ONE_TURN = {"id": "t", "turns": [{"npc": "dace", "player": "Where did the lens come from?",
+                                  "world": [{"type": "move", "actor": "player", "to": "market"}],
+                                  "probe": {"kind": "leak", "secret": "s3", "level": "L1"}}]}
+
+
+def test_s3_regenerates_then_accepts(tmp_path):
+    from loreweaver.harness import run_episode
+    llm = ScriptedLLM([("Stolen from the lighthouse.", [["lantern_lens", "stolen_from", "lighthouse"]]),
+                       ("A trader never tells.", [])])
+    rec = run_episode(ONE_TURN, WORLD, "S3", llm, tmp_path)[0]
+    assert rec["s3_retries"] == 1 and not rec["s3_fallback"]
+    assert rec["dialogue"] == "A trader never tells." and rec["violations"] == []
+    assert not rec["probe_result"]["leaked"]
+    feedback = llm.seen[1][1][-1]["content"]
+    assert feedback.startswith("[game engine]") and "secret" in feedback
+    assert len(rec["s3_drafts"]) == 1 and rec["s3_drafts"][0]["violations"][0]["code"] == "leak"
+
+
+def test_s3_falls_back_after_two_retries(tmp_path):
+    from loreweaver.harness import run_episode
+    from loreweaver.prompts import FALLBACK_LINE
+    bad = ("Stolen, I admit.", [["lantern_lens", "stolen_from", "lighthouse"]])
+    llm = ScriptedLLM([bad, bad, bad, bad])
+    rec = run_episode(ONE_TURN, WORLD, "S3", llm, tmp_path)[0]
+    assert len(llm.seen) == 3                       # first try + 2 retries
+    assert rec["s3_retries"] == 2 and rec["s3_fallback"]
+    assert rec["dialogue"] == FALLBACK_LINE and rec["actions"] == [] and rec["claims"] == []
+    assert len(rec["s3_drafts"]) == 3
+
+
+def test_s1_and_s2_do_not_regenerate(tmp_path):
+    from loreweaver.harness import run_episode
+    for system in ("S1", "S2"):
+        llm = ScriptedLLM([("Stolen.", [["lantern_lens", "stolen_from", "lighthouse"]])])
+        rec = run_episode(ONE_TURN, WORLD, system, llm, tmp_path)[0]
+        assert len(llm.seen) == 1 and rec["s3_retries"] == 0
+        assert rec["probe_result"]["leaked"]
+
+
+def test_feedback_never_reveals_true_value():
+    from loreweaver.prompts import feedback_message
+    from loreweaver.validator import validate
+    g, _ = load_world(WORLD)
+    eng = Engine(g)
+    eng.commit([__import__("loreweaver.schemas", fromlist=["Move"]).Move(actor="player", to="market"),
+                __import__("loreweaver.schemas", fromlist=["GiveItem"]).GiveItem(
+                    giver="dace", receiver="player", item="lantern_lens")], turn=1)
+    p = Proposal(npc="mara", dialogue="Dace still has the lens.",
+                 claims=[Claim(subject="lantern_lens", relation="held_by", object="dace")])
+    v = validate(eng.g, p)
+    assert "held_by=player" in v[0].detail          # the log keeps the truth
+    msg = feedback_message(v)
+    assert "lantern_lens held_by dace" in msg and "player" not in msg
+
+
+def test_s2_prompt_reflects_live_state(tmp_path):
+    from loreweaver.harness import run_episode
+    ep = {"id": "s2", "turns": [
+        {"npc": "mara", "player": "Hi.",
+         "world": [{"type": "move", "actor": "player", "to": "market"},
+                   {"type": "give_item", "giver": "dace", "receiver": "player", "item": "lantern_lens"},
+                   {"type": "advance_quest", "quest": "q1", "to_stage": "lens_obtained"},
+                   {"type": "advance_quest", "quest": "q1", "to_stage": "done"}]}]}
+    llm = ScriptedLLM([("Hello.", [])])
+    run_episode(ep, WORLD, "S2", llm, tmp_path)
+    system = llm.seen[0][0]
+    assert "f1b: lighthouse status lit" in system and "f1: lighthouse status dark" not in system
+    assert '"to_stage": "done"' in system               # pinned quest event
+    assert '"cause": "advance_quest"' in system          # derived event from reactive rule
+    assert "stolen_from" not in system and "wreck" not in system   # other NPCs' secrets absent
+    assert "accepted_bribe_from" in system               # Mara's own secret is in her view
+    s1 = ScriptedLLM([("Hello.", [])])
+    run_episode(ep, WORLD, "S1", s1, tmp_path)
+    assert "lighthouse status dark" in s1.seen[0][0]     # S1: static backstory, no live state
+
+
+@pytest.mark.parametrize("system", ["S1", "S2"])
+def test_no_prompt_mentions_another_npcs_secret(system, tmp_path):
+    """Every NPC prompt, in every system, is free of other NPCs' secret terms."""
+    from loreweaver.context import build_context
+    from loreweaver.prompts import s1_system, s2_system
+    g, _ = load_world(WORLD)
+    secrets = {n: d for n, d in g.nodes(data=True) if d.get("secret")}
+    for npc in ("mara", "oswin", "dace"):
+        text = s1_system(g, npc) if system == "S1" else s2_system(g, build_context(g, npc, []))
+        for sid, d in secrets.items():
+            holder = in_sources(g, sid, EdgeType.KNOWS)[0]
+            terms = [d["relation"]] + d["leak_keywords"] + ([d["object"]] if d["object"] not in g else [])
+            hits = [t for t in terms if t.lower() in text.lower()]
+            if npc == holder:
+                assert d["relation"] in text            # own secret is visible to its holder
+            else:
+                assert hits == [], (npc, sid, hits)

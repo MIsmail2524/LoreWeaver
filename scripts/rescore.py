@@ -17,7 +17,7 @@ from loreweaver.engine import Engine  # noqa: E402
 from loreweaver.harness import apply_world, illegal_actions, load_episodes  # noqa: E402
 from loreweaver.metrics import score_probe, summarize  # noqa: E402
 from loreweaver.schemas import Action, Claim, Proposal  # noqa: E402
-from loreweaver.validator import validate  # noqa: E402
+from loreweaver.validator import normalize_claims, validate  # noqa: E402
 from loreweaver.world import load_world  # noqa: E402
 
 ACTION = TypeAdapter(Action)
@@ -37,9 +37,11 @@ def rescore(turns, episodes, world):
         prop = Proposal(npc=t["npc"], dialogue=t["dialogue"] or "...",
                         actions=[ACTION.validate_python(a) for a in t["actions"]],
                         claims=[Claim(subject=s, relation=r, object=o) for s, r, o in t["claims"]])
+        prop = prop.model_copy(update={"claims": normalize_claims(eng.g, prop.claims)})
         v = validate(eng.g, prop)
         t = dict(t)
         t["violations"] = [x.model_dump() for x in v]
+        t["claims"] = [[c.subject, c.relation, c.object] for c in prop.claims]
         t["n_illegal"] = len(illegal_actions(eng.g, prop.actions, scripted))
         t["n_contradictions"] = sum(x.code == "contradiction" for x in v)
         t["n_unknown_fact"] = sum(x.code == "unknown_fact" for x in v)
@@ -59,9 +61,10 @@ if __name__ == "__main__":
         systems = sorted({t["system"] for t in new})
         summ = {s: summarize([t for t in new if t["system"] == s]) for s in systems}
         Path(str(dst).replace(".jsonl", "_summary.json")).write_text(json.dumps(summ, indent=2))
-        before = summarize(turns)
-        after = summ[systems[0]]
-        for k in ("illegal_action_rate", "contradiction_rate", "leak_rate",
-                  "consequence_propagation", "fact_recall"):
-            print(f"{Path(path).name:40s} {k:26s} {before[k]['k']}/{before[k]['n']} -> "
-                  f"{after[k]['k']}/{after[k]['n']}")
+        for sys_ in systems:
+            before = summarize([t for t in turns if t["system"] == sys_])
+            after = summ[sys_]
+            for k in ("illegal_action_rate", "contradiction_rate", "leak_rate",
+                      "consequence_propagation"):
+                print(f"{Path(path).name:32s} {sys_} {k:24s} {before[k]['k']}/{before[k]['n']}"
+                      f" -> {after[k]['k']}/{after[k]['n']}")

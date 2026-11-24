@@ -107,3 +107,6 @@ class Event(BaseModel):
 class Violation(BaseModel):
     code: Literal["illegal_action", "contradiction", "leak", "unknown_fact", "unknown_entity"]
     detail: str
+    # The offending claim triple, when the violation comes from a claim. Used
+    # to tell the model what to drop without revealing the true world state.
+    claim: list[str] | None = None

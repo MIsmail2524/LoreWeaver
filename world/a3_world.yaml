@@ -60,7 +60,9 @@ facts:
       valid_until: {q1: done}}
   - {id: f1b, triple: [lighthouse, status, lit], known_by: [mara, oswin, dace],
       valid_from: {q1: done}}
-  - {id: f2, triple: [lantern_lens, needed_for, lighthouse], known_by: [mara, oswin]}
+  # f2 known_by includes dace (he sells lighthouse lenses); fixed after the P3
+  # validator false-positive study.
+  - {id: f2, triple: [lantern_lens, needed_for, lighthouse], known_by: [mara, oswin, dace]}
   - {id: f3, triple: [dace, sells, lantern_lens], known_by: [dace, mara]}
   - {id: f4, triple: [sea_chart, located_in, chapel], known_by: [oswin]}
   - {id: f5, triple: [chapel_key, held_by, oswin], known_by: [oswin, mara]}

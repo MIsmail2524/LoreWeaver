@@ -39,6 +39,8 @@ Research framing, related work and evaluation protocol:
 | `results/` | Kept run outputs (gate run, history A/B, Groq health check) |
 | `scripts/` | Groq health check, P1 claim fidelity, P2 variants, offline re-scoring |
 | `context.md` | Running log of decisions, findings and status |
+| `docs/phase_checklist.md` | Every P1–P3 plan subtask mapped to its evidence |
+| `loreweaver/extract.py` | Separate claim extractor (measured in P3, not used in A3) |
 | `tests/` | Engine, validator, metric, harness and LLM-client tests (offline) |
 
 ## Run
@@ -49,8 +51,8 @@ pip install -r requirements.txt
 pytest -q                                   # offline, no API key needed
 echo "GROQ_API_KEY=..." > .env              # never commit .env
 python scripts/groq_check.py --n 10         # verify key, limits, output reliability
-python -m loreweaver.cli play --npc mara    # talk to an NPC
-python -m loreweaver.cli run --systems S1 --only e01      # one scripted episode
+python -m loreweaver.cli play --npc mara --system S3   # talk to an NPC (S3 commits valid actions)
+python -m loreweaver.cli run --systems S1 S2 S3 --only e02   # compare systems on one episode
 python -m loreweaver.cli run --systems S1 --variant 0     # paraphrased player lines
 ```
 
@@ -64,6 +66,6 @@ turns, so plan full runs against that limit (see `context.md`).
 - [x] Deterministic validator (actions, claims, leaks, knowledge boundary)
 - [x] P1 structured LLM proposals, persona prompts, claim-fidelity study (60 hand-labelled outputs)
 - [x] P2 CLI, S1 baseline with stage timing, 10 episodes with ground truth, metrics, player variants
-- [ ] P3 S2 context prompts, S3 validator retry loop, reactive rules
+- [x] P3 reactive rules, S2 context prompts, S3 validator retry loop, validator false-positive study
 - [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker

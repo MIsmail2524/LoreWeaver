@@ -95,6 +95,36 @@ def _apply(g: nx.MultiDiGraph, kind: str, d: dict) -> None:
         raise ValueError(f"unknown event kind {kind}")
 
 
+# ---------- reactive rules (P3) ----------
+# A committed event can trigger derived events. Derived events are logged like
+# any other event (with "cause" = seq of the trigger), so replay applies them
+# directly and never re-runs the rules.
+TRUST_GIFT = 0.1        # an NPC gives the player an item
+TRUST_QUEST_DONE = 0.2  # the player completes an NPC's quest
+
+
+def reactive_rules(g: nx.MultiDiGraph, kind: str, d: dict) -> list[tuple[str, dict]]:
+    derived = []
+    if kind == "give_item" and _node_type(g, d["giver"]) == N.NPC.value \
+            and d["receiver"] == "player":
+        derived.append(("change_trust", {"source": d["giver"], "target": "player",
+                                         "delta": TRUST_GIFT}))
+    if kind == "advance_quest":
+        q = g.nodes[d["quest"]]
+        if d["to_stage"] == q["stages"][-1]:
+            for giver in [u for u, _, k in g.in_edges(d["quest"], keys=True)
+                          if k == E.GIVES.value]:
+                derived.append(("change_trust", {"source": giver, "target": "player",
+                                                 "delta": TRUST_QUEST_DONE}))
+            # Unlock quests that were waiting on this one.
+            for dep in [u for u, _, k in g.in_edges(d["quest"], keys=True)
+                        if k == E.PREREQ.value]:
+                dq = g.nodes[dep]
+                if dq["stage"] == "locked" and dq["stages"][0] == "locked":
+                    derived.append(("advance_quest", {"quest": dep, "to_stage": dq["stages"][1]}))
+    return derived
+
+
 class Engine:
     def __init__(self, graph: nx.MultiDiGraph, log: EventLog | None = None):
         self.initial = copy.deepcopy(graph)
@@ -108,18 +138,36 @@ class Engine:
         problems: list[Violation] = []
         for a in actions:
             v = check_action(scratch, a)
+            # Secret reveals use trust from BEFORE this commit, so a proposal
+            # cannot raise its own trust (change_trust) and then reveal.
+            if isinstance(a, RevealFact) and not v and self.g.nodes.get(a.fact, {}).get("secret") \
+                    and trust(self.g, a.speaker, a.listener) < self.g.graph["reveal_threshold"]:
+                v = [Violation(code="illegal_action",
+                               detail=f"reveal_fact: trust {a.speaker}->{a.listener} too low "
+                                      f"(at turn start) to reveal secret {a.fact}")]
             problems += v
             if not v:
-                _apply(scratch, a.type, a.model_dump(exclude={"type"}))
+                self._apply_with_rules(scratch, a.type, a.model_dump(exclude={"type"}))
         if problems:
             return False, problems
         for a in actions:
-            data = a.model_dump(exclude={"type"})
-            _apply(self.g, a.type, data)
-            self.seq += 1
-            if self.log:
-                self.log.append(Event(seq=self.seq, turn=turn, kind=a.type, data=data))
+            for kind, data in self._apply_with_rules(self.g, a.type,
+                                                     a.model_dump(exclude={"type"})):
+                self.seq += 1
+                if self.log:
+                    self.log.append(Event(seq=self.seq, turn=turn, kind=kind, data=data))
         return True, []
+
+    @staticmethod
+    def _apply_with_rules(g, kind: str, data: dict) -> list[tuple[str, dict]]:
+        """Apply one event and, recursively, the events its rules derive.
+        Returns all applied (kind, data) in order, the trigger first."""
+        _apply(g, kind, data)
+        applied = [(kind, data)]
+        for dk, dd in reactive_rules(g, kind, data):
+            dd = {**dd, "cause": kind}
+            applied += Engine._apply_with_rules(g, dk, dd)
+        return applied
 
     @staticmethod
     def replay(initial: nx.MultiDiGraph, events: list[Event]) -> nx.MultiDiGraph:

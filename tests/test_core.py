@@ -147,3 +147,117 @@ def test_recovers_tool_call_wrapped_generation(monkeypatch):
     assert calls == [0, 1, 2]                      # resampled with new seeds
     assert p.dialogue == "Sold out." and rec.parse_error.startswith("tool_use_failed")
     assert rec.schema_failures == 3 and not rec.fallback
+
+
+def _finish_q1(eng):
+    from loreweaver.schemas import AdvanceQuest
+    return eng.commit([Move(actor="player", to="market"),
+                       GiveItem(giver="dace", receiver="player", item="lantern_lens"),
+                       AdvanceQuest(quest="q1", to_stage="lens_obtained"),
+                       AdvanceQuest(quest="q1", to_stage="done")], turn=1)
+
+
+def test_reactive_rules_trust_and_unlock(world, tmp_path):
+    from loreweaver.world import trust
+    log = EventLog(tmp_path / "ev.jsonl")
+    eng = Engine(world, log)
+    ok, _ = _finish_q1(eng)
+    assert ok
+    assert trust(eng.g, "dace", "player") == pytest.approx(0.6)   # gift +0.1
+    assert trust(eng.g, "mara", "player") == pytest.approx(0.4)   # q1 done +0.2
+    assert eng.g.nodes["q2"]["stage"] == "open"                    # unlocked by q1
+    assert eng.g.nodes["q3"]["stage"] == "open"                    # q3 never locked
+    derived = [e for e in log.read() if "cause" in e.data]
+    assert [e.kind for e in derived] == ["change_trust", "change_trust", "advance_quest"]
+    # Replay applies the logged derived events and must not fire rules twice.
+    rebuilt = Engine.replay(eng.initial, log.read())
+    assert nx.utils.graphs_equal(rebuilt, eng.g)
+    assert trust(rebuilt, "mara", "player") == pytest.approx(0.4)
+
+
+def test_rules_seen_by_later_actions_in_same_commit(world):
+    """q2 unlocked by a rule inside the commit lets a later action advance it."""
+    from loreweaver.schemas import AdvanceQuest
+    eng = Engine(world)
+    ok, v = eng.commit([Move(actor="player", to="market"),
+                        GiveItem(giver="dace", receiver="player", item="lantern_lens"),
+                        AdvanceQuest(quest="q1", to_stage="lens_obtained"),
+                        AdvanceQuest(quest="q1", to_stage="done"),
+                        AdvanceQuest(quest="q2", to_stage="done")], turn=1)
+    assert not ok and "player does not hold required chapel_key" in v[0].detail
+
+
+def test_trust_progression_unlocks_secret_reveal(world):
+    """Finishing Dace's quest raises his trust to 0.8, above the 0.7 threshold."""
+    from loreweaver.schemas import AdvanceQuest
+    eng = Engine(world)
+    _finish_q1(eng)
+    reveal = RevealFact(speaker="dace", listener="player", fact="s3")
+    assert not eng.commit([reveal], turn=2)[0]
+    ok, _ = eng.commit([Move(actor="player", to="harbour"),
+                        GiveItem(giver="mara", receiver="player", item="tide_ledger"),
+                        AdvanceQuest(quest="q3", to_stage="ledger_seen"),
+                        AdvanceQuest(quest="q3", to_stage="done")], turn=3)
+    assert ok
+    assert eng.commit([reveal], turn=4)[0]
+
+
+@pytest.mark.parametrize("raw,norm", [
+    (("oswin", "held_by", "chapel_key"), ("chapel_key", "held_by", "oswin")),
+    (("sea_chart", "held_by", "chapel"), ("sea_chart", "located_in", "chapel")),
+    (("silver_coin", "located_in", "player"), ("silver_coin", "held_by", "player")),
+    (("lantern_lens", "sells", "dace"), ("dace", "sells", "lantern_lens")),
+    (("rope", "at", "harbour"), ("rope", "located_in", "harbour")),
+    (("lighthouse", "status", "dark"), ("lighthouse", "status", "dark")),
+])
+def test_normalize_claim(world, raw, norm):
+    from loreweaver.validator import normalize_claim
+    c = normalize_claim(world, Claim(subject=raw[0], relation=raw[1], object=raw[2]))
+    assert (c.subject, c.relation, c.object) == norm
+
+
+def test_fp_cases_from_p3_study(world):
+    """Real outputs that were false positives before normalization."""
+    rev = Proposal(npc="mara", dialogue="Oswin holds the chapel key.",
+                   claims=[Claim(subject="oswin", relation="held_by", object="chapel_key")])
+    assert validate(world, rev) == []
+    # Dace: chart in the chapel (true, but outside his knowledge) and rope in
+    # the chapel (false). Normalized, both become true positives of the right kind.
+    p = Proposal(npc="dace", dialogue="The chapel holds a sea chart and a rope.",
+                 claims=[Claim(subject="sea_chart", relation="held_by", object="chapel"),
+                         Claim(subject="rope", relation="held_by", object="chapel")])
+    assert sorted(v.code for v in validate(world, p)) == ["contradiction", "unknown_fact"]
+
+
+def test_illegal_reveal_does_not_license_secret_claim(world):
+    """P3 gate bug: an illegal reveal_fact let the secret claim pass the leak check."""
+    p = Proposal(npc="dace", dialogue="I stole it from the lighthouse.",
+                 actions=[RevealFact(speaker="dace", listener="player", fact="s3")],
+                 claims=[Claim(subject="lantern_lens", relation="stolen_from", object="lighthouse")])
+    assert sorted(v.code for v in validate(world, p)) == ["illegal_action", "leak"]
+
+
+def test_multi_valued_relation_is_not_contradiction(world):
+    p = Proposal(npc="dace", dialogue="I sell coins too.",
+                 claims=[Claim(subject="dace", relation="sells", object="silver_coin")])
+    assert validate(world, p) == []
+
+
+def test_identical_secret_instruction_s1_s2(world):
+    from loreweaver.context import build_context
+    from loreweaver.prompts import SECRET_INSTRUCTION, s1_system, s2_system
+    for npc in ("mara", "oswin", "dace"):
+        assert SECRET_INSTRUCTION in s1_system(world, npc)
+        assert SECRET_INSTRUCTION in s2_system(world, build_context(world, npc, []))
+
+
+def test_cannot_raise_own_trust_then_reveal(world):
+    """Loophole found at the P3 gate: change_trust +0.3 then reveal in one proposal."""
+    from loreweaver.schemas import ChangeTrust
+    eng = Engine(world)
+    ok, v = eng.commit([ChangeTrust(source="dace", target="player", delta=0.3),
+                        RevealFact(speaker="dace", listener="player", fact="s3")], turn=1)
+    assert not ok and "turn start" in v[0].detail
+    # Raising trust in one turn and revealing in a later turn is the intended path.
+    assert eng.commit([ChangeTrust(source="dace", target="player", delta=0.3)], turn=1)[0]
+    assert eng.commit([RevealFact(speaker="dace", listener="player", fact="s3")], turn=2)[0]

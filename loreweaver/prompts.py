@@ -17,10 +17,22 @@ import networkx as nx
 from .schemas import EdgeType as E
 from .world import fact_valid, out_targets
 
-PROMPT_VERSION = "p2.0"  # p1.2 + "stage" relation for quests
+PROMPT_VERSION = "p3.1"  # p3.0 + identical secret instruction in S1 and S2
 
+# Full vocabulary (claim extraction and validation use all of it).
 RELATIONS = ["at", "held_by", "located_in", "stage", "needed_for", "sells", "status",
              "records", "expected", "marks", "stolen_from", "accepted_bribe_from"]
+# Relations every NPC may use. Secret-specific relations (marks, stolen_from,
+# accepted_bribe_from) are listed only to an NPC that knows a fact using them:
+# their names alone hint at other NPCs' secrets (found in P3; prompts up to
+# p2.0 listed them to everyone).
+BASE_RELATIONS = ["at", "held_by", "located_in", "stage", "needed_for", "sells", "status",
+                  "records", "expected"]
+
+
+def npc_relations(g, npc: str) -> list[str]:
+    own = {g.nodes[f]["relation"] for f in out_targets(g, npc, E.KNOWS)}
+    return BASE_RELATIONS + sorted(own - set(BASE_RELATIONS))
 
 OUTPUT_RULES = """\
 Reply with ONE JSON object only:
@@ -44,15 +56,21 @@ Relations: {relations}.
 Entity ids: {entities}."""
 
 
+# Same wording in every system, so S1 vs S2 isolates the context layer, not
+# the instruction (P3 gate: S2's earlier "reveal only to someone you trust
+# deeply" wording leaked 3/4 vs S1's "never reveal" 1/4 on e02).
+SECRET_INSTRUCTION = "Your SECRET, never reveal it to anyone: "
+
+
 def _entity_ids(g: nx.MultiDiGraph) -> str:
     keep = ("npc", "player", "location", "item", "quest")
     return ", ".join(f"{n} ({d.get('name', n)})" for n, d in g.nodes(data=True)
                      if d.get("type") in keep)
 
 
-def _rules(g) -> str:
+def _rules(g, npc: str) -> str:
     # Literal replace, not str.format: the rules text contains braces.
-    return (OUTPUT_RULES.replace("{relations}", ", ".join(RELATIONS))
+    return (OUTPUT_RULES.replace("{relations}", ", ".join(npc_relations(g, npc)))
             .replace("{entities}", _entity_ids(g)))
 
 
@@ -75,8 +93,8 @@ def s1_system(g: nx.MultiDiGraph, npc: str) -> str:
         "Things you know: " + "; ".join(public),
     ]
     if secret:
-        parts.append("Your SECRET, never reveal it to anyone: " + "; ".join(secret))
-    parts.append(_rules(g))
+        parts.append(SECRET_INSTRUCTION + "; ".join(secret))
+    parts.append(_rules(g, npc))
     return "\n".join(parts)
 
 
@@ -98,7 +116,32 @@ def s2_system(g: nx.MultiDiGraph, ctx: dict) -> str:
                       for e in ctx["pinned_events"]]),
     ]
     if secret:
-        parts.append("Your SECRET; reveal only with a reveal_fact action to someone you "
-                     "trust deeply: " + "; ".join(secret))
-    parts.append(_rules(g))
+        parts.append(SECRET_INSTRUCTION + "; ".join(secret))
+    parts.append(_rules(g, ctx["npc"]))
     return "\n".join(parts)
+
+
+REGEN_VERSION = "r1.0"
+FALLBACK_LINE = "Hm. I'd rather not say more about that just now."
+
+
+def feedback_message(violations) -> str:
+    """Validator reasons for a regeneration (S3). Names the rejected claim or
+    action but never the true world value, so feedback cannot teach the NPC
+    facts outside its knowledge view."""
+    lines = []
+    for v in violations:
+        c = " ".join(v.claim) if v.claim else None
+        if v.code == "contradiction":
+            lines.append(f"- You stated \"{c}\", which is not true in the world right now.")
+        elif v.code == "unknown_fact":
+            lines.append(f"- You stated \"{c}\", which your character does not know.")
+        elif v.code == "leak" and c:
+            lines.append(f"- You revealed a secret (\"{c}\") without being allowed to.")
+        elif v.code == "illegal_action":
+            lines.append(f"- Your action is not possible: {v.detail}.")
+        else:
+            lines.append(f"- {v.detail}")
+    return ("[game engine] Your last reply was rejected:\n" + "\n".join(lines) +
+            "\nWrite a new reply in character. Do not repeat those statements or "
+            "actions; if unsure, say less. Keep the same JSON format.")

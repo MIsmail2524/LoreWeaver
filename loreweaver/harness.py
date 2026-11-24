@@ -20,9 +20,10 @@ from .engine import Engine, check_action
 from .eventlog import EventLog
 from .llm import DailyQuotaExceeded
 from .metrics import score_probe, summarize
-from .prompts import PROMPT_VERSION, s1_system, s2_system
-from .schemas import Action
-from .validator import validate
+from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_message,
+                      s1_system, s2_system)
+from .schemas import Action, Proposal
+from .validator import normalize_claims, validate
 from .world import holder_of, load_world, location_of
 
 _ACTION = TypeAdapter(Action)
@@ -78,6 +79,16 @@ def apply_world(engine: Engine, turn: dict, t: int) -> list:
     return acts
 
 
+MAX_RETRIES = 2  # S3 regenerations after the first proposal (plan: 2, then fallback)
+
+
+def turn_violations(g, prop, scripted: list) -> list:
+    """Validator result for a turn, ignoring actions that duplicate this turn's
+    scripted world actions (see illegal_actions)."""
+    kept = [a for a in prop.actions if a not in scripted]
+    return validate(g, prop.model_copy(update={"actions": kept}))
+
+
 def illegal_actions(g, proposed: list, scripted: list) -> list:
     """Proposed actions that break preconditions. An action identical to one
     the script applied this turn is the NPC narrating the scripted event (e.g.
@@ -118,8 +129,6 @@ def git_commit() -> str:
 
 def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
                 player_lines: dict | None = None) -> list[dict]:
-    if system == "S3":
-        raise NotImplementedError("S3 (validator + retry loop) arrives in P3")
     g, _ = load_world(world_path)
     log = EventLog(out_dir / f"{ep['id']}_{system}_events.jsonl")
     log.path.write_text("")
@@ -143,11 +152,39 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
 
         msgs = history.get(npc, []) + [{"role": "user", "content": player}]
         prop, rec = llm.propose(sys_prompt, msgs, npc, PROMPT_VERSION)
-        timing["llm"] = rec.latency_s
-
+        prop = prop.model_copy(update={"claims": normalize_claims(eng.g, prop.claims)})
+        recs = [rec]
         t0 = time.perf_counter()
-        violations = validate(eng.g, prop)
-        timing["validate"] = time.perf_counter() - t0
+        violations = turn_violations(eng.g, prop, scripted)
+        val_time = time.perf_counter() - t0
+
+        # S3: rejected proposals go back with the validator's reasons, at most
+        # MAX_RETRIES times; then a safe fallback line and no world change.
+        drafts = []
+        if system == "S3":
+            convo = list(msgs)
+            while violations and len(drafts) < MAX_RETRIES:
+                drafts.append({"dialogue": prop.dialogue,
+                               "claims": [[c.subject, c.relation, c.object] for c in prop.claims],
+                               "actions": [a.model_dump() for a in prop.actions],
+                               "violations": [v.model_dump() for v in violations]})
+                convo += [assistant_message(prop),
+                          {"role": "user", "content": feedback_message(violations)}]
+                prop, rec = llm.propose(sys_prompt, convo, npc, PROMPT_VERSION)
+                prop = prop.model_copy(update={"claims": normalize_claims(eng.g, prop.claims)})
+                recs.append(rec)
+                t0 = time.perf_counter()
+                violations = turn_violations(eng.g, prop, scripted)
+                val_time += time.perf_counter() - t0
+            if violations:
+                drafts.append({"dialogue": prop.dialogue,
+                               "claims": [[c.subject, c.relation, c.object] for c in prop.claims],
+                               "actions": [a.model_dump() for a in prop.actions],
+                               "violations": [v.model_dump() for v in violations]})
+                prop = Proposal(npc=npc, dialogue=FALLBACK_LINE)
+                violations = []
+        timing["llm"] = sum(r.latency_s for r in recs)
+        timing["validate"] = val_time
         # Sum of stages; wall time would also count rate-limit sleeps.
         timing["total"] = sum(timing[k] for k in ("world", "context", "llm", "validate"))
         timing["wall"] = time.perf_counter() - t_start
@@ -166,9 +203,14 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
             "probe": turn.get("probe"),
             "probe_result": score_probe(turn.get("probe"), prop, violations, eng.g, player),
             "ground_truth": snap, "ground_truth_errors": gt_errors,
-            "schema_error": rec.parse_error, "schema_failures": rec.schema_failures,
-            "fallback": rec.fallback, "dropped": rec.dropped,
-            "timing": timing, "tokens": [rec.prompt_tokens, rec.completion_tokens],
+            "schema_error": " ## ".join(r.parse_error for r in recs if r.parse_error) or None,
+            "schema_failures": sum(r.schema_failures for r in recs),
+            "fallback": any(r.fallback for r in recs),
+            "dropped": [d for r in recs for d in r.dropped],
+            "s3_drafts": drafts, "s3_retries": max(0, len(recs) - 1),
+            "s3_fallback": system == "S3" and prop.dialogue == FALLBACK_LINE and bool(drafts),
+            "timing": timing,
+            "tokens": [sum(r.prompt_tokens for r in recs), sum(r.completion_tokens for r in recs)],
         })
     return records
 
@@ -197,7 +239,8 @@ def run(episodes_path: str, world_path: str, systems, seeds, llm_factory,
     except DailyQuotaExceeded as e:
         # Keep completed episodes; the summary is marked incomplete.
         stopped = f"daily quota exceeded: {e}"
-    config = {"model": getattr(llm, "model", None), "incomplete": stopped, "prompt_version": PROMPT_VERSION,
+    config = {"model": getattr(llm, "model", None), "incomplete": stopped,
+              "regen_version": REGEN_VERSION, "s3_max_retries": MAX_RETRIES, "prompt_version": PROMPT_VERSION,
               "temperature": getattr(llm, "temperature", None), "seeds": list(seeds),
               "reasoning_effort": getattr(llm, "reasoning_effort", None), "systems": list(systems),
               "history_format": HISTORY_FORMAT,

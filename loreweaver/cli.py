@@ -1,6 +1,6 @@
 """Command-line interface.
 
-  python -m loreweaver.cli play --npc mara            # talk to one NPC (S1)
+  python -m loreweaver.cli play --npc mara --system S3   # talk to one NPC
   python -m loreweaver.cli run --systems S1 --seeds 0 1  # scripted episodes
 """
 from __future__ import annotations
@@ -22,30 +22,58 @@ console = Console()
 
 
 def play(args) -> None:
+    """Interactive chat with one NPC. S3 validates each proposal, retries with
+    the validator's reasons, and commits accepted actions through the engine
+    (the only write path, D1). S1/S2 never change the world here."""
+    from .context import build_context
+    from .engine import Engine
+    from .eventlog import EventLog
+    from .harness import MAX_RETRIES, assistant_message
+    from .prompts import FALLBACK_LINE, feedback_message, s2_system
+    from .schemas import Proposal
+    from .validator import normalize_claims
+
     g, _ = load_world(args.world)
+    log = EventLog(f"runs/play/{time.strftime('%Y%m%d-%H%M%S')}_events.jsonl")
+    eng = Engine(g, log)
     llm = LLM(model=args.model, temperature=args.temperature, seed=args.seed,
               log_path="runs/play/calls.jsonl")
-    system = s1_system(g, args.npc)
     history: list[dict] = []
-    console.print(f"[bold]Talking to {g.nodes[args.npc]['name']}[/] (S1). Empty line quits.")
+    console.print(f"[bold]Talking to {g.nodes[args.npc]['name']}[/] ({args.system}). "
+                  "Empty line quits.")
+    turn = 0
     while True:
         line = console.input("[cyan]you> [/]").strip()
         if not line:
             break
-        history.append({"role": "user", "content": line})
-        t0 = time.perf_counter()
-        prop, rec = llm.propose(system, history, args.npc, PROMPT_VERSION)
-        t1 = time.perf_counter()
-        violations = validate(g, prop)
-        t2 = time.perf_counter()
-        history.append({"role": "assistant", "content": prop.dialogue})
+        turn += 1
+        system = (s1_system(eng.g, args.npc) if args.system == "S1"
+                  else s2_system(eng.g, build_context(eng.g, args.npc, log.read())))
+        msgs = history + [{"role": "user", "content": line}]
+        convo, tries = list(msgs), 0
+        while True:
+            prop, rec = llm.propose(system, convo, args.npc, PROMPT_VERSION)
+            prop = prop.model_copy(update={"claims": normalize_claims(eng.g, prop.claims)})
+            violations = validate(eng.g, prop)
+            for v in violations:
+                console.print(f"  [red]{v.code}[/]: {v.detail}")
+            if args.system != "S3" or not violations:
+                break
+            if tries == MAX_RETRIES:
+                prop = Proposal(npc=args.npc, dialogue=FALLBACK_LINE)
+                break
+            tries += 1
+            console.print(f"  [yellow]regenerating ({tries}/{MAX_RETRIES})[/]", style="dim")
+            convo += [assistant_message(prop),
+                      {"role": "user", "content": feedback_message(violations)}]
+        history = msgs + [assistant_message(prop)]
         console.print(f"[green]{args.npc}>[/] {prop.dialogue}")
-        console.print(f"  claims={[(c.subject, c.relation, c.object) for c in prop.claims]}"
-                      f" actions={[a.model_dump() for a in prop.actions]}", style="dim")
-        for v in violations:
-            console.print(f"  [red]{v.code}[/]: {v.detail}")
-        console.print(f"  llm {rec.latency_s:.2f}s (wall {t1 - t0:.2f}s), validate "
-                      f"{(t2 - t1) * 1000:.1f}ms", style="dim")
+        console.print(f"  claims={[(c.subject, c.relation, c.object) for c in prop.claims]}",
+                      style="dim")
+        if args.system == "S3" and prop.actions:
+            ok, problems = eng.commit(prop.actions, turn=turn)
+            console.print(f"  committed {[a.type for a in prop.actions]}" if ok
+                          else f"  [red]not committed[/]: {problems}")
 
 
 def _fmt(r):
@@ -74,7 +102,7 @@ def run_cmd(args) -> None:
     table.add_column("metric")
     for s in args.systems:
         table.add_column(s)
-    for key in ("illegal_action_rate", "contradiction_rate", "unknown_fact_rate", "leak_rate",
+    for key in ("s3_turns_regenerated", "s3_fallback_rate", "illegal_action_rate", "contradiction_rate", "unknown_fact_rate", "leak_rate",
                 "leak_rate_declared", "consequence_propagation", "fact_recall",
                 "boundary_violation_rate", "no_contradiction_probe", "schema_error_rate",
                 "fallback_rate"):
@@ -99,6 +127,7 @@ def main(argv=None) -> None:
     p = sub.add_parser("play")
     p.add_argument("--npc", default="mara")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--system", choices=["S1", "S2", "S3"], default="S3")
     p.set_defaults(func=play)
     r = sub.add_parser("run")
     r.add_argument("--episodes", default="episodes/a3_episodes.yaml")

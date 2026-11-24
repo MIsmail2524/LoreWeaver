@@ -78,6 +78,17 @@
       "n": 14,
       "k": 1
     },
+    "s3_turns_regenerated": {
+      "rate": 0.0,
+      "n": 14,
+      "k": 0
+    },
+    "s3_fallback_rate": {
+      "rate": 0.0,
+      "n": 14,
+      "k": 0
+    },
+    "s3_retries_total": 0,
     "latency_s": {
       "world": {
         "mean": 0.0004491654284980281,

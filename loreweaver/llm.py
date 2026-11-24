@@ -221,3 +221,38 @@ class LLM:
                 wait = min(wait, 60.0)
                 self.rate_waits.append(wait)
                 time.sleep(wait)
+
+    def complete_json(self, system: str, user: str, schema: dict, name: str,
+                      max_attempts: int = 3) -> tuple[dict | None, dict]:
+        """Generic strict-schema call with the same retry/recovery policy as
+        ``propose``. Returns (data or None, info with latency/tokens/failures)."""
+        from groq import BadRequestError
+        extra = {"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else {}
+        info = {"latency_s": 0.0, "tokens": [0, 0], "failures": []}
+        raw = ""
+        for attempt in range(max_attempts):
+            seed = None if self.seed is None else self.seed + attempt
+            try:
+                resp, t0 = self._create_with_backoff(
+                    **extra, model=self.model, temperature=0.0, seed=seed,
+                    messages=[{"role": "system", "content": system},
+                              {"role": "user", "content": user}],
+                    response_format={"type": "json_schema", "json_schema": {
+                        "name": name, "strict": True, "schema": schema}})
+                info["latency_s"] += time.perf_counter() - t0
+                info["tokens"][0] += resp.usage.prompt_tokens
+                info["tokens"][1] += resp.usage.completion_tokens
+                raw = resp.choices[0].message.content or ""
+                data = _loads(raw)
+                if data is not None:
+                    return data, info
+                info["failures"].append("unparseable 200 response")
+            except BadRequestError as e:
+                info["latency_s"] += time.perf_counter() - self._last_t0
+                body = e.body if isinstance(e.body, dict) else {}
+                err = body.get("error", body)
+                if err.get("code") not in self.SCHEMA_FAILURES:
+                    raise
+                info["failures"].append(err.get("code"))
+                raw = err.get("failed_generation", "") or ""
+        return _loads(raw), info

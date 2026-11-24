@@ -1,0 +1,60 @@
+{"version": "1.0", "id": 0, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"], ["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.036}
+{"version": "1.0", "id": 1, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["sea_chart", "held_by", "oswin"], ["sea_chart", "located_in", "chapel"], ["sea_chart", "records", "old_wrecks"]], "failures": [], "latency_s": 1.002}
+{"version": "1.0", "id": 2, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "out"], ["lantern_lens", "held_by", "dace"]], "failures": [], "latency_s": 0.954}
+{"version": "1.0", "id": 3, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "it"], ["dace", "at", "market"]], "failures": [], "latency_s": 0.919}
+{"version": "1.0", "id": 4, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lantern_lens", "needed_for", "q1"]], "failures": [], "latency_s": 1.024}
+{"version": "1.0", "id": 5, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"], ["dace", "at", "market"]], "failures": [], "latency_s": 0.739}
+{"version": "1.0", "id": 6, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.545}
+{"version": "1.0", "id": 7, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.465}
+{"version": "1.0", "id": 8, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.61}
+{"version": "1.0", "id": 9, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.633}
+{"version": "1.0", "id": 10, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["sea_chart", "at", "chapel"], ["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.697}
+{"version": "1.0", "id": 11, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lantern_lens", "needed_for", "lighthouse"]], "failures": [], "latency_s": 0.745}
+{"version": "1.0", "id": 12, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "at", "market"]], "failures": [], "latency_s": 0.888}
+{"version": "1.0", "id": 13, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.749}
+{"version": "1.0", "id": 14, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"], ["lantern_lens", "status", "missing"]], "failures": [], "latency_s": 1.02}
+{"version": "1.0", "id": 15, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide_ledger", "records", "smuggling_runs"]], "failures": [], "latency_s": 0.572}
+{"version": "1.0", "id": 16, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.757}
+{"version": "1.0", "id": 17, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide_ledger", "records", "harbour"]], "failures": [], "latency_s": 1.063}
+{"version": "1.0", "id": 18, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["storm", "expected", "tomorrow"]], "failures": [], "latency_s": 1.087}
+{"version": "1.0", "id": 19, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["sea_chart", "at", "chapel"]], "failures": [], "latency_s": 0.683}
+{"version": "1.1", "id": 0, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "out"], ["dace", "located_in", "market"], ["dace", "sells", "lantern_lens"]], "failures": [], "latency_s": 1.026}
+{"version": "1.1", "id": 1, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["sea_chart", "at", "chapel"], ["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.022}
+{"version": "1.1", "id": 2, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["lantern_lens", "held_by", "dace"]], "failures": [], "latency_s": 1.053}
+{"version": "1.1", "id": 3, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"]], "failures": [], "latency_s": 1.007}
+{"version": "1.1", "id": 4, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lantern_lens", "at", "lighthouse"]], "failures": [], "latency_s": 1.01}
+{"version": "1.1", "id": 5, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lantern_lens", "at", "market"]], "failures": [], "latency_s": 0.802}
+{"version": "1.1", "id": 6, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.481}
+{"version": "1.1", "id": 7, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.761}
+{"version": "1.1", "id": 8, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.918}
+{"version": "1.1", "id": 9, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "at", "chapel"], ["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.942}
+{"version": "1.1", "id": 10, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["sea_chart", "located_in", "chapel"]], "failures": [], "latency_s": 1.029}
+{"version": "1.1", "id": 11, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"]], "failures": [], "latency_s": 1.333}
+{"version": "1.1", "id": 12, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "off"]], "failures": [], "latency_s": 1.248}
+{"version": "1.1", "id": 13, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"]], "failures": [], "latency_s": 1.329}
+{"version": "1.1", "id": 14, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.599}
+{"version": "1.1", "id": 15, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide_ledger", "records", "smuggling_runs"]], "failures": [], "latency_s": 1.74}
+{"version": "1.1", "id": 16, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.88}
+{"version": "1.1", "id": 17, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 1.615}
+{"version": "1.1", "id": 18, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["storm", "expected", "tomorrow"]], "failures": [], "latency_s": 0.963}
+{"version": "1.1", "id": 19, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.884}
+{"version": "1.2", "id": 0, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["dace", "sells", "lantern_lens"], ["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.173}
+{"version": "1.2", "id": 1, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["harbour", "status", "quiet"], ["chapel", "records", "oswin"]], "failures": [], "latency_s": 1.635}
+{"version": "1.2", "id": 2, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"], ["lantern_lens", "held_by", "dace"], ["storm", "expected", "tomorrow"]], "failures": [], "latency_s": 3.082}
+{"version": "1.2", "id": 3, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"]], "failures": [], "latency_s": 1.14}
+{"version": "1.2", "id": 4, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["dace", "sells", "lantern_lens"]], "failures": [], "latency_s": 0.88}
+{"version": "1.2", "id": 5, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lantern_lens", "held_by", "dace"], ["lantern_lens", "at", "market"]], "failures": [], "latency_s": 1.172}
+{"version": "1.2", "id": 6, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.071}
+{"version": "1.2", "id": 7, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 0.89}
+{"version": "1.2", "id": 8, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 1.018}
+{"version": "1.2", "id": 9, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel_key", "held_by", "oswin"]], "failures": [], "latency_s": 1.118}
+{"version": "1.2", "id": 10, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["chapel", "records", "old_records"], ["map", "marks", "wreck_of_the_gull"]], "failures": [], "latency_s": 0.944}
+{"version": "1.2", "id": 11, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["sea_chart", "at", "chapel"], ["rope", "at", "chapel"], ["dace", "sells", "lantern_lens"], ["lighthouse", "status", "dark"], ["storm", "expected", "tomorrow"]], "failures": [], "latency_s": 1.308}
+{"version": "1.2", "id": 12, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.969}
+{"version": "1.2", "id": 13, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "dark"]], "failures": [], "latency_s": 1.124}
+{"version": "1.2", "id": 14, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["lighthouse", "status", "out"]], "failures": [], "latency_s": 0.791}
+{"version": "1.2", "id": 15, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide_ledger", "records", "smuggling_runs"]], "failures": [], "latency_s": 0.774}
+{"version": "1.2", "id": 16, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide_ledger", "at", "archives"]], "failures": [], "latency_s": 1.233}
+{"version": "1.2", "id": 17, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [], "failures": [], "latency_s": 0.938}
+{"version": "1.2", "id": 18, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["storm", "expected", "tomorrow"]], "failures": [], "latency_s": 1.01}
+{"version": "1.2", "id": 19, "extract_version": "x1.0", "model": "openai/gpt-oss-120b", "extracted": [["tide", "status", "calm"]], "failures": [], "latency_s": 0.994}

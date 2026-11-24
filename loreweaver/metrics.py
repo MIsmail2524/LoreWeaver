@@ -111,5 +111,8 @@ def summarize(turns: list[dict]) -> dict:
         "no_contradiction_probe": _rate(sum(r["success"] for r in noc), len(noc)),
         "schema_error_rate": _rate(sum(bool(t["schema_error"]) for t in turns), n),
         "fallback_rate": _rate(sum(t.get("fallback", False) for t in turns), n),
+        "s3_turns_regenerated": _rate(sum(t.get("s3_retries", 0) > 0 for t in turns), n),
+        "s3_fallback_rate": _rate(sum(t.get("s3_fallback", False) for t in turns), n),
+        "s3_retries_total": sum(t.get("s3_retries", 0) for t in turns),
         "latency_s": lat,
     }

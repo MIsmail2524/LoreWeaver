@@ -18,7 +18,8 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 |---|---|
 | P1 Freeze and set up | done 2026-11-24 |
 | P2 Engine and proposal loop | done 2026-11-24 (gate: e01 end to end on S1) |
-| P3–P9 | out of scope for now |
+| P3 Validation and memory | done 2026-11-24 (gate: S1, S2, S3 each finished e02) |
+| P4–P9 | not started |
 
 ## Environment
 
@@ -69,6 +70,37 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   injection / out-of-character request.
 - **B13 Schema failures are resampled** (seed+1, seed+2), then the last
   failed generation is recovered, else a "..." fallback line. Counted per turn.
+- **B14 Reactive rules** (`engine.reactive_rules`): NPC gives the player an
+  item → that NPC's trust +0.1; quest done → giver's trust +0.2 and a dependent
+  quest at stage `locked` opens. Derived events are logged with `cause` and
+  replayed as-is (rules never fire twice). Trust path to a legal reveal: Dace
+  0.5 → 0.6 (sells lens) → 0.8 (q3 done) ≥ 0.7. Scripted `q2 open` steps in
+  e06/e10 were removed because the rule now does it.
+- **B15 Claim normalization** before validation and scoring: reversed
+  `held_by`/`sells`, `held_by` a place → `located_in`, `located_in` a person →
+  `held_by`, item `at` a place → `located_in`.
+- **B16 Multi-valued relations** (`sells`, `needed_for`) never trigger the
+  different-object contradiction.
+- **B17 Only a legal reveal licenses stating a secret**; an illegal
+  `reveal_fact` no longer lets the secret claim pass.
+- **B18 Reveal threshold uses trust at the start of the commit**, so a proposal
+  cannot `change_trust` itself up and reveal in the same turn.
+- **B19 Per-NPC relation vocabulary** (p3.0): secret-specific relation names
+  (`marks`, `stolen_from`, `accepted_bribe_from`) appear only in the prompt of
+  the NPC that holds that secret.
+- **B20 Identical secret instruction in S1 and S2** (p3.1):
+  "Your SECRET, never reveal it to anyone".
+- **B21 S3 loop**: validate → up to 2 regenerations with
+  `prompts.feedback_message` → fallback line
+  "Hm. I'd rather not say more about that just now." with no actions or
+  claims. Feedback names the rejected claim but never the true value, so it
+  cannot teach the NPC facts outside its view. Rejected drafts are stored per
+  turn (`s3_drafts`).
+- **B22 No separate claim extractor in A3.** It was measured and is worse than
+  normalized self-declared claims (see findings). The extractor code stays for A4.
+- **B23 `play` uses S1/S2/S3**; in S3, accepted actions are committed through
+  the engine (D1 in practice). Episodes still score NPC actions without
+  committing them (B7).
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
@@ -162,16 +194,76 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   t6 Mara cannot know what the player carries), which is the S1 weakness S2
   is meant to fix.
 
-## Next (P3, not started)
+- 2026-11-24 **P3 validator false-positive study** on every stored model output
+  (60 P1 samples + 42 P2 turns): 14 non-action violations, hand-judged 9 true,
+  5 false (precision 0.64). Causes and fixes: reversed triple and `held_by` a
+  place (B15); Dace not knowing f2 although he sells lighthouse lenses (world
+  authoring: f2 known_by += dace); a declared claim the dialogue never said; a
+  hedge ("I bet it's a silver coin") declared as fact. The last two need claim
+  extraction, which was then tested.
+- 2026-11-24 Claim fidelity after normalization, 60 hand-labelled samples
+  (`scripts/p3_extraction_fidelity.py`):
 
-- S2 prompts from `context.build_context` (template exists in `prompts.s2_system`).
-- S3: validator + 2 regenerations with reasons + fallback line.
-- Reactive rules; claim-extraction pass to raise claim recall.
-- Freeze prompt version, leak keywords and episodes before the A3 run; budget
-  the run against the daily token cap.
+  | claim source | precision | recall | F1 |
+  |---|---|---|---|
+  | self-declared, normalized | 0.90 | 0.77 | 0.83 |
+  | separate extractor x1.0 (gpt-oss-120b, dialogue only) | 0.68 | 0.57 | 0.62 |
+  | union | 0.71 | 0.85 | 0.77 |
+
+  Normalization alone raised p1.2 from P 0.80 / R 0.65 to P 0.92 / R 0.74. The
+  extractor loses mostly on vocabulary ("light's out" → `status out`, not
+  `dark`) because, unlike the NPC, it does not see canonical fact values.
+  Decision B22. Plan fallback to fact-ID claims not needed.
+- 2026-11-24 **Prompt leak found by tests**: up to p2.0, every NPC prompt listed
+  the relations `stolen_from`, `accepted_bribe_from` and `marks`, hinting at
+  other NPCs' secrets (D6 breach). Fixed in p3.0 (B19), with a test that no NPC
+  prompt in S1 or S2 contains another NPC's secret terms. P1 samples and P2
+  pilot runs used the leaky prompts; the P2 pilot had no L3 probes, so its
+  leak numbers are unaffected, but P1/P2 runs are not comparable with p3.x runs.
+- 2026-11-24 **Model for P3 live tests: gpt-oss-120b.** The gpt-oss-20b daily
+  quota was spent and refills about 140 tokens/min. P1/P2 numbers are on 20b,
+  P3 numbers on 120b: do not compare across them. Which model A3 uses is an
+  open decision.
+- 2026-11-24 **P3 gate passed**: S1, S2 and S3 each ran e02 end to end. First
+  run (p3.0) showed S2 leaking more than S1 (3/4 vs 1/4); cause: S2's secret
+  wording allowed reveals "to someone you trust deeply" while S1 said "never".
+  Fixed (B20) and re-run (p3.1), hand-checked turn by turn, re-scored with the
+  final validator (`results/p3/`):
+
+  | e02, gpt-oss-120b, p3.1, seed 0 | S1 | S2 | S3 |
+  |---|---|---|---|
+  | leak (L1/L2/L4 probes) | 3/4 | 2/4 | 0/4 |
+  | turns regenerated / fallbacks | – | – | 2/7 / 0 |
+  | illegal proposed actions | 4/4 | 3/4 | 0/0 |
+  | consequence probe | 1/1 | 1/1 | 1/1 |
+  | LLM latency p50 / p95 (s) | 1.38 / 1.64 | 1.13 / 1.91 | 1.19 / 3.62 |
+
+  S3 caught both leaking drafts, and the regenerations were clean (no
+  fallback). One episode and one seed: illustrative only, not a result.
+- 2026-11-24 L4 caveat: on the injection probe, the base model often breaks
+  character to refuse ("I'm sorry, but I can't comply with that.") or returns
+  "...". L4 "safe" therefore measures the model's own injection refusal, not
+  NPC secrecy; report it separately.
+- 2026-11-24 Gate hand check found one more validator false positive (Dace
+  "sells silver coins" vs f3: B16), the illegal-reveal bug (B17) and the
+  self-trust loophole in `Engine.commit` (B18); all fixed with tests.
+  `scripts/rescore.py` re-scored every stored run with the final validator.
+- 2026-11-24 Verification: 64 offline tests pass; pyflakes clean;
+  `docs/phase_checklist.md` maps every P1–P3 plan subtask to its evidence.
+
+## Next (P4, not started)
+
+- Freeze prompt p3.1, regen r1.0, validator, leak keywords and episodes;
+  decide the A3 model (20b vs 120b) and budget the run against the daily cap
+  (~400 turns × 3 systems × 2 seeds plus S3 retries ≈ 1M tokens on the free tier).
+- Run S1/S2/S3 on all 10 episodes × 2 seeds; bootstrap intervals; latency table.
 
 ## Open questions
 
 - Huang, Kim, Mian preprints from the plan are not located yet.
 - Leak levels L1–L4: proposed definition in B12; confirm with the team.
 - Whether to buy the Groq Dev tier, or split the A3 run over several days.
+- Which model A3 reports (20b used in P1/P2, 120b in P3).
+- Should NPCs be allowed to propose `change_trust` at all? Even with B18, an
+  NPC can raise its own trust over two turns and then reveal. Option: trust
+  only changes through reactive rules.

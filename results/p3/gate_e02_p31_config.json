@@ -1,0 +1,24 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "incomplete": null,
+  "regen_version": "r1.0",
+  "s3_max_retries": 2,
+  "prompt_version": "p3.1",
+  "temperature": 0.7,
+  "seeds": [
+    0
+  ],
+  "reasoning_effort": "low",
+  "systems": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "history_format": "text",
+  "player_lines": "original",
+  "episodes": [
+    "e02"
+  ],
+  "world": "world/a3_world.yaml",
+  "git_commit": "4e19329"
+}
