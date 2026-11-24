@@ -42,7 +42,8 @@ def load_world(path: str | Path) -> tuple[nx.MultiDiGraph, dict]:
         s, r, o = f["triple"]
         g.add_node(f["id"], type=N.FACT.value, subject=s, relation=r, object=o,
                    secret=bool(f.get("secret", False)),
-                   leak_keywords=f.get("leak_keywords", []))
+                   leak_keywords=f.get("leak_keywords", []),
+                   valid_from=f.get("valid_from", {}), valid_until=f.get("valid_until", {}))
         for who in f["known_by"]:
             g.add_edge(who, f["id"], key=E.KNOWS.value)
 
@@ -99,5 +100,21 @@ def trust(g, a, b) -> float:
     return data["value"] if data else 0.0
 
 
-def facts(g):
-    return [(n, d) for n, d in g.nodes(data=True) if d.get("type") == N.FACT.value]
+def _stage_index(g, quest, stage):
+    return g.nodes[quest]["stages"].index(stage)
+
+
+def fact_valid(g, fid) -> bool:
+    """True while the fact's quest-stage window holds (no window = always)."""
+    d = g.nodes[fid]
+    cur = lambda q: _stage_index(g, q, g.nodes[q]["stage"])  # noqa: E731
+    if any(cur(q) < _stage_index(g, q, st) for q, st in d.get("valid_from", {}).items()):
+        return False
+    if any(cur(q) >= _stage_index(g, q, st) for q, st in d.get("valid_until", {}).items()):
+        return False
+    return True
+
+
+def facts(g, valid_only: bool = True):
+    return [(n, d) for n, d in g.nodes(data=True)
+            if d.get("type") == N.FACT.value and (not valid_only or fact_valid(g, n))]

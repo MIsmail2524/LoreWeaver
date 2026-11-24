@@ -29,21 +29,41 @@ Research framing, related work and evaluation protocol:
 | `loreweaver/validator.py` | Action, contradiction and leak checks |
 | `loreweaver/context.py` | Per-NPC knowledge view, 2-hop neighbourhood, pinned events |
 | `world/a3_world.yaml` | A3 world: 3 NPCs, 3 quests, 4 locations, 6 items, 10 facts (3 secrets) |
-| `tests/` | Engine invariants and validator tests |
+| `loreweaver/llm.py` | Groq structured-output client: retries, recovery, quota handling, call log |
+| `loreweaver/prompts.py` | S1 (static backstory) and S2 (live knowledge view) prompt templates |
+| `loreweaver/harness.py` | Episode runner: scripted world, ground truth per turn, probes, timing |
+| `loreweaver/metrics.py` | Illegal-action, contradiction, leak (L1–L4), consequence metrics |
+| `loreweaver/cli.py` | `play` (talk to an NPC) and `run` (scripted episodes) |
+| `episodes/a3_episodes.yaml` | 10 scripted episodes (6–10 turns) with ground truth and probes |
+| `data/` | Hand-labelled claim-fidelity samples, hand-checked player variants |
+| `results/` | Kept run outputs (gate run, history A/B, Groq health check) |
+| `scripts/` | Groq health check, P1 claim fidelity, P2 variants, offline re-scoring |
+| `context.md` | Running log of decisions, findings and status |
+| `tests/` | Engine, validator, metric, harness and LLM-client tests (offline) |
 
 ## Run
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-pytest -q
+pytest -q                                   # offline, no API key needed
+echo "GROQ_API_KEY=..." > .env              # never commit .env
+python scripts/groq_check.py --n 10         # verify key, limits, output reliability
+python -m loreweaver.cli play --npc mara    # talk to an NPC
+python -m loreweaver.cli run --systems S1 --only e01      # one scripted episode
+python -m loreweaver.cli run --systems S1 --variant 0     # paraphrased player lines
 ```
+
+Groq free tier allows 200,000 tokens/day per model, about 100–150 episode
+turns, so plan full runs against that limit (see `context.md`).
 
 ## Status
 
 - [x] P1 schemas, world YAML, repo layout
 - [x] P2 engine, event log + replay, context builder
-- [x] P3 deterministic validator (actions, claims, leaks)
-- [ ] LLM proposal call, S1/S2/S3 prompts, retry loop
-- [ ] Episode scripts, metrics, A3 harness and statistics
+- [x] Deterministic validator (actions, claims, leaks, knowledge boundary)
+- [x] P1 structured LLM proposals, persona prompts, claim-fidelity study (60 hand-labelled outputs)
+- [x] P2 CLI, S1 baseline with stage timing, 10 episodes with ground truth, metrics, player variants
+- [ ] P3 S2 context prompts, S3 validator retry loop, reactive rules
+- [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker

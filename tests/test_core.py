@@ -120,3 +120,30 @@ def test_to_proposal_lenient_reveal():
         "claims": [["a", "b", "c"], ["bad"]]}, "dace")
     assert p.actions[0].speaker == "dace" and p.actions[0].listener == "player"
     assert len(p.claims) == 1 and len(dropped) == 1
+
+
+def test_recovers_tool_call_wrapped_generation(monkeypatch):
+    """Groq 400 tool_use_failed: the proposal arrives wrapped as tool arguments."""
+    import httpx
+    from groq import BadRequestError
+    from loreweaver.llm import LLM
+
+    body = {"error": {"code": "tool_use_failed", "message": "Tool choice is none",
+                      "failed_generation": '{"name": "proposal", "arguments": {"npc": "dace",'
+                      ' "dialogue": "Sold out.", "actions": [], "claims": []}}'}}
+    req = httpx.Request("POST", "https://x")
+    err = BadRequestError("bad", response=httpx.Response(400, request=req), body=body)
+    llm = LLM.__new__(LLM)
+    llm.model, llm.temperature, llm.seed, llm.log_path, llm.reasoning_effort = "m", 0.0, 0, None, None
+
+    calls = []
+
+    def boom(**kw):
+        calls.append(kw["seed"])
+        llm._last_t0 = 0.0
+        raise err
+    monkeypatch.setattr(llm, "_create_with_backoff", boom)
+    p, rec = llm.propose("sys", [], "dace", "v")
+    assert calls == [0, 1, 2]                      # resampled with new seeds
+    assert p.dialogue == "Sold out." and rec.parse_error.startswith("tool_use_failed")
+    assert rec.schema_failures == 3 and not rec.fallback

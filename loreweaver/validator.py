@@ -27,6 +27,7 @@ _FUNCTIONAL = {
     "located_at": lambda g, s: location_of(g, s),
     "at": lambda g, s: location_of(g, s),
     "located_in": lambda g, s: _place_of_item(g, s),
+    "stage": lambda g, s: g.nodes[s].get("stage"),
 }
 
 
@@ -45,7 +46,7 @@ def validate(g: nx.MultiDiGraph, p: Proposal) -> list[Violation]:
     for c in p.claims:
         key = (c.subject, c.relation, c.object)
         if c.relation in _FUNCTIONAL and c.subject in g \
-                and g.nodes[c.subject].get("type") in ("item", "npc", "player"):
+                and g.nodes[c.subject].get("type") in ("item", "npc", "player", "quest"):
             truth = _FUNCTIONAL[c.relation](g, c.subject)
             if truth is not None and truth != c.object:
                 out.append(Violation(code="contradiction",

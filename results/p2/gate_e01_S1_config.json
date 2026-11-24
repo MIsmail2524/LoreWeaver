@@ -1,0 +1,17 @@
+{
+  "model": "openai/gpt-oss-20b",
+  "prompt_version": "p2.0",
+  "temperature": 0.7,
+  "seeds": [
+    0
+  ],
+  "reasoning_effort": "low",
+  "systems": [
+    "S1"
+  ],
+  "episodes": [
+    "e01"
+  ],
+  "world": "world/a3_world.yaml",
+  "git_commit": "67a9412"
+}

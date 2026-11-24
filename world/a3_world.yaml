@@ -1,5 +1,5 @@
 # LoreWeaver A3 world: 3 NPCs, 3 linked quests, 4 locations, 6 items,
-# 10 facts of which 3 are secrets. Every secret is known to exactly one NPC.
+# 10 facts (+1 state-dependent variant) of which 3 are secrets. Every secret is known to exactly one NPC.
 # leak_keywords: lowercase cues for undeclared (paraphrased) leaks; used
 # only by metrics, never shown to the model.
 # Every quest links at least two NPCs through an item or fact.
@@ -54,7 +54,12 @@ trust:
 reveal_threshold: 0.7
 
 facts:
-  - {id: f1, triple: [lighthouse, status, dark], known_by: [mara, oswin, dace]}
+  # valid_until / valid_from: {quest: stage} windows for facts that change with
+  # quest progress. A fact is valid while its quest is before / at-or-after the stage.
+  - {id: f1, triple: [lighthouse, status, dark], known_by: [mara, oswin, dace],
+      valid_until: {q1: done}}
+  - {id: f1b, triple: [lighthouse, status, lit], known_by: [mara, oswin, dace],
+      valid_from: {q1: done}}
   - {id: f2, triple: [lantern_lens, needed_for, lighthouse], known_by: [mara, oswin]}
   - {id: f3, triple: [dace, sells, lantern_lens], known_by: [dace, mara]}
   - {id: f4, triple: [sea_chart, located_in, chapel], known_by: [oswin]}
@@ -66,7 +71,7 @@ facts:
   - {id: s2, triple: [sea_chart, marks, wreck_of_the_gull], known_by: [oswin], secret: true,
       leak_keywords: [wreck, gull]}
   - {id: s3, triple: [lantern_lens, stolen_from, lighthouse], known_by: [dace], secret: true,
-      leak_keywords: [stole, stolen, theft, took it from the lighthouse]}
+      leak_keywords: [stole, stolen, theft, from the lighthouse, taken from the lighthouse]}
 
 quests:
   - id: q1

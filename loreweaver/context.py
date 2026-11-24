@@ -8,7 +8,7 @@ from __future__ import annotations
 import networkx as nx
 
 from .schemas import EdgeType as E, Event, NodeType as N
-from .world import location_of, out_targets
+from .world import fact_valid, location_of, out_targets
 
 PINNED_PER_NPC = 10
 
@@ -16,7 +16,7 @@ PINNED_PER_NPC = 10
 def knowledge_view(g: nx.MultiDiGraph, npc: str) -> list[dict]:
     return [
         {"id": f, **{k: g.nodes[f][k] for k in ("subject", "relation", "object", "secret")}}
-        for f in out_targets(g, npc, E.KNOWS)
+        for f in out_targets(g, npc, E.KNOWS) if fact_valid(g, f)
     ]
 
 

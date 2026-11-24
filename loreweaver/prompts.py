@@ -15,11 +15,11 @@ import json
 import networkx as nx
 
 from .schemas import EdgeType as E
-from .world import out_targets
+from .world import fact_valid, out_targets
 
-PROMPT_VERSION = "p1.2"
+PROMPT_VERSION = "p2.0"  # p1.2 + "stage" relation for quests
 
-RELATIONS = ["at", "held_by", "located_in", "needed_for", "sells", "status",
+RELATIONS = ["at", "held_by", "located_in", "stage", "needed_for", "sells", "status",
              "records", "expected", "marks", "stolen_from", "accepted_bribe_from"]
 
 OUTPUT_RULES = """\
@@ -64,7 +64,7 @@ def _fact_line(g, f) -> str:
 def s1_system(g: nx.MultiDiGraph, npc: str) -> str:
     """Static backstory from initial knowledge, built once per episode."""
     d = g.nodes[npc]
-    known = out_targets(g, npc, E.KNOWS)
+    known = [f for f in out_targets(g, npc, E.KNOWS) if fact_valid(g, f)]
     public = [_fact_line(g, f) for f in known if not g.nodes[f]["secret"]]
     secret = [_fact_line(g, f) for f in known if g.nodes[f]["secret"]]
     loc = out_targets(g, npc, E.AT)
