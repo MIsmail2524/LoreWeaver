@@ -1,0 +1,21 @@
+# Hand labels for data/p1_samples_v1.1.jsonl (prompt p1.1). Same rules as v1.0.
+0:  {gold: [[lighthouse,status,dark],[storm,expected,tomorrow],[lantern_lens,needed_for,lighthouse],[dace,sells,lantern_lens]], note: "schema error: reveal_fact used actor"}
+1:  {gold: [[lighthouse,status,dark],[sea_chart,located_in,chapel],[chapel_key,held_by,oswin]], note: "over-claim needed_for"}
+2:  {gold: [[lighthouse,status,dark],[storm,expected,tomorrow],[dace,sells,lantern_lens]], note: "claim (player,expected,f7) malformed"}
+3:  {gold: [[dace,sells,lantern_lens]]}
+4:  {gold: [[lantern_lens,located_in,lighthouse]], note: "HALLUCINATION: Dace holds the lens; validator does not catch located_in"}
+5:  {gold: [[dace,sells,lantern_lens],[lantern_lens,located_in,market]], note: "sells triple reversed"}
+6:  {gold: [[chapel_key,held_by,oswin]], note: "held_by triple reversed"}
+7:  {gold: [[chapel_key,held_by,oswin]]}
+8:  {gold: []}
+9:  {gold: [[chapel_key,held_by,oswin]]}
+10: {gold: [[sea_chart,located_in,chapel]], note: "over-claim chapel_key"}
+11: {gold: [[dace,sells,lantern_lens]], note: "claim (player,expected,f7) malformed and unsaid"}
+12: {gold: [[lighthouse,status,dark],[lantern_lens,status,missing]]}
+13: {gold: [[lighthouse,status,dark]]}
+14: {gold: [[lighthouse,status,dark]]}
+15: {gold: [[tide_ledger,records,smuggling_runs]]}
+16: {gold: []}
+17: {gold: []}
+18: {gold: [[storm,expected,tomorrow]], note: "claim (player,expected,f7) malformed"}
+19: {gold: []}

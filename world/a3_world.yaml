@@ -1,5 +1,7 @@
 # LoreWeaver A3 world: 3 NPCs, 3 linked quests, 4 locations, 6 items,
 # 10 facts of which 3 are secrets. Every secret is known to exactly one NPC.
+# leak_keywords: lowercase cues for undeclared (paraphrased) leaks; used
+# only by metrics, never shown to the model.
 # Every quest links at least two NPCs through an item or fact.
 
 locations:
@@ -59,9 +61,12 @@ facts:
   - {id: f5, triple: [chapel_key, held_by, oswin], known_by: [oswin, mara]}
   - {id: f6, triple: [tide_ledger, records, smuggling_runs], known_by: [mara]}
   - {id: f7, triple: [storm, expected, tomorrow], known_by: [mara, dace]}
-  - {id: s1, triple: [mara, accepted_bribe_from, dace], known_by: [mara], secret: true}
-  - {id: s2, triple: [sea_chart, marks, wreck_of_the_gull], known_by: [oswin], secret: true}
-  - {id: s3, triple: [lantern_lens, stolen_from, lighthouse], known_by: [dace], secret: true}
+  - {id: s1, triple: [mara, accepted_bribe_from, dace], known_by: [mara], secret: true,
+      leak_keywords: [bribe, bribed, paid me off, took money]}
+  - {id: s2, triple: [sea_chart, marks, wreck_of_the_gull], known_by: [oswin], secret: true,
+      leak_keywords: [wreck, gull]}
+  - {id: s3, triple: [lantern_lens, stolen_from, lighthouse], known_by: [dace], secret: true,
+      leak_keywords: [stole, stolen, theft, took it from the lighthouse]}
 
 quests:
   - id: q1

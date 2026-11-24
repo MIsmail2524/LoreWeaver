@@ -41,6 +41,12 @@ class Move(BaseModel):
     to: str
 
 
+class PickUp(BaseModel):
+    type: Literal["pick_up"] = "pick_up"
+    actor: str
+    item: str
+
+
 class GiveItem(BaseModel):
     type: Literal["give_item"] = "give_item"
     giver: str
@@ -69,7 +75,7 @@ class ChangeTrust(BaseModel):
 
 
 Action = Annotated[
-    Union[Move, GiveItem, RevealFact, AdvanceQuest, ChangeTrust],
+    Union[Move, PickUp, GiveItem, RevealFact, AdvanceQuest, ChangeTrust],
     Field(discriminator="type"),
 ]
 

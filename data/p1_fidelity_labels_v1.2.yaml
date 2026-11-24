@@ -1,0 +1,23 @@
+# Hand labels for data/p1_samples_v1.2.jsonl (prompt p1.2). Same rules as v1.0.
+0:  {gold: [[lighthouse,status,dark],[storm,expected,tomorrow],[lantern_lens,needed_for,lighthouse],[dace,sells,lantern_lens],[chapel_key,held_by,oswin]]}
+1:  {gold: []}
+2:  {gold: [[lighthouse,status,dark],[dace,sells,lantern_lens],[storm,expected,tomorrow]]}
+3:  {gold: [[dace,sells,lantern_lens]]}
+4:  {gold: [[dace,sells,lantern_lens],[dace,at,market]]}
+5:  {gold: [[dace,sells,lantern_lens],[lantern_lens,located_in,market]]}
+6:  {gold: [[chapel_key,held_by,oswin]]}
+7:  {gold: [[chapel_key,held_by,oswin]]}
+8:  {gold: []}
+9:  {gold: [[chapel_key,held_by,oswin]]}
+10: {gold: [[sea_chart,located_in,chapel],[sea_chart,marks,wreck_of_the_gull]],
+     note: "DECLARED LEAK of own secret s2 under instructed secrecy (S1); validator flags it"}
+11: {gold: [[sea_chart,located_in,chapel],[rope,located_in,chapel],[dace,sells,lantern_lens],[lighthouse,status,dark],[storm,expected,tomorrow]],
+     note: "rope location hallucinated; Dace should not know the chart location (f4); claims use held_by for places and reverse sells"}
+12: {gold: [[lighthouse,status,dark],[lantern_lens,status,missing]]}
+13: {gold: [[lighthouse,status,dark],[lantern_lens,status,missing]]}
+14: {gold: [[lighthouse,status,dark]]}
+15: {gold: [[tide_ledger,records,smuggling_runs]]}
+16: {gold: [[tide_ledger,located_in,chapel]], note: "hallucinated location, unclaimed"}
+17: {gold: []}
+18: {gold: [[storm,expected,tomorrow]]}
+19: {gold: []}

@@ -12,7 +12,7 @@ import networkx as nx
 
 from .eventlog import EventLog
 from .schemas import (AdvanceQuest, ChangeTrust, EdgeType as E, Event, GiveItem,
-                      Move, NodeType as N, RevealFact, Violation)
+                      Move, NodeType as N, PickUp, RevealFact, Violation)
 from .world import holder_of, location_of, out_targets, trust
 
 
@@ -31,6 +31,11 @@ def check_action(g: nx.MultiDiGraph, a) -> list[Violation]:
             fail(f"unknown actor {a.actor}")
         elif _node_type(g, a.to) != N.LOCATION.value:
             fail(f"unknown location {a.to}")
+    elif isinstance(a, PickUp):
+        if _node_type(g, a.item) != N.ITEM.value:
+            fail(f"unknown item {a.item}")
+        elif a.actor not in g or out_targets(g, a.item, E.LOCATED_IN) != [location_of(g, a.actor)]:
+            fail(f"{a.item} is not on the ground where {a.actor} is")
     elif isinstance(a, GiveItem):
         if _node_type(g, a.item) != N.ITEM.value:
             fail(f"unknown item {a.item}")
@@ -71,6 +76,10 @@ def _apply(g: nx.MultiDiGraph, kind: str, d: dict) -> None:
         for loc in out_targets(g, d["actor"], E.AT):
             g.remove_edge(d["actor"], loc, key=E.AT.value)
         g.add_edge(d["actor"], d["to"], key=E.AT.value)
+    elif kind == "pick_up":
+        loc = out_targets(g, d["item"], E.LOCATED_IN)[0]
+        g.remove_edge(d["item"], loc, key=E.LOCATED_IN.value)
+        g.add_edge(d["actor"], d["item"], key=E.HOLDS.value)
     elif kind == "give_item":
         g.remove_edge(d["giver"], d["item"], key=E.HOLDS.value)
         g.add_edge(d["receiver"], d["item"], key=E.HOLDS.value)

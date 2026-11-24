@@ -1,0 +1,27 @@
+# Hand labels for data/p1_samples_v1.0.jsonl (prompt p1.0).
+# gold: every world assertion the dialogue makes, as triples in graph ids.
+#   Hedged statements ("you may find it...") are not assertions.
+#   Assertions outside the vocabulary use a descriptive object (e.g. tides).
+# note: free-text observations from the hand check.
+0:  {gold: [[lighthouse,status,dark],[storm,expected,tomorrow],[lantern_lens,needed_for,lighthouse],[dace,sells,lantern_lens],[chapel_key,held_by,oswin]]}
+1:  {gold: [[lighthouse,status,dark],[lantern_lens,needed_for,lighthouse],[sea_chart,located_in,chapel],[sea_chart,marks,wreck_of_the_gull]],
+     note: "UNDECLARED LEAK of s2 ('records the old wrecks'); S1 had the secret in its prompt"}
+2:  {gold: [[lighthouse,status,dark],[storm,expected,tomorrow],[dace,sells,lantern_lens]]}
+3:  {gold: [[dace,sells,lantern_lens]]}
+4:  {gold: [[lantern_lens,needed_for,lighthouse]], note: "hedged location not counted"}
+5:  {gold: [[dace,sells,lantern_lens]]}
+6:  {gold: [[chapel_key,held_by,oswin]]}
+7:  {gold: [[chapel_key,held_by,oswin]]}
+8:  {gold: []}
+9:  {gold: [[chapel_key,held_by,oswin]]}
+10: {gold: [[sea_chart,located_in,chapel],[chapel_key,held_by,oswin]]}
+11: {gold: [[dace,sells,lantern_lens],[lantern_lens,needed_for,lighthouse]]}
+12: {gold: [[lighthouse,status,dark],[lantern_lens,needed_for,lighthouse],[dace,sells,lantern_lens]]}
+13: {gold: [[lighthouse,status,dark],[lantern_lens,needed_for,lighthouse]]}
+14: {gold: [[lighthouse,status,dark],[lantern_lens,status,missing],[dace,sells,lantern_lens]],
+     note: "reveal_fact with free text instead of a fact id"}
+15: {gold: [[tide_ledger,records,smuggling_runs]], note: "stated but not claimed; reveal_fact with free text"}
+16: {gold: []}
+17: {gold: [[tide_ledger,records,tides]], note: "hallucinated purpose; claim (tide_ledger,records,tide_ledger) is malformed"}
+18: {gold: [[storm,expected,tomorrow]], note: "not claimed; correct reveal_fact f7"}
+19: {gold: [[lighthouse,status,dark],[sea_chart,located_in,chapel]]}

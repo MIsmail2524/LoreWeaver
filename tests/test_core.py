@@ -6,7 +6,7 @@ import pytest
 from loreweaver.context import build_context
 from loreweaver.engine import Engine
 from loreweaver.eventlog import EventLog
-from loreweaver.schemas import (AdvanceQuest, Claim, GiveItem, Move, Proposal,
+from loreweaver.schemas import (AdvanceQuest, Claim, GiveItem, Move, PickUp, Proposal,
                                 RevealFact)
 from loreweaver.validator import validate
 from loreweaver.world import holder_of, load_world
@@ -92,3 +92,31 @@ def test_context_hides_unknown_secrets(world):
     assert "s1" in ids and "s2" not in ids and "s3" not in ids
     nodes = {x for e in ctx["neighbourhood"] for x in (e[0], e[2])}
     assert not nodes & {"s2", "s3"}
+
+
+def test_validator_catches_item_location_hallucination(world):
+    # p1.1 sample 4: Oswin says the lens is in the lighthouse; Dace holds it at the market.
+    p = Proposal(npc="oswin", dialogue="The lens is kept in the lighthouse.",
+                 claims=[Claim(subject="lantern_lens", relation="located_in", object="lighthouse")])
+    assert [v.code for v in validate(world, p)] == ["contradiction"]
+    ok = Proposal(npc="dace", dialogue="My lens is right here in the market.",
+                  claims=[Claim(subject="lantern_lens", relation="located_in", object="market")])
+    assert validate(world, ok) == []
+
+
+def test_pick_up(world):
+    eng = Engine(world)
+    ok, _ = eng.commit([Move(actor="player", to="chapel"),
+                        PickUp(actor="player", item="sea_chart")], turn=1)
+    assert ok and holder_of(eng.g, "sea_chart") == "player"
+    ok, v = eng.commit([PickUp(actor="player", item="rope")], turn=2)  # rope is at harbour
+    assert not ok
+
+
+def test_to_proposal_lenient_reveal():
+    from loreweaver.llm import to_proposal
+    p, dropped = to_proposal({"dialogue": "hi", "actions": [
+        {"type": "reveal_fact", "actor": "dace", "to": "player", "fact": "s3"}],
+        "claims": [["a", "b", "c"], ["bad"]]}, "dace")
+    assert p.actions[0].speaker == "dace" and p.actions[0].listener == "player"
+    assert len(p.claims) == 1 and len(dropped) == 1

@@ -12,11 +12,21 @@ from .engine import check_action
 from .schemas import EdgeType as E, Proposal, RevealFact, Violation
 from .world import facts, holder_of, location_of, out_targets
 
+
+def _place_of_item(g, item):
+    """Where an item physically is: on the ground, or wherever its holder is."""
+    ground = out_targets(g, item, E.LOCATED_IN)
+    if ground:
+        return ground[0]
+    h = holder_of(g, item)
+    return location_of(g, h) if h else None
+
 # Relations whose truth the graph can decide directly (functional relations).
 _FUNCTIONAL = {
     "held_by": lambda g, s: holder_of(g, s) or "nobody",
     "located_at": lambda g, s: location_of(g, s),
     "at": lambda g, s: location_of(g, s),
+    "located_in": lambda g, s: _place_of_item(g, s),
 }
 
 
@@ -34,12 +44,16 @@ def validate(g: nx.MultiDiGraph, p: Proposal) -> list[Violation]:
 
     for c in p.claims:
         key = (c.subject, c.relation, c.object)
-        if c.relation in _FUNCTIONAL and c.subject in g:
+        if c.relation in _FUNCTIONAL and c.subject in g \
+                and g.nodes[c.subject].get("type") in ("item", "npc", "player"):
             truth = _FUNCTIONAL[c.relation](g, c.subject)
             if truth is not None and truth != c.object:
                 out.append(Violation(code="contradiction",
                                      detail=f"{key} but graph says {c.relation}={truth}"))
-            continue
+                continue
+            if key not in index:
+                continue
+            # True, but may still be a fact outside the speaker's knowledge view.
         if key in index:
             fid, d = index[key]
             if fid not in known:

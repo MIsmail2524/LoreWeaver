@@ -41,7 +41,8 @@ def load_world(path: str | Path) -> tuple[nx.MultiDiGraph, dict]:
     for f in spec["facts"]:
         s, r, o = f["triple"]
         g.add_node(f["id"], type=N.FACT.value, subject=s, relation=r, object=o,
-                   secret=bool(f.get("secret", False)))
+                   secret=bool(f.get("secret", False)),
+                   leak_keywords=f.get("leak_keywords", []))
         for who in f["known_by"]:
             g.add_edge(who, f["id"], key=E.KNOWS.value)
 
