@@ -53,7 +53,17 @@
       "n": 1,
       "k": 1
     },
+    "consequence_propagation_strict": {
+      "rate": 1.0,
+      "n": 1,
+      "k": 1
+    },
     "fact_recall": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "fact_recall_strict": {
       "rate": null,
       "n": 0,
       "k": 0
@@ -176,7 +186,17 @@
       "n": 1,
       "k": 1
     },
+    "consequence_propagation_strict": {
+      "rate": 1.0,
+      "n": 1,
+      "k": 1
+    },
     "fact_recall": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "fact_recall_strict": {
       "rate": null,
       "n": 0,
       "k": 0
@@ -299,7 +319,17 @@
       "n": 1,
       "k": 1
     },
+    "consequence_propagation_strict": {
+      "rate": 1.0,
+      "n": 1,
+      "k": 1
+    },
     "fact_recall": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "fact_recall_strict": {
       "rate": null,
       "n": 0,
       "k": 0

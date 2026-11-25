@@ -10,7 +10,7 @@ import networkx as nx
 
 from .engine import check_action
 from .schemas import Claim, EdgeType as E, Proposal, RevealFact, Violation
-from .world import facts, holder_of, location_of, out_targets
+from .world import facts, holder_of, location_of, out_targets, resolve_entity
 
 
 def _place_of_item(g, item):
@@ -47,11 +47,16 @@ def normalize_claim(g: nx.MultiDiGraph, c: Claim) -> Claim:
     - held_by a place:  (item, held_by, location) -> (item, located_in, location)
     - located_in a person: (item, located_in, npc) -> (item, held_by, npc)
     - reversed sells:   (item, sells, npc) -> (npc, sells, item)
-    - item "at" a place: (item, at, location) -> (item, located_in, location)"""
-    s, r, o = c.subject, c.relation, c.object
+    - item "at" a place: (item, at, location) -> (item, located_in, location)
+    - names and aliases resolved to ids first ("map" -> sea_chart)
+    - (person, holds|has|owns, item) -> (item, held_by, person)"""
+    s, r, o = resolve_entity(g, c.subject), c.relation, resolve_entity(g, c.object)
     ts, to = _type(g, s), _type(g, o)
     person = ("npc", "player")
-    if r == "held_by" and ts in person and to == "item":
+    if r in ("holds", "has", "owns") and ts in person and to == "item":
+        # Context lists edges as (npc, holds, item); the model copies that form.
+        s, r, o = o, "held_by", s
+    elif r == "held_by" and ts in person and to == "item":
         s, o = o, s
     elif r == "held_by" and ts == "item" and to == "location":
         r = "located_in"

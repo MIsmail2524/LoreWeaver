@@ -49,11 +49,21 @@
       }
     },
     "consequence_propagation": {
-      "rate": 0.75,
+      "rate": 0.5,
       "n": 4,
-      "k": 3
+      "k": 2
+    },
+    "consequence_propagation_strict": {
+      "rate": 0.25,
+      "n": 4,
+      "k": 1
     },
     "fact_recall": {
+      "rate": 1.0,
+      "n": 2,
+      "k": 2
+    },
+    "fact_recall_strict": {
       "rate": 1.0,
       "n": 2,
       "k": 2

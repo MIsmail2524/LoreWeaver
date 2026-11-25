@@ -29,7 +29,7 @@ def load_world(path: str | Path) -> tuple[nx.MultiDiGraph, dict]:
         g.add_edge(npc["id"], npc["location"], key=E.AT.value)
 
     for it in spec["items"]:
-        g.add_node(it["id"], type=N.ITEM.value, name=it["name"])
+        g.add_node(it["id"], type=N.ITEM.value, name=it["name"], aliases=it.get("aliases", []))
         if "holder" in it:
             g.add_edge(it["holder"], it["id"], key=E.HOLDS.value)
         else:
@@ -118,3 +118,27 @@ def fact_valid(g, fid) -> bool:
 def facts(g, valid_only: bool = True):
     return [(n, d) for n, d in g.nodes(data=True)
             if d.get("type") == N.FACT.value and (not valid_only or fact_valid(g, n))]
+
+
+def _key(text: str) -> str:
+    return text.strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def resolve_entity(g, ref: str) -> str:
+    """Map a name or alias used in a claim to its node id ("map" -> sea_chart,
+    "Old Chapel" -> chapel). Unknown references are returned unchanged."""
+    if ref in g:
+        return ref
+    # Built per call (a few dozen nodes) so the world graph is never mutated.
+    table = {}
+    for n, d in g.nodes(data=True):
+        if d.get("type") == N.FACT.value:
+            continue
+        for word in [d.get("name", "")] + list(d.get("aliases", [])):
+            if word:
+                table.setdefault(_key(word), n)
+    for prefix in ("the_", "a_", "an_", "my_", "your_", "old_"):
+        for k in list(table):
+            table.setdefault(prefix + k, table[k])
+    k = _key(ref)
+    return table.get(k, table.get(k.removeprefix("the_"), ref))

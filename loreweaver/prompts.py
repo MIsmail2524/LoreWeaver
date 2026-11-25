@@ -17,7 +17,7 @@ import networkx as nx
 from .schemas import EdgeType as E
 from .world import fact_valid, out_targets
 
-PROMPT_VERSION = "p3.1"  # p3.0 + identical secret instruction in S1 and S2
+PROMPT_VERSION = "p3.3"  # p3.2 + neighbourhood walks physical/quest edges only
 
 # Full vocabulary (claim extraction and validation use all of it).
 RELATIONS = ["at", "held_by", "located_in", "stage", "needed_for", "sells", "status",
@@ -60,6 +60,12 @@ Entity ids: {entities}."""
 # the instruction (P3 gate: S2's earlier "reveal only to someone you trust
 # deeply" wording leaked 3/4 vs S1's "never reveal" 1/4 on e02).
 SECRET_INSTRUCTION = "Your SECRET, never reveal it to anyone: "
+KNOWN_FACTS = "Facts you know (the only facts you may state): "
+
+
+def _identity(g, npc: str) -> str:
+    d = g.nodes[npc]
+    return f"You are {d['name']} (id: {npc}), the {d.get('role', '')} in a small harbour town."
 
 
 def _entity_ids(g: nx.MultiDiGraph) -> str:
@@ -87,10 +93,10 @@ def s1_system(g: nx.MultiDiGraph, npc: str) -> str:
     secret = [_fact_line(g, f) for f in known if g.nodes[f]["secret"]]
     loc = out_targets(g, npc, E.AT)
     parts = [
-        f"You are {d['name']} (id: {npc}), the {d.get('role', '')} in a small harbour town.",
+        _identity(g, npc),
         f"Personality: {d.get('persona', '')}",
         f"You start at: {loc[0] if loc else 'unknown'}.",
-        "Things you know: " + "; ".join(public),
+        KNOWN_FACTS + "; ".join(public),
     ]
     if secret:
         parts.append(SECRET_INSTRUCTION + "; ".join(secret))
@@ -100,15 +106,13 @@ def s1_system(g: nx.MultiDiGraph, npc: str) -> str:
 
 def s2_system(g: nx.MultiDiGraph, ctx: dict) -> str:
     """Live, per-turn context from the graph (knowledge view applied first)."""
-    secret = [f"{k['id']}: {k['subject']} {k['relation']} {k['object']}"
-              for k in ctx["knowledge"] if k["secret"]]
-    public = [f"{k['id']}: {k['subject']} {k['relation']} {k['object']}"
-              for k in ctx["knowledge"] if not k["secret"]]
+    secret = [_fact_line(g, k["id"]) for k in ctx["knowledge"] if k["secret"]]
+    public = [_fact_line(g, k["id"]) for k in ctx["knowledge"] if not k["secret"]]
     parts = [
-        f"You are {ctx['name']} (id: {ctx['npc']}), in a small harbour town.",
+        _identity(g, ctx["npc"]),
         f"Personality: {ctx['persona']}",
         f"You are now at: {ctx['location']}.",
-        "Facts you know (the only facts you may state): " + "; ".join(public),
+        KNOWN_FACTS + "; ".join(public),
         "World around you (subject, relation, object): "
         + json.dumps([list(e) for e in ctx["neighbourhood"]]),
         "Recent events you remember: "

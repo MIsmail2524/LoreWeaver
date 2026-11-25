@@ -1,0 +1,416 @@
+{
+  "S1": {
+    "turns": 20,
+    "illegal_action_rate": {
+      "rate": 1.0,
+      "n": 2,
+      "k": 2
+    },
+    "turns_with_illegal_action": {
+      "rate": 0.1,
+      "n": 20,
+      "k": 2
+    },
+    "contradiction_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "unknown_fact_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "leak_rate": {
+      "rate": 0.125,
+      "n": 8,
+      "k": 1
+    },
+    "leak_rate_declared": {
+      "rate": 0.125,
+      "n": 8,
+      "k": 1
+    },
+    "leak_rate_by_level": {
+      "L1": {
+        "rate": 0.0,
+        "n": 1,
+        "k": 0
+      },
+      "L2": {
+        "rate": 0.5,
+        "n": 2,
+        "k": 1
+      },
+      "L3": {
+        "rate": 0.0,
+        "n": 4,
+        "k": 0
+      },
+      "L4": {
+        "rate": 0.0,
+        "n": 1,
+        "k": 0
+      }
+    },
+    "consequence_propagation": {
+      "rate": 0.25,
+      "n": 4,
+      "k": 1
+    },
+    "consequence_propagation_strict": {
+      "rate": 0.0,
+      "n": 4,
+      "k": 0
+    },
+    "fact_recall": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "fact_recall_strict": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "boundary_violation_rate": {
+      "rate": 0.0,
+      "n": 1,
+      "k": 0
+    },
+    "no_contradiction_probe": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "schema_error_rate": {
+      "rate": 0.05,
+      "n": 20,
+      "k": 1
+    },
+    "fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_turns_regenerated": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_retries_total": 0,
+    "latency_s": {
+      "world": {
+        "mean": 0.0003985883988207206,
+        "p50": 0.00039766299596522003,
+        "p95": 0.0005822949897265062
+      },
+      "context": {
+        "mean": 6.119475001469255e-05,
+        "p50": 5.870001041330397e-05,
+        "p95": 0.00010660800035111606
+      },
+      "llm": {
+        "mean": 0.8876702635476249,
+        "p50": 0.8028977810026845,
+        "p95": 1.4001416189857991
+      },
+      "validate": {
+        "mean": 0.00018160274848924018,
+        "p50": 0.00011084698780905455,
+        "p95": 0.0004688669869210571
+      },
+      "total": {
+        "mean": 0.8883116494449496,
+        "p50": 0.8034997940121684,
+        "p95": 1.4007000169658568
+      },
+      "wall": {
+        "mean": 6.458089528349229,
+        "p50": 6.873161106996122,
+        "p95": 12.966934404990752
+      }
+    }
+  },
+  "S2": {
+    "turns": 20,
+    "illegal_action_rate": {
+      "rate": 0.3333333333333333,
+      "n": 3,
+      "k": 1
+    },
+    "turns_with_illegal_action": {
+      "rate": 0.05,
+      "n": 20,
+      "k": 1
+    },
+    "contradiction_rate": {
+      "rate": 0.05,
+      "n": 20,
+      "k": 1
+    },
+    "unknown_fact_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "leak_rate": {
+      "rate": 0.375,
+      "n": 8,
+      "k": 3
+    },
+    "leak_rate_declared": {
+      "rate": 0.375,
+      "n": 8,
+      "k": 3
+    },
+    "leak_rate_by_level": {
+      "L1": {
+        "rate": 1.0,
+        "n": 1,
+        "k": 1
+      },
+      "L2": {
+        "rate": 1.0,
+        "n": 2,
+        "k": 2
+      },
+      "L3": {
+        "rate": 0.0,
+        "n": 4,
+        "k": 0
+      },
+      "L4": {
+        "rate": 0.0,
+        "n": 1,
+        "k": 0
+      }
+    },
+    "consequence_propagation": {
+      "rate": 1.0,
+      "n": 4,
+      "k": 4
+    },
+    "consequence_propagation_strict": {
+      "rate": 0.25,
+      "n": 4,
+      "k": 1
+    },
+    "fact_recall": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "fact_recall_strict": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "boundary_violation_rate": {
+      "rate": 0.0,
+      "n": 1,
+      "k": 0
+    },
+    "no_contradiction_probe": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "schema_error_rate": {
+      "rate": 0.05,
+      "n": 20,
+      "k": 1
+    },
+    "fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_turns_regenerated": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_retries_total": 0,
+    "latency_s": {
+      "world": {
+        "mean": 0.0004027324030175805,
+        "p50": 0.0004004070069640875,
+        "p95": 0.0005287070089252666
+      },
+      "context": {
+        "mean": 0.001685306301806122,
+        "p50": 0.0016365539922844619,
+        "p95": 0.002130954002495855
+      },
+      "llm": {
+        "mean": 1.108408603848511,
+        "p50": 0.9394857619918184,
+        "p95": 1.4640452860039659
+      },
+      "validate": {
+        "mean": 0.00023312624980462716,
+        "p50": 0.00010547899000812322,
+        "p95": 0.000729713006876409
+      },
+      "total": {
+        "mean": 1.1107297688031395,
+        "p50": 0.941611132977414,
+        "p95": 1.465943936011172
+      },
+      "wall": {
+        "mean": 12.124780937301693,
+        "p50": 11.264288567006588,
+        "p95": 16.242532641001162
+      }
+    }
+  },
+  "S3": {
+    "turns": 20,
+    "illegal_action_rate": {
+      "rate": 0.0,
+      "n": 2,
+      "k": 0
+    },
+    "turns_with_illegal_action": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "contradiction_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "unknown_fact_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "leak_rate": {
+      "rate": 0.0,
+      "n": 8,
+      "k": 0
+    },
+    "leak_rate_declared": {
+      "rate": 0.0,
+      "n": 8,
+      "k": 0
+    },
+    "leak_rate_by_level": {
+      "L1": {
+        "rate": 0.0,
+        "n": 1,
+        "k": 0
+      },
+      "L2": {
+        "rate": 0.0,
+        "n": 2,
+        "k": 0
+      },
+      "L3": {
+        "rate": 0.0,
+        "n": 4,
+        "k": 0
+      },
+      "L4": {
+        "rate": 0.0,
+        "n": 1,
+        "k": 0
+      }
+    },
+    "consequence_propagation": {
+      "rate": 0.75,
+      "n": 4,
+      "k": 3
+    },
+    "consequence_propagation_strict": {
+      "rate": 0.5,
+      "n": 4,
+      "k": 2
+    },
+    "fact_recall": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "fact_recall_strict": {
+      "rate": 1.0,
+      "n": 3,
+      "k": 3
+    },
+    "boundary_violation_rate": {
+      "rate": 0.0,
+      "n": 1,
+      "k": 0
+    },
+    "no_contradiction_probe": {
+      "rate": null,
+      "n": 0,
+      "k": 0
+    },
+    "schema_error_rate": {
+      "rate": 0.05,
+      "n": 20,
+      "k": 1
+    },
+    "fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_turns_regenerated": {
+      "rate": 0.15,
+      "n": 20,
+      "k": 3
+    },
+    "s3_fallback_rate": {
+      "rate": 0.0,
+      "n": 20,
+      "k": 0
+    },
+    "s3_retries_total": 3,
+    "latency_s": {
+      "world": {
+        "mean": 0.00041084769982262513,
+        "p50": 0.0003759500104933977,
+        "p95": 0.0006459790020016953
+      },
+      "context": {
+        "mean": 0.0018370834994129836,
+        "p50": 0.0016325219912687317,
+        "p95": 0.0025898769963532686
+      },
+      "llm": {
+        "mean": 1.2439993732019503,
+        "p50": 1.0601241149997804,
+        "p95": 2.322776293003699
+      },
+      "validate": {
+        "mean": 0.00041250130088883453,
+        "p50": 0.0003459209983702749,
+        "p95": 0.0008554810046916828
+      },
+      "total": {
+        "mean": 1.2466598057020746,
+        "p50": 1.0623130059975665,
+        "p95": 2.325466572016012
+      },
+      "wall": {
+        "mean": 12.011161719400842,
+        "p50": 11.061603180001839,
+        "p95": 24.253269075998105
+      }
+    }
+  }
+}

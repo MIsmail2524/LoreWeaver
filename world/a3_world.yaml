@@ -32,12 +32,14 @@ npcs:
     persona: Charming market trader who always looks for a deal.
 
 items:
-  - {id: lantern_lens, name: Lantern lens, holder: dace}
-  - {id: chapel_key, name: Chapel key, holder: oswin}
-  - {id: tide_ledger, name: Tide ledger, holder: mara}
-  - {id: silver_coin, name: Silver coin, holder: dace}
-  - {id: sea_chart, name: Sea chart, location: chapel}
-  - {id: rope, name: Rope, location: harbour}
+  # aliases: other words the model uses for an item in claims; resolved to the id
+  # by validator.normalize_claim (P3 audit: "map marks wreck" escaped the leak check).
+  - {id: lantern_lens, name: Lantern lens, holder: dace, aliases: [lens, lamp_lens]}
+  - {id: chapel_key, name: Chapel key, holder: oswin, aliases: [key, archive_key]}
+  - {id: tide_ledger, name: Tide ledger, holder: mara, aliases: [ledger, harbour_ledger]}
+  - {id: silver_coin, name: Silver coin, holder: dace, aliases: [coin, silver]}
+  - {id: sea_chart, name: Sea chart, location: chapel, aliases: [chart, map, old_chart, old_map]}
+  - {id: rope, name: Rope, location: harbour, aliases: []}
 
 trust:
   # directed trust in [0, 1]; secrets are only revealed at trust >= reveal_threshold

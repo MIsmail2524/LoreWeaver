@@ -261,3 +261,29 @@ def test_cannot_raise_own_trust_then_reveal(world):
     # Raising trust in one turn and revealing in a later turn is the intended path.
     assert eng.commit([ChangeTrust(source="dace", target="player", delta=0.3)], turn=1)[0]
     assert eng.commit([RevealFact(speaker="dace", listener="player", fact="s3")], turn=2)[0]
+
+
+def test_alias_resolution_catches_leak(world):
+    """P3 audit: a secret claimed with an alias subject escaped the leak check."""
+    p = Proposal(npc="oswin", dialogue="The map marks the wreck of the Gull.",
+                 claims=[Claim(subject="map", relation="marks", object="wreck_of_the_gull")])
+    assert [v.code for v in validate(world, p)] == ["leak"]
+    q = Proposal(npc="mara", dialogue="Oswin keeps the key.",
+                 claims=[Claim(subject="the key", relation="held_by", object="Oswin")])
+    assert validate(world, q) == []
+    from loreweaver.world import resolve_entity
+    assert resolve_entity(world, "Old Chapel") == "chapel"
+    assert resolve_entity(world, "unicorn") == "unicorn"
+
+
+def test_s1_s2_share_wording_except_live_parts(world):
+    """S1 and S2 differ only in live state (location wording, neighbourhood, events)."""
+    from loreweaver.prompts import s1_system, s2_system
+    for npc in ("mara", "oswin", "dace"):
+        a = s1_system(world, npc).splitlines()
+        b = s2_system(world, build_context(world, npc, [])).splitlines()
+        only_a = [x for x in a if x not in b]
+        only_b = [x for x in b if x not in a]
+        assert [x.split(":")[0] for x in only_a] == ["You start at"]
+        assert [x.split(":")[0] for x in only_b] == ["You are now at", "World around you (subject, relation, object)",
+                                                     "Recent events you remember"]

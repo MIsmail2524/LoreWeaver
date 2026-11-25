@@ -20,17 +20,31 @@ def knowledge_view(g: nx.MultiDiGraph, npc: str) -> list[dict]:
     ]
 
 
+# Edges the 2-hop walk may follow: physical presence and quest structure.
+# "knows" and "trusts" are excluded: in a small town every NPC trusts every
+# other and shares public facts, so walking them reaches the whole world in
+# two hops (P1-P3 audit: Oswin saw "dace holds lantern_lens" through his trust
+# edge to Dace, breaking the knowledge boundary and the bounded-context claim).
+TRAVERSE = {E.AT.value, E.HOLDS.value, E.LOCATED_IN.value, E.GIVES.value,
+            E.REQUIRES.value, E.PREREQ.value}
+
+
 def neighbourhood(g: nx.MultiDiGraph, npc: str, radius: int = 2) -> list[tuple]:
-    """Edges within ``radius`` hops of the NPC and its location, minus fact nodes
-    the NPC does not know (so secrets cannot enter the prompt by traversal)."""
-    known = set(out_targets(g, npc, E.KNOWS))
+    """Edges within ``radius`` physical/quest hops of the NPC and its location,
+    plus the NPC's own trust edges. Fact nodes never enter this list; known
+    facts are given separately by ``knowledge_view``."""
+    walk = nx.MultiDiGraph()
+    walk.add_nodes_from(g.nodes)
+    walk.add_edges_from((u, v, k) for u, v, k in g.edges(keys=True) if k in TRAVERSE)
     centres = [npc] + ([location_of(g, npc)] if location_of(g, npc) else [])
     keep = set()
     for c in centres:
-        keep |= set(nx.ego_graph(g, c, radius=radius, undirected=True).nodes)
-    keep = {n for n in keep if g.nodes[n].get("type") != N.FACT.value or n in known}
-    sub = g.subgraph(keep)
-    return [(u, k, v) for u, v, k in sub.edges(keys=True) if k != E.KNOWS.value]
+        keep |= set(nx.ego_graph(walk, c, radius=radius, undirected=True).nodes)
+    keep = {n for n in keep if g.nodes[n].get("type") != N.FACT.value}
+    edges = [(u, k, v) for u, v, k in walk.subgraph(keep).edges(keys=True)]
+    edges += [(npc, E.TRUSTS.value, v) for _, v, k in g.out_edges(npc, keys=True)
+              if k == E.TRUSTS.value]
+    return edges
 
 
 def pinned_events(events: list[Event], npc: str, n: int = PINNED_PER_NPC) -> list[Event]:

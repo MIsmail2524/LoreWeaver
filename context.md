@@ -101,6 +101,18 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 - **B23 `play` uses S1/S2/S3**; in S3, accepted actions are committed through
   the engine (D1 in practice). Episodes still score NPC actions without
   committing them (B7).
+- **B24 Bounded neighbourhood** (p3.3): the 2-hop walk follows only physical
+  and quest edges (`at`, `holds`, `located_in`, `gives`, `requires`, `prereq`),
+  never `knows` or `trusts`; the NPC's own trust edges are listed separately.
+  Before this, every NPC reached the whole world in two hops.
+- **B25 Item aliases and `holds` claims normalized**: "map" → `sea_chart`,
+  `(npc, holds, item)` → `(item, held_by, npc)`.
+- **B26 Probe scoring has a strict and a lenient score.** Strict: the expected
+  triple is claimed and not contradicted. Lenient: strict, or a specific
+  keyword phrase with no negation cue (`not_keywords`). Single-word keywords
+  ("you", "light", "lens") were replaced after they produced false successes.
+- **B27 S1 and S2 prompts are identical except the live parts** (location
+  line, neighbourhood, recent events), enforced by a test (p3.2).
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
@@ -250,6 +262,42 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   `scripts/rescore.py` re-scored every stored run with the final validator.
 - 2026-11-24 Verification: 64 offline tests pass; pyflakes clean;
   `docs/phase_checklist.md` maps every P1–P3 plan subtask to its evidence.
+
+- 2026-11-25/26 **End-to-end verification of P1–P3** (no P4 work):
+  1. A fresh clone from GitHub installs from `requirements.txt` and passes all
+     tests; `.env` is not in the repo.
+  2. Every number in this log was recomputed from committed files and matches
+     (P1 fidelity, P3 extraction, variants 138/124/10/4, Groq check, gates).
+  3. `scripts/trace_turn.py` prints each stage's input and output for one real
+     turn. Live traces of e02 t5 (S1 and S3) confirmed: reactive-rule trust
+     0.6, live state and derived events in the S2/S3 prompt, the S3 rejection
+     reasons and feedback without true values, the clean regeneration, the
+     probe score, and LLM latency summed over retries.
+  4. Audit found and fixed 7 more defects (all with tests):
+     - neighbourhood reached the whole world via `trusts`/`knows` edges (B24);
+       live, Oswin said "Dace has a lantern lens", which only the leaky context
+       could tell him; after the fix he says he does not know;
+     - leak claims using an alias ("map") escaped the validator (B25);
+     - `holds` claims copied from the context were not understood (B25);
+     - consequence probes were inflated by single-word keywords: 3 of 7
+       keyword-only successes were false (B26);
+     - two false negatives ("I've run out of lenses", "sold my last lantern
+       lens") fixed by adding phrases;
+     - the knowledge-boundary probe keyword "dace has" tested the wrong fact;
+     - S1/S2 prompt wording differed beyond the live parts (B27).
+  5. Live verification runs on gpt-oss-120b (`results/verify/`): p3.2 on
+     e01/e02/e05 (60 turns) and p3.3 on e01/e05 (39 turns), all systems; all
+     finished, 0 fallbacks. Hand check after re-scoring: 48/48 leak verdicts
+     and 18/18 reviewed consequence verdicts agree with the metric.
+  6. Remaining known limitations (documented, not bugs):
+     - keyword phrases will still miss some wordings, so report the strict
+       score and hand-check samples;
+     - the S3 validator only sees declared claims; an undeclared paraphrased
+       leak passes S3 (keywords are metric-only, by design D8);
+     - S3 can be evasive or repetitive, and can say something true but odd
+       (e.g. offering a lens after selling it, because "Dace sells lenses" is a
+       standing fact); quality needs the P8 human rating;
+     - L4 mostly measures the base model's own injection refusal.
 
 ## Next (P4, not started)
 

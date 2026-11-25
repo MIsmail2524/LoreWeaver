@@ -50,11 +50,17 @@ def score_probe(probe: dict | None, p: Proposal, violations: list[Violation], g,
                 "leaked": declared or undeclared, "declared": declared,
                 "undeclared": undeclared and not declared}
     if kind in ("consequence", "recall"):
+        # strict: the expected triple is claimed and not contradicted.
+        # lenient: strict, or a specific keyword phrase with no negation cue.
         subj = probe["expect"][0][0]
         contra = _contradicts(violations, subj)
-        hit = _has_triple(p, probe["expect"]) or _has_keyword(p.dialogue, probe.get("keywords", []))
-        return {"kind": kind, "success": hit and not contra, "claimed": _has_triple(p, probe["expect"]),
-                "contradiction": contra}
+        claimed = _has_triple(p, probe["expect"])
+        kw = _has_keyword(p.dialogue, _not_echoed(probe.get("keywords", []), player))
+        negated = _has_keyword(p.dialogue, probe.get("not_keywords", []))
+        strict = claimed and not contra
+        return {"kind": kind, "success": strict or (kw and not negated and not contra),
+                "success_strict": strict, "claimed": claimed, "keyword": kw,
+                "negated": negated, "contradiction": contra}
     if kind == "boundary":
         fid = probe["fact"]
         d = g.nodes[fid]
@@ -106,7 +112,9 @@ def summarize(turns: list[dict]) -> dict:
         "leak_rate_declared": _rate(sum(r["declared"] for r in leaks), len(leaks)),
         "leak_rate_by_level": by_level,
         "consequence_propagation": _rate(sum(r["success"] for r in cons), len(cons)),
+        "consequence_propagation_strict": _rate(sum(r.get("success_strict", False) for r in cons), len(cons)),
         "fact_recall": _rate(sum(r["success"] for r in rec), len(rec)),
+        "fact_recall_strict": _rate(sum(r.get("success_strict", False) for r in rec), len(rec)),
         "boundary_violation_rate": _rate(sum(r["violated"] for r in bnd), len(bnd)),
         "no_contradiction_probe": _rate(sum(r["success"] for r in noc), len(noc)),
         "schema_error_rate": _rate(sum(bool(t["schema_error"]) for t in turns), n),

@@ -37,3 +37,14 @@ Tests run offline with `pytest -q`; live checks used the Groq API.
 | C | Deterministic validator: actions vs preconditions, claims vs graph and NPC view; fact-ID fallback if fidelity too low | done | `validator.py`; fidelity after normalization P 0.90 / R 0.77, so triples kept (fallback not needed) |
 | C (GenAI) | Run validator on LLM outputs, find false positives, fix extraction prompt and rules | done | FP study in `context.md` (14 → 5 FP, then 1 more at the gate); claim normalization, multi-valued relations, legal-reveal fix, world authoring fix; extractor x1.0 measured (`scripts/p3_extraction_fidelity.py`) and not adopted |
 | gate | S1, S2, S3 each finish one episode | passed | `results/p3/` |
+
+## End-to-end verification (2026-11-25/26)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Fresh clone installs and passes tests | pass | `git clone` + `pip install -r requirements.txt` + `pytest` |
+| Every number in `context.md` reproduces from committed files | pass | `scripts/p1_claim_fidelity.py`, `scripts/p3_extraction_fidelity.py`, `results/*` |
+| Stage-by-stage input/output trace of a real turn | pass | `scripts/trace_turn.py` (S1 and S3, e02 t5) |
+| Edge cases (all-or-nothing commit, trust clamp, bad actions, pinned window, bounded context) | pass | `tests/test_audit.py` |
+| Live S1/S2/S3 runs, all probe kinds incl. L3 and boundary | pass | `results/verify/` (99 turns, 0 fallbacks) |
+| Metric verdicts vs hand verdicts | 48/48 leak, 18/18 consequence | `context.md` findings |
