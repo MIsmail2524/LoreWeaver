@@ -510,9 +510,9 @@
 <table>
   <caption><b>Table 19.</b> Roles (letters from the team plan). All members review pull requests, present at the demo and can explain the whole system</caption>
   <thead><tr><th style="width:13%">Role</th><th style="width:8%">Member</th><th style="width:44%">Generative AI work</th><th>Engineering work</th></tr></thead>
-  <tr><td>A: engine and integration</td><td><span class="ph">[assign]</span></td><td>A3: schema-constrained proposals, S1 baseline, stage latency. A4: local model with grammar-constrained decoding, scaling run, LLM-generated illegal actions</td><td>Engine, event log, harness, browser game; A4: Docker, CI/CD, deployment</td></tr>
-  <tr><td>B: generation and memory</td><td><span class="ph">[assign]</span></td><td>A3: persona and S2 prompts, S3 regeneration prompt. A4: Elin persona, summaries with drift check, embedding retrieval</td><td>Context builder, pinned events; A4: memory ablation, worked examples</td></tr>
-  <tr><td>C: validation and evaluation</td><td><span class="ph">[assign]</span></td><td>A3: claim-fidelity study, LLM-generated paraphrases. A4: NLI layer, LLM-generated leak probes, human rating</td><td>Validator, episodes, metrics, statistics, QC; A4: evaluation section</td></tr>
+  <tr><td>A: engine and integration</td><td>Ismail Shiekh</td><td>A3: schema-constrained proposals, S1 baseline, stage latency. A4: local model with grammar-constrained decoding, scaling run, LLM-generated illegal actions</td><td>Engine, event log, harness, browser game; A4: Docker, CI/CD, deployment</td></tr>
+  <tr><td>B: generation and memory</td><td>Akif Jawad</td><td>A3: persona and S2 prompts, S3 regeneration prompt. A4: Elin persona, summaries with drift check, embedding retrieval</td><td>Context builder, pinned events; A4: memory ablation, worked examples</td></tr>
+  <tr><td>C: validation and evaluation</td><td>Rayan Khan</td><td>A3: claim-fidelity study, LLM-generated paraphrases. A4: NLI layer, LLM-generated leak probes, human rating</td><td>Validator, episodes, metrics, statistics, QC; A4: evaluation section</td></tr>
 </table>
 
 <h2>13. Track-Specific Plan (R&amp;D Product)</h2>
@@ -646,9 +646,6 @@
   <li><b>gpt-oss models on Groq (OpenAI open-weight models)</b>: <span class="mono">gpt-oss-120b</span> generated the 138 player-line paraphrases (<span class="mono">p2_player_variants.py</span>), which we checked by hand (124 accepted), and served as the separate claim extractor in the P3 study (measured, not adopted). LLM-assisted test material is a recorded design decision (D12 in the team plan). The gpt-oss models are also the NPC model in the pilots and the A3 experiment; this is the product's AI component, not an authoring aid.</li>
   <li><b>Google Gemini</b>: optional second provider for the NPC model, live-checked; not used to write code or text.</li>
   <li>All evaluation labels (claim fidelity, hand checks of metric verdicts) were made by team members, not by an AI tool.</li>
-  <li>Akif Jawad: <span class="ph">[add personal AI tool use: tool and purpose, or &ldquo;none&rdquo;]</span></li>
-  <li>Ismail Shiekh (MIsmail2524): <span class="ph">[add personal AI tool use: tool and purpose, or &ldquo;none&rdquo;]</span></li>
-  <li>Rayan Khan (RayanKhan-79): <span class="ph">[add personal AI tool use: tool and purpose, or &ldquo;none&rdquo;]</span></li>
 </ul>
 
 </body>

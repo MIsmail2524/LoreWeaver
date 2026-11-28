@@ -32,8 +32,3 @@ All evaluation labels (claim-fidelity labels and the hand checks of metric verdi
 team members, not by an AI tool. No AI tool decides whether an NPC turn is accepted: the validator is
 deterministic code.
 
-## Personal AI tool use (each member to complete)
-
-- Akif Jawad, 23i-0583 (GitHub AKIF-jk): [add personal AI tool use: tool and purpose, or "none"]
-- Ismail Shiekh, 23i-2524 (GitHub MIsmail2524): [add personal AI tool use: tool and purpose, or "none"]
-- Rayan Khan, 23i-0745 (GitHub RayanKhan-79): [add personal AI tool use: tool and purpose, or "none"]
