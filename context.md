@@ -131,7 +131,8 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   2026-11-28 (`groq-check --provider gemini --model gemini-2.5-flash-lite --n 8`): 8/8 first-try
   valid, p50 2.6 s. Gemini rejects the `seed` field (400 "Unknown name"), so it is not sent: seeds
   then label two independent samples, not seeded sampling. A Groq model left in `LW_MODEL` is
-  ignored for Gemini. Gemini results are not comparable with gpt-oss results.
+  ignored for Gemini. Gemini results are not comparable with gpt-oss results. Gemini's 429 carries
+  the quota id only in the error body, so the daily-limit check reads the body too.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
@@ -337,11 +338,17 @@ Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run 
 A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cannot finish the
 ~580k-token run by then, so:
 
-- **L1 model:** `gemini-2.5-flash-lite` through the Gemini provider (B29) for every system and seed.
-  No pilot result from gpt-oss is mixed in or compared directly.
-- **L2 quota:** Gemini key; the run stops cleanly on a daily quota and resumes from `runs/a3-main`.
-- **L3 seeds/temperature:** seeds 0 and 1, temperature 0.7, `reasoning_effort="low"`. Gemini does not
-  accept `seed`, so the two seeds are two independent samples (stated as a limitation).
+- **L1 model:** Groq `openai/gpt-oss-120b` for every system and seed (the model prompts p3.2/p3.3 and
+  the verification runs used). Gemini was tried first: its free tier allows only 20 requests per
+  day per model (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, checked 2026-11-28), far below
+  the ~450 calls of the run, and Gemma 4 returned 503/timeouts. The first `a3-freeze` tag (e538c24,
+  Gemini) produced no results (its smoke run hit that quota) and was moved to the commit below.
+- **L2 quota:** Groq free tier, `--stop-after-tokens 180000` per day, episode-major order, resume from
+  `runs/a3-main` on later days (or on the paid Dev tier if the team enables it). Seed 0 first.
+  The e10 smoke run (W2.8) is skipped to save ~42k tokens of quota: the Groq/120b path already ran
+  P3 verification with 0 fallbacks, and the first unit is checked before the run continues.
+- **L3 seeds/temperature:** seeds 0 and 1, temperature 0.7, `reasoning_effort="low"`. Groq's `seed` is
+  best-effort, so reproduction is not bit-exact; raw outputs are kept.
 - **L4 player lines:** original episode lines; variants not run.
 - **L5 leak levels:** L1–L4 as defined in B12, frozen.
 - **L6 `change_trust` loophole:** left as is; episodes score NPC actions and never commit them (B7).

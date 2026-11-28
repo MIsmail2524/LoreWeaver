@@ -302,7 +302,9 @@ class LLM:
             try:
                 return self.client.chat.completions.create(**kw), self._last_t0
             except transient as e:
-                msg = str(e)
+                # Gemini puts the quota id only in the body; str(e) is "Error code: 429".
+                body = getattr(e, "body", None)
+                msg = str(e) if body is None else f"{e} {json.dumps(body)}"
                 if isinstance(e, RateLimitError) and any(m in msg for m in DAILY_LIMIT_MARKERS):
                     raise DailyQuotaExceeded(msg[:300]) from e
                 if attempt == max_tries - 1:

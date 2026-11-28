@@ -151,6 +151,19 @@ def test_gemini_daily_quota_stops_the_run(clean_environment) -> None:
         llm.propose("system prompt", [{"role": "user", "content": "hi"}], "mara", "p-test")
 
 
+def test_gemini_daily_quota_in_the_error_body_stops_the_run(clean_environment) -> None:
+    """Gemini's 429 message is only "Error code: 429"; the quota id is in the body."""
+    clean_environment.setenv("GEMINI_API_KEY", "test-key")
+    llm = LLM(provider="gemini")
+    response = httpx.Response(429, request=httpx.Request("POST", GEMINI_URL + "chat/completions"))
+    body = [{"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "details": [
+        {"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "20"}]}]}}]
+    error = openai.RateLimitError("Error code: 429", response=response, body=body)
+    llm.client = fake_client(FakeCompletions(error))
+    with pytest.raises(DailyQuotaExceeded, match="PerDay"):
+        llm.propose("system prompt", [{"role": "user", "content": "hi"}], "mara", "p-test")
+
+
 def test_preflight_checks_the_chosen_providers_key() -> None:
     finding = check_api_key({"LW_PROVIDER": "gemini", "GEMINI_API_KEY": "secret-value"})
     assert finding.passed and "secret-value" not in finding.detail and "gemini" in finding.detail
