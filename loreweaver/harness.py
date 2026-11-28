@@ -10,7 +10,10 @@ from __future__ import annotations
 import json
 import subprocess
 import time
+from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import TypeAdapter
@@ -19,9 +22,12 @@ from .context import build_context
 from .engine import Engine, check_action
 from .eventlog import EventLog
 from .llm import DailyQuotaExceeded
+from .manifest import incompatibilities, provenance, write_json
 from .metrics import score_probe, summarize
 from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_message,
                       s1_system, s2_system)
+from .runplan import (RunUnit, append_rows, drop_incomplete_rows, find_complete_units,
+                      plan_units, read_rows)
 from .schemas import Action, Proposal
 from .validator import normalize_claims, validate
 from .world import holder_of, load_world, location_of
@@ -128,9 +134,11 @@ def git_commit() -> str:
 
 
 def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
-                player_lines: dict | None = None) -> list[dict]:
+                player_lines: dict | None = None, seed: int | None = None) -> list[dict]:
     g, _ = load_world(world_path)
-    log = EventLog(out_dir / f"{ep['id']}_{system}_events.jsonl")
+    # With several seeds, each unit needs its own event log or later seeds overwrite earlier ones.
+    seed_part = "" if seed is None else f"_seed{seed}"
+    log = EventLog(out_dir / f"{ep['id']}_{system}{seed_part}_events.jsonl")
     log.path.write_text("")
     eng = Engine(g, log)
     s1_cache = {n: s1_system(g, n) for n, d in g.nodes(data=True) if d.get("type") == "npc"}
@@ -215,40 +223,166 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
     return records
 
 
-def run(episodes_path: str, world_path: str, systems, seeds, llm_factory,
-        out_root: str = "runs", only: list[str] | None = None, tag: str = "",
-        player_lines: dict | None = None) -> Path:
-    episodes = [e for e in load_episodes(episodes_path) if not only or e["id"] in only]
-    run_id = time.strftime("%Y%m%d-%H%M%S") + (f"-{tag}" if tag else "")
-    out = Path(out_root) / run_id
-    out.mkdir(parents=True, exist_ok=True)
-    all_turns, stopped = [], None
-    llm = None
-    try:
-        for seed in seeds:
-            llm = llm_factory(seed, out / "calls.jsonl")
-            for system in systems:
-                for ep in episodes:
-                    recs = run_episode(ep, world_path, system, llm, out, player_lines)
-                    for r in recs:
-                        r["seed"] = seed
-                    all_turns += recs
-                    with (out / "turns.jsonl").open("a") as fh:
-                        for r in recs:
-                            fh.write(json.dumps(r) + "\n")
-    except DailyQuotaExceeded as e:
-        # Keep completed episodes; the summary is marked incomplete.
-        stopped = f"daily quota exceeded: {e}"
-    config = {"model": getattr(llm, "model", None), "incomplete": stopped,
-              "regen_version": REGEN_VERSION, "s3_max_retries": MAX_RETRIES, "prompt_version": PROMPT_VERSION,
-              "temperature": getattr(llm, "temperature", None), "seeds": list(seeds),
-              "reasoning_effort": getattr(llm, "reasoning_effort", None), "systems": list(systems),
-              "history_format": HISTORY_FORMAT,
-              "player_lines": "variants" if player_lines else "original",
-              "episodes": [e["id"] for e in episodes], "world": world_path,
-              "git_commit": git_commit()}
-    summary = {s: summarize([t for t in all_turns if t["system"] == s])
-               for s in systems if any(t["system"] == s for t in all_turns)}
-    (out / "config.json").write_text(json.dumps(config, indent=2))
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    return out
+TURNS_FILE_NAME: str = "turns.jsonl"
+CONFIG_FILE_NAME: str = "config.json"
+SUMMARY_FILE_NAME: str = "summary.json"
+CALLS_FILE_NAME: str = "calls.jsonl"
+ERRORS_FILE_NAME: str = "errors.jsonl"
+MAX_UNIT_ATTEMPTS: int = 2  # a unit that raises is retried once, then skipped and recorded
+
+
+def current_time_text() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+
+def prepare_output_directory(output_directory: Path | None, output_root: str, tag: str,
+                             resume: bool) -> Path:
+    """Create the run directory. Existing results are only continued on request."""
+    if output_directory is None:
+        run_name: str = time.strftime("%Y%m%d-%H%M%S")
+        if tag:
+            run_name = f"{run_name}-{tag}"
+        output_directory = Path(output_root) / run_name
+    output_directory.mkdir(parents=True, exist_ok=True)
+    if read_rows(output_directory / TURNS_FILE_NAME) and not resume:
+        raise ValueError(f"{output_directory} already holds results; pass resume=True to continue it")
+    return output_directory
+
+
+def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_identifiers: list[str],
+                   world_path: str, episodes_path: str, player_lines: dict | None) -> dict[str, Any]:
+    """Settings and provenance of a run, written before the first unit starts."""
+    manifest: dict[str, Any] = {
+        "status": "running",
+        "incomplete": None,
+        "started_at": current_time_text(),
+        "model": getattr(llm, "model", None),
+        "temperature": getattr(llm, "temperature", None),
+        "reasoning_effort": getattr(llm, "reasoning_effort", None),
+        "prompt_version": PROMPT_VERSION,
+        "regen_version": REGEN_VERSION,
+        "s3_max_retries": MAX_RETRIES,
+        "history_format": HISTORY_FORMAT,
+        "player_lines": "variants" if player_lines else "original",
+        "systems": list(systems),
+        "seeds": list(seeds),
+        "episodes": list(episode_identifiers),
+        "world": world_path,
+    }
+    manifest.update(provenance(world_path, episodes_path))
+    return manifest
+
+
+def play_unit(unit: RunUnit, episode: dict, world_path: str, llm: Any, output_directory: Path,
+              player_lines: dict | None) -> list[dict] | None:
+    """Play one unit. A failure is recorded and retried once; None means it was skipped.
+
+    A daily quota error is not retried: it ends the whole run.
+    """
+    for attempt in range(1, MAX_UNIT_ATTEMPTS + 1):
+        try:
+            rows: list[dict] = run_episode(episode, world_path, unit.system, llm, output_directory,
+                                           player_lines, seed=unit.seed)
+        except DailyQuotaExceeded:
+            raise
+        except Exception as error:  # any other failure must not lose the finished units
+            failure: dict[str, Any] = {
+                "seed": unit.seed, "episode": unit.episode_identifier, "system": unit.system,
+                "attempt": attempt, "error": repr(error),
+            }
+            with (output_directory / ERRORS_FILE_NAME).open("a") as error_file:
+                error_file.write(f"{json.dumps(failure)}\n")
+            continue
+        for row in rows:
+            row["seed"] = unit.seed
+        return rows
+    return None
+
+
+def summarize_rows(rows: list[dict], systems: list[str]) -> dict[str, dict]:
+    """Metrics per system, for the systems that have at least one stored turn."""
+    summary: dict[str, dict] = {}
+    for system in systems:
+        system_rows: list[dict] = [row for row in rows if row["system"] == system]
+        if system_rows:
+            summary[system] = summarize(system_rows)
+    return summary
+
+
+def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int],
+        llm_factory: Callable[[int, Path], Any], out_root: str = "runs",
+        only: list[str] | None = None, tag: str = "", player_lines: dict | None = None,
+        output_directory: Path | None = None, resume: bool = False,
+        token_limit: int | None = None) -> Path:
+    """Run every (seed, episode, system) unit and return the run directory.
+
+    ``resume`` skips units already complete in ``turns.jsonl`` and refuses to
+    continue if code, data or settings differ from the stored manifest.
+    ``token_limit`` stops cleanly, between units, before the next unit would
+    probably pass the limit for this invocation.
+    """
+    episodes: list[dict] = [e for e in load_episodes(episodes_path) if not only or e["id"] in only]
+    episode_identifiers: list[str] = [episode["id"] for episode in episodes]
+    episodes_by_identifier: dict[str, dict] = {episode["id"]: episode for episode in episodes}
+    turn_counts: dict[str, int] = {episode["id"]: len(episode["turns"]) for episode in episodes}
+
+    directory: Path = prepare_output_directory(output_directory, out_root, tag, resume)
+    turns_path: Path = directory / TURNS_FILE_NAME
+    config_path: Path = directory / CONFIG_FILE_NAME
+    calls_path: Path = directory / CALLS_FILE_NAME
+    drop_incomplete_rows(turns_path, turn_counts)
+
+    language_models: dict[int, Any] = {seeds[0]: llm_factory(seeds[0], calls_path)}
+    manifest: dict[str, Any] = build_manifest(language_models[seeds[0]], systems, seeds,
+                                              episode_identifiers, world_path, episodes_path,
+                                              player_lines)
+    if resume and config_path.exists():
+        stored: dict[str, Any] = json.loads(config_path.read_text())
+        problems: list[str] = incompatibilities(stored, manifest)
+        if problems:
+            joined_problems: str = "; ".join(problems)
+            raise ValueError(f"cannot resume {directory}: {joined_problems}")
+        manifest["started_at"] = stored.get("started_at", manifest["started_at"])
+    write_json(config_path, manifest)
+
+    finished_units: set[RunUnit] = find_complete_units(read_rows(turns_path), turn_counts)
+    planned_units: list[RunUnit] = plan_units(seeds, episode_identifiers, systems)
+    stop_reason: str | None = None
+    tokens_used: int = 0
+    largest_unit_tokens: int = 0
+    for unit in planned_units:
+        if unit in finished_units:
+            continue
+        if token_limit is not None and tokens_used + largest_unit_tokens > token_limit:
+            stop_reason = f"token limit reached: {tokens_used} of {token_limit} tokens used"
+            break
+        if unit.seed not in language_models:
+            language_models[unit.seed] = llm_factory(unit.seed, calls_path)
+        try:
+            rows: list[dict] | None = play_unit(unit, episodes_by_identifier[unit.episode_identifier],
+                                                world_path, language_models[unit.seed], directory,
+                                                player_lines)
+        except DailyQuotaExceeded as error:
+            stop_reason = f"daily quota exceeded: {error}"
+            break
+        if rows is None:
+            continue
+        append_rows(turns_path, rows)
+        unit_tokens: int = sum(sum(row["tokens"]) for row in rows)
+        tokens_used += unit_tokens
+        largest_unit_tokens = max(largest_unit_tokens, unit_tokens)
+
+    all_rows: list[dict] = read_rows(turns_path)
+    complete_units: set[RunUnit] = find_complete_units(all_rows, turn_counts)
+    missing_units: list[RunUnit] = [unit for unit in planned_units if unit not in complete_units]
+    if stop_reason is None and missing_units:
+        stop_reason = f"{len(missing_units)} units failed and were skipped; see {ERRORS_FILE_NAME}"
+    manifest["status"] = "incomplete" if missing_units else "complete"
+    manifest["incomplete"] = stop_reason
+    manifest["missing_units"] = [asdict(unit) for unit in missing_units]
+    manifest["finished_at"] = current_time_text()
+    manifest["tokens_used_this_invocation"] = tokens_used
+    manifest["tokens_used_total"] = sum(sum(row["tokens"]) for row in all_rows)
+    write_json(config_path, manifest)
+    write_json(directory / SUMMARY_FILE_NAME, summarize_rows(all_rows, systems))
+    return directory
