@@ -34,6 +34,6 @@ deterministic code.
 
 ## Personal AI tool use (each member to complete)
 
-- Akif Jawad Khan: [add personal AI tool use: tool and purpose, or "none"]
-- [full name, confirm] (GitHub MIsmail2524): [add personal AI tool use: tool and purpose, or "none"]
-- Rayan Khan [confirm] (GitHub RayanKhan-79): [add personal AI tool use: tool and purpose, or "none"]
+- Akif Jawad, 23i-0583 (GitHub AKIF-jk): [add personal AI tool use: tool and purpose, or "none"]
+- Ismail Shiekh, 23i-2524 (GitHub MIsmail2524): [add personal AI tool use: tool and purpose, or "none"]
+- Rayan Khan, 23i-0745 (GitHub RayanKhan-79): [add personal AI tool use: tool and purpose, or "none"]
