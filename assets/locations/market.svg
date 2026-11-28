@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Market Square">
+  <title>Market Square</title>
+  <defs>
+    <linearGradient id="mk-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3b672"/>
+      <stop offset=".5" stop-color="#fbe2b8"/>
+      <stop offset="1" stop-color="#fdf0d4"/>
+    </linearGradient>
+    <pattern id="mk-cobbles" width="64" height="36" patternUnits="userSpaceOnUse">
+      <rect width="64" height="36" fill="#cbbd9c"/>
+      <rect x="2" y="2" width="28" height="15" rx="6" fill="#d9ccae"/>
+      <rect x="34" y="2" width="28" height="15" rx="6" fill="#bfae8a"/>
+      <rect x="-14" y="20" width="28" height="15" rx="6" fill="#bfae8a"/>
+      <rect x="18" y="20" width="28" height="15" rx="6" fill="#d9ccae"/>
+      <rect x="50" y="20" width="28" height="15" rx="6" fill="#c9ba98"/>
+    </pattern>
+    <pattern id="mk-red" width="48" height="10" patternUnits="userSpaceOnUse">
+      <rect width="24" height="10" fill="#b3382c"/><rect x="24" width="24" height="10" fill="#f6ecd2"/>
+    </pattern>
+    <pattern id="mk-teal" width="48" height="10" patternUnits="userSpaceOnUse">
+      <rect width="24" height="10" fill="#2f7596"/><rect x="24" width="24" height="10" fill="#f6ecd2"/>
+    </pattern>
+    <pattern id="mk-gold" width="48" height="10" patternUnits="userSpaceOnUse">
+      <rect width="24" height="10" fill="#d9a441"/><rect x="24" width="24" height="10" fill="#f6ecd2"/>
+    </pattern>
+    <radialGradient id="mk-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mk-coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa6b0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#mk-sky)"/>
+
+  <!-- background houses -->
+  <g>
+    <rect x="0" y="130" width="270" height="200" fill="#f1e2c0"/>
+    <path d="M-10 134 L135 56 L280 134Z" fill="#b5533a"/>
+    <path d="M0 200 H270 M0 262 H270 M60 130 V330 M200 130 V330" stroke="#7a4e2d" stroke-width="6"/>
+    <rect x="86" y="214" width="44" height="46" fill="#ffd37a"/><rect x="218" y="214" width="40" height="46" fill="#6b94a8"/>
+    <rect x="86" y="148" width="44" height="40" fill="#6b94a8"/>
+    <path d="M86 214 H130 M108 214 V260 M86 237 H130" stroke="#5b3a22" stroke-width="4"/>
+    <rect x="226" y="40" width="24" height="60" fill="#8a4a3a"/>
+
+    <rect x="270" y="86" width="290" height="244" fill="#b8c9c6"/>
+    <path d="M258 90 L415 14 L572 90Z" fill="#4c6a74"/>
+    <path d="M270 160 H560 M270 240 H560 M340 86 V330 M490 86 V330" stroke="#6d4a2e" stroke-width="6"/>
+    <rect x="364" y="108" width="52" height="56" fill="#6b94a8"/><rect x="438" y="108" width="40" height="56" fill="#ffd37a"/>
+    <rect x="364" y="186" width="52" height="40" fill="#ffd37a"/>
+    <path d="M364 108 H416 V164 H364Z M390 108 V164" fill="none" stroke="#5b3a22" stroke-width="4"/>
+    <circle cx="415" cy="52" r="14" fill="#f6ecd2"/><path d="M415 52 V42 M415 52 L422 56" stroke="#3d2c1e" stroke-width="3" stroke-linecap="round"/>
+
+    <rect x="560" y="150" width="400" height="180" fill="#e0b370"/>
+    <path d="M550 154 L700 84 L850 154Z" fill="#8a3b2c"/><path d="M820 154 L890 100 L970 154Z" fill="#8a3b2c"/>
+    <path d="M560 214 H960 M560 270 H960 M640 150 V330 M780 150 V330 M900 150 V330" stroke="#7a4e2d" stroke-width="6"/>
+    <rect x="656" y="226" width="40" height="34" fill="#6b94a8"/><rect x="796" y="226" width="40" height="34" fill="#ffd37a"/>
+    <rect x="656" y="166" width="40" height="34" fill="#ffd37a"/>
+    <rect x="910" y="170" width="24" height="36" fill="#6b94a8"/>
+  </g>
+
+  <!-- cobbled square -->
+  <rect y="326" width="960" height="214" fill="url(#mk-cobbles)"/>
+  <path d="M0 326 H960" stroke="#8a7a5a" stroke-width="5"/>
+  <rect y="326" width="960" height="214" fill="#fff3c4" opacity=".08"/>
+
+  <!-- bunting -->
+  <path d="M-10 118 Q480 232 970 112" fill="none" stroke="#6b4a30" stroke-width="3"/>
+  <g>
+    <path d="M40 128 l22 6 l-12 30Z" fill="#b3382c"/><path d="M100 144 l22 6 l-10 30Z" fill="#f6ecd2"/>
+    <path d="M160 158 l22 6 l-10 30Z" fill="#2f7596"/><path d="M222 168 l22 4 l-8 30Z" fill="#d9a441"/>
+    <path d="M286 176 l22 2 l-6 30Z" fill="#b3382c"/><path d="M352 182 l22 0 l-4 30Z" fill="#f6ecd2"/>
+    <path d="M418 186 l22 0 l0 30Z" fill="#2f7596"/><path d="M484 186 l22 0 l4 30Z" fill="#d9a441"/>
+    <path d="M550 184 l22 -2 l8 30Z" fill="#b3382c"/><path d="M616 178 l22 -4 l10 30Z" fill="#f6ecd2"/>
+    <path d="M682 170 l22 -6 l12 30Z" fill="#2f7596"/><path d="M746 158 l22 -8 l14 30Z" fill="#d9a441"/>
+    <path d="M808 146 l22 -10 l16 30Z" fill="#b3382c"/><path d="M870 132 l22 -12 l18 30Z" fill="#f6ecd2"/>
+  </g>
+
+  <!-- left stall: fruit -->
+  <g>
+    <rect x="56" y="268" width="12" height="160" fill="#6b4a30"/><rect x="276" y="268" width="12" height="160" fill="#6b4a30"/>
+    <path d="M44 268 H300 L318 322 H26Z" fill="url(#mk-red)"/>
+    <g fill="#b3382c"><circle cx="40" cy="330" r="14"/><circle cx="70" cy="334" r="14"/><circle cx="100" cy="338" r="14"/><circle cx="130" cy="338" r="14"/><circle cx="160" cy="338" r="14"/><circle cx="190" cy="338" r="14"/><circle cx="220" cy="338" r="14"/><circle cx="250" cy="334" r="14"/><circle cx="280" cy="330" r="14"/><circle cx="304" cy="326" r="14"/></g>
+    <rect x="40" y="396" width="260" height="70" fill="#8a6341"/>
+    <rect x="40" y="396" width="260" height="12" fill="#a37a52"/>
+    <g><circle cx="80" cy="390" r="15" fill="#e0752a"/><circle cx="110" cy="386" r="15" fill="#e0752a"/><circle cx="140" cy="390" r="15" fill="#b3382c"/>
+       <circle cx="172" cy="386" r="15" fill="#b3382c"/><circle cx="204" cy="390" r="15" fill="#7fae4a"/><circle cx="236" cy="386" r="15" fill="#7fae4a"/><circle cx="266" cy="390" r="15" fill="#e0752a"/></g>
+    <rect x="56" y="466" width="228" height="22" rx="3" fill="#6b4a30" opacity=".55"/>
+  </g>
+
+  <!-- centre stall: Dace -->
+  <g>
+    <rect x="364" y="250" width="12" height="190" fill="#6b4a30"/><rect x="600" y="250" width="12" height="190" fill="#6b4a30"/>
+    <path d="M350 250 H626 L646 306 H330Z" fill="url(#mk-teal)"/>
+    <g fill="#2f7596"><circle cx="360" cy="312" r="15"/><circle cx="396" cy="316" r="15"/><circle cx="432" cy="318" r="15"/><circle cx="468" cy="318" r="15"/><circle cx="504" cy="318" r="15"/><circle cx="540" cy="318" r="15"/><circle cx="576" cy="316" r="15"/><circle cx="612" cy="312" r="15"/></g>
+    <g fill="#f6ecd2"><circle cx="378" cy="314" r="15"/><circle cx="414" cy="318" r="15"/><circle cx="450" cy="318" r="15"/><circle cx="486" cy="318" r="15"/><circle cx="522" cy="318" r="15"/><circle cx="558" cy="316" r="15"/><circle cx="594" cy="314" r="15"/></g>
+    <!-- hanging coin sign -->
+    <path d="M488 306 V332" stroke="#3d2c1e" stroke-width="3"/>
+    <circle cx="488" cy="354" r="22" fill="url(#mk-coin)" stroke="#7d8892" stroke-width="3"/>
+    <circle cx="488" cy="354" r="15" fill="none" stroke="#7d8892" stroke-width="2"/>
+    <path d="M488 344 v20 M481 350 h14" stroke="#6d7882" stroke-width="3" stroke-linecap="round"/>
+    <!-- shelf and wares -->
+    <rect x="384" y="384" width="208" height="8" fill="#6b4a30"/>
+    <circle cx="430" cy="368" r="36" fill="url(#mk-glow)"/>
+    <circle cx="430" cy="368" r="18" fill="#d9a441" stroke="#8a6320" stroke-width="3"/>
+    <circle cx="430" cy="368" r="11" fill="#cfe6ee" opacity=".8"/><circle cx="430" cy="368" r="5" fill="#fff"/>
+    <g><rect x="470" y="366" width="22" height="18" rx="3" fill="#a8261c"/><rect x="498" y="360" width="18" height="24" rx="3" fill="#2f6b4f"/><rect x="522" y="368" width="26" height="16" rx="3" fill="#d9a441"/>
+       <circle cx="566" cy="372" r="12" fill="#7a4e2d"/></g>
+    <!-- counter -->
+    <rect x="344" y="410" width="304" height="72" fill="#8a6341"/>
+    <rect x="344" y="404" width="304" height="14" rx="3" fill="#b98b5e"/>
+    <path d="M356 424 H636 M356 446 H636 M356 468 H636" stroke="#6b4a30" stroke-width="3"/>
+    <path d="M440 426 H552 V482 H440Z" fill="#b3382c" opacity=".9"/>
+    <path d="M452 426 V482 M470 426 V482 M488 426 V482 M506 426 V482 M524 426 V482 M542 426 V482" stroke="#f6ecd2" stroke-width="5"/>
+  </g>
+
+  <!-- right stall: barrels and baskets -->
+  <g>
+    <rect x="694" y="276" width="12" height="150" fill="#6b4a30"/><rect x="906" y="276" width="12" height="150" fill="#6b4a30"/>
+    <path d="M682 276 H930 L946 328 H666Z" fill="url(#mk-gold)"/>
+    <g fill="#d9a441"><circle cx="684" cy="334" r="13"/><circle cx="716" cy="338" r="13"/><circle cx="748" cy="338" r="13"/><circle cx="780" cy="338" r="13"/><circle cx="812" cy="338" r="13"/><circle cx="844" cy="338" r="13"/><circle cx="876" cy="338" r="13"/><circle cx="908" cy="338" r="13"/><circle cx="936" cy="334" r="13"/></g>
+    <g>
+      <rect x="708" y="396" width="64" height="84" rx="14" fill="#8a5a30"/>
+      <path d="M708 418 H772 M708 456 H772" stroke="#4a3320" stroke-width="6"/>
+      <ellipse cx="740" cy="396" rx="32" ry="9" fill="#b98b5e"/>
+      <rect x="790" y="420" width="108" height="60" rx="6" fill="#b98b5e"/>
+      <path d="M790 436 H898 M790 452 H898 M790 468 H898 M820 420 V480 M850 420 V480 M880 420 V480" stroke="#8a6341" stroke-width="3"/>
+      <g fill="#7fae4a"><circle cx="812" cy="416" r="12"/><circle cx="838" cy="412" r="12"/><circle cx="864" cy="416" r="12"/><circle cx="888" cy="418" r="10"/></g>
+    </g>
+  </g>
+  <rect y="508" width="960" height="32" fill="#000" opacity=".08"/>
+</svg>

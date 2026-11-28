@@ -25,7 +25,8 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 ## Environment
 
 - Python 3.11+ (dev machine: 3.14), managed with uv: `uv sync` installs the locked dependencies.
-- LLM: Groq API, key in `.env` as `GROQ_API_KEY` (gitignored, never commit).
+- LLM: Groq API, key in `.env` as `GROQ_API_KEY` (gitignored, never commit). Alternative: Gemini
+  (`GEMINI_API_KEY`, `LW_PROVIDER=gemini`), see B29.
 - Model: `openai/gpt-oss-20b` (set `LW_MODEL` in `.env`), `reasoning_effort="low"`. The key has no Llama
   models; available: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`.
 - Structured output: `response_format={"type": "json_schema", "strict": true}`,
@@ -121,6 +122,33 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   `generation` (first call) and `regeneration` (later calls) apart; older rows fall back to `llm`
   when the turn did not regenerate. T1 adds S3 regeneration and fallback rates and mean tokens
   per turn. Analysis-only; no change to what the model sees.
+- **B29 Gemini as an alternative provider** (2026-11-28, before `a3-freeze`): `LW_PROVIDER=gemini`
+  (or `--provider gemini`) with `GEMINI_API_KEY` sends the same strict JSON-schema requests to
+  Gemini's OpenAI-compatible endpoint through the `openai` SDK; default model `gemini-2.5-flash`.
+  Nullable fields are sent as `anyOf` instead of a list of types; the meaning is unchanged. A 429
+  naming a `PerDay` quota stops the run like Groq's daily cap. The manifest records `provider` and
+  resume refuses a change, so one run never mixes providers. Groq stays the default. Live check
+  2026-11-28 (`groq-check --provider gemini --model gemini-2.5-flash-lite --n 8`): 8/8 first-try
+  valid, p50 2.6 s. Gemini rejects the `seed` field (400 "Unknown name"), so it is not sent: seeds
+  then label two independent samples, not seeded sampling. A Groq model left in `LW_MODEL` is
+  ignored for Gemini. Gemini results are not comparable with gpt-oss results. Gemini's 429 carries
+  the quota id only in the error body, so the daily-limit check reads the body too.
+- **B30 Cost and error analysis** (2026-11-28, analysis only): `t8_cost` gives list-price cost per
+  turn from `pricing.py` (prices checked 2026-11-28 with source URLs; free-tier use is $0).
+  `error_analysis.py` groups failed turns into 11 causes with planned fixes (`error_analysis.md`,
+  `error_cases.csv`, also written by `p4-stats`). `docs/test_sets.md` documents each test set and
+  its separation: e01, e02, e03 and e05 were development episodes; e04 and e06–e10 (42 turns,
+  32 probes per system and seed) were never run before A3.
+- **B31 Web game UI** (2026-11-28): `loreweaver serve` (stdlib `http.server`, vanilla JS). Player
+  actions and S3 NPC actions go through `Engine.commit`; S1/S2 actions are shown, never committed.
+  Sessions persist in SQLite (`runs/web/loreweaver.db`) and the JSONL event log, and resume by
+  `Engine.replay`. In the UI the S1 prompt is built from the starting world, as in the harness,
+  since player actions change the live world. `--offline` uses a stub model for demos without a key.
+  Quest turn-in locations are shown but not enforced (engine preconditions only).
+  Art (2026-11-28): the server serves `assets/` at `/assets/` (SVG/PNG only, path-checked); the page
+  shows the logo, a scene banner per location, exit thumbnails, NPC portraits, item icons and
+  pipeline-stage icons. The lighthouse picture follows its live status fact (dark until q1 is done,
+  then lit), so a player decision visibly changes the world. Without `assets/` the page is text only.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
@@ -309,6 +337,20 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 
 ## P4 status
 
+**2026-11-28 first experiment (A3 submission).** Run from worktree at `a3-freeze` (9ee732e) on Groq
+`openai/gpt-oss-120b`, seed 0, episodes e01–e06 × S1/S2/S3: 120 turns, 131 calls, 172k tokens; stopped
+cleanly at `--stop-after-tokens 180000`. QC 6/8 (the 2 failures only say the run is incomplete):
+one model and prompt, clean commit, no ground-truth errors, offline re-score equals run time on
+120/120, 0 fallbacks, 3 schema failures recovered. Raw data and tables in `results/a3/`
+(`p4-stats results/a3/raw/turns.jsonl results/a3`). Headline: S3 0/40 illegal, 0/40 contradiction,
+0/14 leaks, 11/40 turns regenerated, 0 fallbacks; S2 vs S1 consequence 0.82 vs 0.18 (+0.64,
+95% CI [+0.38, +0.91]); S2 leaks more than S1 (0.64 vs 0.43, CI [0.00, +0.50], not shown), because
+the knowledge view lists the NPC's own secret. Metric miss found: e03 t3 S1 states the bribe in a
+paraphrase with a reversed triple, not counted as a leak (keyword layer is a lower bound).
+Resume later: from `runs/a3-worktree`, `uv run loreweaver --provider groq --model openai/gpt-oss-120b
+run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main --resume --stop-after-tokens 180000`.
+
+
 Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run itself has not started.
 
 - Built and tested offline: resumable run (`--out`, `--resume`, `--stop-after-tokens`), episode-major
@@ -320,6 +362,30 @@ Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run 
 - To do before the run: freeze prompt p3.3, regen r1.0, validator, leak keywords and episodes with
   tag `a3-freeze`; choose the A3 model (all systems and seeds must use one model); smoke run on e10.
 - Then: run S1/S2/S3 on all 10 episodes x 2 seeds, QC, hand check, statistics, report.
+
+## P4 run decisions (L1–L8 of docs/p4_plan.md, locked 2026-11-28 before `a3-freeze`)
+
+A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cannot finish the
+~580k-token run by then, so:
+
+- **L1 model:** Groq `openai/gpt-oss-120b` for every system and seed (the model prompts p3.2/p3.3 and
+  the verification runs used). Gemini was tried first: its free tier allows only 20 requests per
+  day per model (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`, checked 2026-11-28), far below
+  the ~450 calls of the run, and Gemma 4 returned 503/timeouts. The first `a3-freeze` tag (e538c24,
+  Gemini) produced no results (its smoke run hit that quota) and was moved to the commit below.
+- **L2 quota:** Groq free tier, `--stop-after-tokens 180000` per day, episode-major order, resume from
+  `runs/a3-main` on later days (or on the paid Dev tier if the team enables it). Seed 0 first.
+  The e10 smoke run (W2.8) is skipped to save ~42k tokens of quota: the Groq/120b path already ran
+  P3 verification with 0 fallbacks, and the first unit is checked before the run continues.
+- **L3 seeds/temperature:** seeds 0 and 1, temperature 0.7, `reasoning_effort="low"`. Groq's `seed` is
+  best-effort, so reproduction is not bit-exact; raw outputs are kept.
+- **L4 player lines:** original episode lines; variants not run.
+- **L5 leak levels:** L1–L4 as defined in B12, frozen.
+- **L6 `change_trust` loophole:** left as is; episodes score NPC actions and never commit them (B7).
+- **L7 leak keywords:** frozen as in `world/a3_world.yaml`; keyword layer reported as a lower bound.
+- **L8 analysis:** pre-registered comparisons C1–C7 and methods of docs/p4_plan.md section 6.
+- **Run isolation:** the run executes from a git worktree checked out at tag `a3-freeze`
+  (`runs/a3-worktree`), so later edits in the main checkout cannot change it or break `--resume`.
 
 ## Open questions
 

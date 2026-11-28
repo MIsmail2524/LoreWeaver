@@ -16,7 +16,17 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as pyplot  # noqa: E402
 
+from .error_analysis import write_error_analysis  # noqa: E402
 from .metrics import _pct as percentile  # noqa: E402  (same percentile rule as summary.json)
+from .pricing import (  # noqa: E402
+    Price,
+    find_price,
+    format_usd,
+    price_record,
+    read_run_model,
+    turn_cost,
+    unpriced_text,
+)
 from .runplan import read_rows  # noqa: E402
 from .stats import (  # noqa: E402
     ComparisonResult,
@@ -245,6 +255,89 @@ def agreement_rows(observations: list[Observation], seeds: list[int]) -> list[li
     return rows
 
 
+COST_HEADER: list[str] = [
+    "System", "Turns", "Prompt tokens per turn (mean)", "Completion tokens per turn (mean)",
+    "Cost per turn, mean (USD)", "Cost per turn, p95 (USD)", "Cost per 1,000 turns (USD)",
+]
+FREE_TIER_NOTE: str = (
+    "The runs used free-tier API keys, so their actual cost was $0. Costs are at the provider's "
+    "pay-as-you-go list price. Tokens are prompt + completion per turn, S3 regenerations and "
+    "schema resamples included; a generation the provider rejected after the fact reports no "
+    "usage, so turns with schema failures are slightly under-counted."
+)
+
+
+def cost_of_rows(rows: list[dict[str, Any]], price: Price | None) -> dict[str, Any]:
+    """Mean tokens and, when the model is priced, mean and p95 USD per turn for some turns."""
+    prompt_tokens: list[int] = [row["tokens"][0] for row in rows]
+    completion_tokens: list[int] = [row["tokens"][1] for row in rows]
+    summary: dict[str, Any] = {
+        "turns": len(rows),
+        "mean_prompt_tokens": sum(prompt_tokens) / len(rows),
+        "mean_completion_tokens": sum(completion_tokens) / len(rows),
+    }
+    if price is not None:
+        costs: list[float] = [turn_cost(prompt, completion, price)
+                              for prompt, completion in zip(prompt_tokens, completion_tokens)]
+        mean_cost: float = sum(costs) / len(costs)
+        summary.update(mean_cost_usd=mean_cost, p95_cost_usd=percentile(costs, 0.95),
+                       cost_per_1000_turns_usd=1000 * mean_cost)
+    return summary
+
+
+def cost_summary(rows: list[dict[str, Any]], model: str | None, provider: str | None) -> dict[str, Any]:
+    """Cost per turn for each system and for all turns, at the model's list price."""
+    price: Price | None = find_price(model, provider)
+    groups: list[tuple[str, list[dict[str, Any]]]] = [
+        (system, [row for row in rows if row["system"] == system]) for system in SYSTEMS
+    ]
+    groups.append(("All", rows))
+    return {
+        "model": model,
+        "provider": provider,
+        "price": price_record(price),
+        "unpriced": None if price is not None else unpriced_text(model, provider),
+        "note": FREE_TIER_NOTE,
+        "per_system": {name: cost_of_rows(group, price) for name, group in groups if group},
+    }
+
+
+def cost_rows(summary: dict[str, Any]) -> list[list[str]]:
+    """One row per system (and one for all turns) of table t8_cost."""
+    price: dict[str, Any] | None = summary["price"]
+    marker: str = "" if price is None or price["confirmed"] else " (unconfirmed price)"
+    table: list[list[str]] = []
+    for name, entry in summary["per_system"].items():
+        line: list[str] = [name, str(entry["turns"]), f"{entry['mean_prompt_tokens']:.0f}",
+                           f"{entry['mean_completion_tokens']:.0f}"]
+        if price is None:
+            line += [summary["unpriced"]] * 3
+        else:
+            line += [format_usd(entry[key]) + marker
+                     for key in ("mean_cost_usd", "p95_cost_usd", "cost_per_1000_turns_usd")]
+        table.append(line)
+    return table
+
+
+def format_price(dollars: float) -> str:
+    """A list price with two decimals, or three when it has a fraction of a cent (0.075)."""
+    return f"{dollars:.2f}" if round(dollars, 2) == dollars else f"{dollars:.3f}"
+
+
+def cost_note(summary: dict[str, Any]) -> str:
+    """The model, price and source under table t8_cost."""
+    price: dict[str, Any] | None = summary["price"]
+    if price is None:
+        hint: str = "" if summary["model"] else " (no run config found next to the turns; pass --model to p4-stats)"
+        return f"Model: {summary['model'] or 'unknown'}{hint}. {summary['unpriced']}. {FREE_TIER_NOTE}"
+    confirmed: str = "" if price["confirmed"] else " Price NOT confirmed on the official page."
+    extra: str = f" ({price['note']})" if price["note"] else ""
+    return (f"Model: {price['model']} on {price['provider']}. List price: "
+            f"${format_price(price['input_per_million'])} input / "
+            f"${format_price(price['output_per_million'])} output per million "
+            f"tokens{extra}; source {price['source']}, checked {price['checked']}.{confirmed} {FREE_TIER_NOTE}")
+
+
 def draw_forest_plot(results: list[ComparisonResult], path: Path) -> None:
     """Each comparison's difference with its bootstrap interval."""
     figure, axes = pyplot.subplots(figsize=(7, 0.55 * len(results) + 1.5))
@@ -318,11 +411,22 @@ def draw_episode_plot(observations: list[Observation], path: Path) -> None:
     pyplot.close(figure)
 
 
-def analyze(turns_path: Path, output_directory: Path, resamples: int = 10_000) -> dict[str, Any]:
-    """Write all tables, figures and ``stats.json``; returns the numbers written to stats.json."""
+def analyze(turns_path: Path, output_directory: Path, resamples: int = 10_000,
+            model: str | None = None, provider: str | None = None,
+            examples_per_category: int = 3) -> dict[str, Any]:
+    """Write all tables, figures, ``error_analysis.md`` and ``stats.json``; returns the numbers
+    written to stats.json.
+
+    ``model`` prices the cost table; without it the model (and provider) come from the run's
+    config next to ``turns_path`` (see ``pricing.read_run_model``).
+    """
     rows: list[dict[str, Any]] = read_rows(turns_path)
     if not rows:
         raise ValueError(f"no turns found in {turns_path}")
+    for row in rows:
+        row.setdefault("seed", 0)  # rows logged before seeds were recorded are seed 0
+    if model is None:
+        model, provider = read_run_model(turns_path)
     tables_directory: Path = output_directory / "tables"
     figures_directory: Path = output_directory / "figures"
     tables_directory.mkdir(parents=True, exist_ok=True)
@@ -350,6 +454,12 @@ def analyze(turns_path: Path, output_directory: Path, resamples: int = 10_000) -
     agreement: list[list[str]] = agreement_rows(observations, seeds)
     if agreement:
         write_table(tables_directory, "t7_seed_agreement", ["Metric", *SYSTEMS], agreement)
+    cost: dict[str, Any] = cost_summary(rows, model, provider)
+    write_table(tables_directory, "t8_cost", COST_HEADER, cost_rows(cost))
+    cost_markdown: Path = tables_directory / "t8_cost.md"
+    cost_markdown.write_text(cost_markdown.read_text() + "\n" + cost_note(cost) + "\n")
+    errors: dict[str, Any] = write_error_analysis(rows, output_directory, str(turns_path),
+                                                  examples_per_category)
 
     draw_forest_plot(results, figures_directory / "f1_paired_differences.png")
     draw_latency_plot(rows, figures_directory / "f2_latency.png")
@@ -361,6 +471,8 @@ def analyze(turns_path: Path, output_directory: Path, resamples: int = 10_000) -
         "episodes": sorted({row["episode"] for row in rows}),
         "resamples": resamples,
         "comparisons": [asdict(result) for result in results],
+        "cost": cost,
+        "error_analysis": errors,
     }
     (output_directory / "stats.json").write_text(json.dumps(statistics, indent=2))
     return statistics

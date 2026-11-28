@@ -1,0 +1,261 @@
+{
+  "turns_analyzed": 120,
+  "seeds": [
+    0
+  ],
+  "episodes": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06"
+  ],
+  "resamples": 10000,
+  "comparisons": [
+    {
+      "identifier": "C1",
+      "metric": "contradiction",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ1",
+      "episodes_used": 6,
+      "rate_a": 0.025,
+      "rate_b": 0.1,
+      "difference": -0.07500000000000001,
+      "interval_low": -0.17948717948717946,
+      "interval_high": 0.0,
+      "wilcoxon_p_value": 0.5,
+      "mcnemar_p_value": 0.25,
+      "only_a_count": 0,
+      "only_b_count": 3,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.5
+    },
+    {
+      "identifier": "C2",
+      "metric": "consequence",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ1",
+      "episodes_used": 5,
+      "rate_a": 0.8181818181818182,
+      "rate_b": 0.18181818181818182,
+      "difference": 0.6363636363636365,
+      "interval_low": 0.375,
+      "interval_high": 0.9090909090909091,
+      "wilcoxon_p_value": 0.125,
+      "mcnemar_p_value": 0.015625,
+      "only_a_count": 7,
+      "only_b_count": 0,
+      "wilcoxon_p_value_holm": 0.875,
+      "mcnemar_p_value_holm": 0.078125
+    },
+    {
+      "identifier": "C3",
+      "metric": "leak",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ3",
+      "episodes_used": 4,
+      "rate_a": 0.6428571428571429,
+      "rate_b": 0.42857142857142855,
+      "difference": 0.21428571428571436,
+      "interval_low": 0.0,
+      "interval_high": 0.5,
+      "wilcoxon_p_value": 0.5,
+      "mcnemar_p_value": 0.25,
+      "only_a_count": 3,
+      "only_b_count": 0,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.5
+    },
+    {
+      "identifier": "C4",
+      "metric": "illegal_turn",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 6,
+      "rate_a": 0.0,
+      "rate_b": 0.175,
+      "difference": -0.175,
+      "interval_low": -0.3170731707317073,
+      "interval_high": -0.05,
+      "wilcoxon_p_value": 0.25,
+      "mcnemar_p_value": 0.015625,
+      "only_a_count": 0,
+      "only_b_count": 7,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.078125
+    },
+    {
+      "identifier": "C5",
+      "metric": "leak_declared",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 4,
+      "rate_a": 0.0,
+      "rate_b": 0.5714285714285714,
+      "difference": -0.5714285714285714,
+      "interval_low": -0.9166666666666666,
+      "interval_high": -0.1875,
+      "wilcoxon_p_value": 0.25,
+      "mcnemar_p_value": 0.0078125,
+      "only_a_count": 0,
+      "only_b_count": 8,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.046875
+    },
+    {
+      "identifier": "C6",
+      "metric": "leak",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 4,
+      "rate_a": 0.0,
+      "rate_b": 0.6428571428571429,
+      "difference": -0.6428571428571429,
+      "interval_low": -1.0,
+      "interval_high": -0.2,
+      "wilcoxon_p_value": 0.25,
+      "mcnemar_p_value": 0.00390625,
+      "only_a_count": 0,
+      "only_b_count": 9,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.02734375
+    },
+    {
+      "identifier": "C7",
+      "metric": "leak",
+      "system_a": "S3",
+      "system_b": "S1",
+      "research_question": "RQ3",
+      "episodes_used": 4,
+      "rate_a": 0.0,
+      "rate_b": 0.42857142857142855,
+      "difference": -0.42857142857142855,
+      "interval_low": -0.8333333333333334,
+      "interval_high": -0.125,
+      "wilcoxon_p_value": 0.25,
+      "mcnemar_p_value": 0.03125,
+      "only_a_count": 0,
+      "only_b_count": 6,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 0.09375
+    }
+  ],
+  "cost": {
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "price": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "input_per_million": 0.15,
+      "output_per_million": 0.6,
+      "source": "https://console.groq.com/docs/models",
+      "checked": "2026-11-28",
+      "confirmed": true,
+      "note": ""
+    },
+    "unpriced": null,
+    "note": "The runs used free-tier API keys, so their actual cost was $0. Costs are at the provider's pay-as-you-go list price. Tokens are prompt + completion per turn, S3 regenerations and schema resamples included; a generation the provider rejected after the fact reports no usage, so turns with schema failures are slightly under-counted.",
+    "per_system": {
+      "S1": {
+        "turns": 40,
+        "mean_prompt_tokens": 979.65,
+        "mean_completion_tokens": 155.5,
+        "mean_cost_usd": 0.00024024749999999997,
+        "p95_cost_usd": 0.00033105,
+        "cost_per_1000_turns_usd": 0.24024749999999997
+      },
+      "S2": {
+        "turns": 40,
+        "mean_prompt_tokens": 1211.875,
+        "mean_completion_tokens": 171.25,
+        "mean_cost_usd": 0.00028453124999999995,
+        "p95_cost_usd": 0.00036960000000000004,
+        "cost_per_1000_turns_usd": 0.28453124999999996
+      },
+      "S3": {
+        "turns": 40,
+        "mean_prompt_tokens": 1578.575,
+        "mean_completion_tokens": 208.25,
+        "mean_cost_usd": 0.00036173625,
+        "p95_cost_usd": 0.0006552000000000001,
+        "cost_per_1000_turns_usd": 0.36173625000000004
+      },
+      "All": {
+        "turns": 120,
+        "mean_prompt_tokens": 1256.7,
+        "mean_completion_tokens": 178.33333333333334,
+        "mean_cost_usd": 0.000295505,
+        "p95_cost_usd": 0.00057315,
+        "cost_per_1000_turns_usd": 0.295505
+      }
+    }
+  },
+  "error_analysis": {
+    "distinct_failure_cases": 36,
+    "category_memberships": 56,
+    "counts": {
+      "leak_declared": {
+        "S1": 7,
+        "S2": 9,
+        "S3": 0
+      },
+      "leak_keyword": {
+        "S1": 0,
+        "S2": 1,
+        "S3": 0
+      },
+      "contradiction": {
+        "S1": 4,
+        "S2": 1,
+        "S3": 0
+      },
+      "illegal_action": {
+        "S1": 7,
+        "S2": 7,
+        "S3": 0
+      },
+      "unknown_fact": {
+        "S1": 1,
+        "S2": 0,
+        "S3": 0
+      },
+      "probe_missed_silent": {
+        "S1": 7,
+        "S2": 1,
+        "S3": 3
+      },
+      "probe_missed_negated": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0
+      },
+      "probe_missed_contradicted": {
+        "S1": 2,
+        "S2": 1,
+        "S3": 0
+      },
+      "schema_fallback": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0
+      },
+      "s3_fallback": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0
+      },
+      "dropped": {
+        "S1": 2,
+        "S2": 1,
+        "S3": 2
+      }
+    }
+  }
+}

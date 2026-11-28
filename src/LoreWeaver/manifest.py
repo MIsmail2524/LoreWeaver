@@ -16,12 +16,12 @@ from typing import Any
 PACKAGE_DIRECTORY: Path = Path(__file__).resolve().parent
 
 TRACKED_LIBRARIES: tuple[str, ...] = (
-    "networkx", "pydantic", "PyYAML", "groq", "numpy", "scipy", "statsmodels", "matplotlib",
+    "networkx", "pydantic", "PyYAML", "groq", "openai", "numpy", "scipy", "statsmodels", "matplotlib",
 )
 
 # A resumed run must agree with the stored manifest on all of these.
 COMPARED_KEYS: tuple[str, ...] = (
-    "model", "temperature", "reasoning_effort", "prompt_version", "regen_version",
+    "provider", "model", "temperature", "reasoning_effort", "prompt_version", "regen_version",
     "s3_max_retries", "history_format", "player_lines", "world_checksum",
     "episodes_checksum", "code_checksums", "systems", "seeds", "episodes",
 )

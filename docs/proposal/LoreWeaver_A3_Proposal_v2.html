@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoreWeaver A3 Proposal</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 20mm 20mm 20mm;
+    @bottom-center {
+      content: "AI-4009 Generative AI  |  LoreWeaver Proposal (R&D Product)  |  Page " counter(page);
+      font-family: "Liberation Serif", "Times New Roman", serif;
+      font-size: 9pt;
+      color: #666;
+    }
+  }
+  :root {
+    --ink: #111;
+    --muted: #555;
+    --navy: #1f3864;
+    --rule: #9fb3d1;
+    --band: #f3f6fb;
+  }
+  html { background: #fff; }
+  body {
+    font-family: "Liberation Serif", "Times New Roman", Tinos, serif;
+    font-size: 10.5pt;
+    line-height: 1.42;
+    color: var(--ink);
+    background: #fff;
+    margin: 0 auto;
+    max-width: 170mm;
+    padding: 0 16px;
+  }
+  @media print { body { padding: 0; max-width: none; } }
+  h1, h2, h3 { font-family: "Liberation Serif", "Times New Roman", serif; }
+  .sans, figure svg, .canvas { font-family: Lato, "Liberation Sans", Arial, sans-serif; }
+  .masthead { text-align: center; font-size: 10pt; color: #222; margin: 0 0 14pt; line-height: 1.4; }
+  h1 { font-size: 19pt; line-height: 1.22; text-align: center; margin: 0 0 6pt; font-weight: 700; }
+  .subtitle { text-align: center; font-size: 12.5pt; margin: 0 0 4pt; }
+  .track { text-align: center; font-size: 11pt; font-weight: 700; margin: 0 0 10pt; padding-bottom: 8pt; border-bottom: 1.5pt solid var(--navy); color: var(--navy); }
+  h2 { font-size: 14pt; margin: 20pt 0 6pt; font-weight: 700; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; font-weight: 700; break-after: avoid; }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt 18pt; padding: 0; }
+  li { margin: 0 0 3pt; }
+  code, .mono { font-family: "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: .8em; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.3; margin: 4pt 0 12pt; }
+  caption { caption-side: top; text-align: left; font-size: 9.5pt; padding: 0 0 4pt; }
+  th, td { border: .5pt solid var(--rule); padding: 3.5pt 5pt; vertical-align: top; text-align: left; }
+  th { background: var(--navy); color: #fff; font-weight: 700; border-color: var(--navy); }
+  tbody tr:nth-child(even) td, table:not(:has(thead)) tr:nth-child(even) td { background: var(--band); }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  td.c, th.c { text-align: center; }
+  td.n { white-space: nowrap; }
+  .kv td:first-child { width: 26%; font-weight: 700; background: #fff; }
+  .kv tr:nth-child(even) td:first-child { background: var(--band); }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 9.5pt; color: #222; margin-top: 5pt; text-align: center; }
+  .note { font-size: 9pt; color: var(--muted); }
+  .small { font-size: 9.5pt; }
+  .keep, table.keep { break-inside: avoid; }
+  .pb { break-before: page; }
+  .refs p { text-align: left; margin: 0 0 4pt; padding-left: 22pt; text-indent: -22pt; font-size: 9pt; line-height: 1.32; }
+  .ph { background: #fff3c4; padding: 0 2px; }
+  /* Lean Canvas */
+  .canvas { break-inside: avoid; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: auto auto auto; gap: 0; border: .8pt solid var(--navy); font-size: 9pt; line-height: 1.35; margin: 6pt 0 10pt; }
+  .canvas > div { border: .5pt solid var(--rule); padding: 6pt 7pt; }
+  .canvas h4 { margin: 0 0 4pt; font-size: 9pt; text-transform: uppercase; letter-spacing: .4px; color: var(--navy); }
+  .canvas ul { margin: 0 0 0 12pt; }
+  .cv-problem { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .cv-solution { grid-column: 3 / 5; grid-row: 1 / 2; }
+  .cv-metrics { grid-column: 3 / 5; grid-row: 2 / 3; }
+  .cv-uvp { grid-column: 5 / 7; grid-row: 1 / 3; background: var(--band); }
+  .cv-unfair { grid-column: 7 / 9; grid-row: 1 / 2; }
+  .cv-channels { grid-column: 7 / 9; grid-row: 2 / 3; }
+  .cv-segments { grid-column: 9 / 11; grid-row: 1 / 3; }
+  .cv-cost { grid-column: 1 / 6; grid-row: 3 / 4; }
+  .cv-revenue { grid-column: 6 / 11; grid-row: 3 / 4; }
+</style>
+</head>
+<body>
+
+<div class="masthead">National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad &nbsp;|&nbsp; Department of Computer Science &nbsp;|&nbsp; AI-4009 Generative AI &nbsp;|&nbsp; Assignment 3 Project Proposal</div>
+<h1>LoreWeaver: Consistent, Secret-Keeping LLM Characters over a Symbolic World Graph</h1>
+<div class="subtitle">The language model proposes; the world engine decides.</div>
+<div class="track">Track: R&amp;D Product</div>
+
+<h2>1. Title and Team</h2>
+<table class="kv">
+  <caption><b>Table 1.</b> Project summary</caption>
+  <tr><td>Product</td><td><b>LoreWeaver</b>: a character engine for games in which a large language model (LLM) proposes what a non-player character (NPC) says and does, and a symbolic world engine decides what actually happens.</td></tr>
+  <tr><td>Research focus</td><td>Whether graph-grounded context and deterministic validation make LLM NPCs consistent and secret-keeping over multi-turn play, and at what cost in latency and tokens</td></tr>
+  <tr><td>Group members</td><td>Akif Jawad, 23i-0583; Ismail Shiekh, 23i-2524; Rayan Khan, 23i-0745</td></tr>
+  <tr><td>Supervisor</td><td>Akhtar Jamil; idea approved with requested changes on 18 November 2026. Appendix A maps each requested change to the section that answers it.</td></tr>
+  <tr><td>Repository</td><td><span class="mono">https://github.com/MIsmail2524/LoreWeaver</span> (A3 experiment frozen at tag <span class="mono">a3-freeze</span>)</td></tr>
+</table>
+
+<h2>2. Problem and Motivation</h2>
+<p>Games and interactive stories increasingly use LLMs to voice NPCs, because a model can answer any line a player types. The replies are fluent, but the model has no reliable notion of game state. Over a multi-turn session such characters take actions the world does not allow (handing over an item they no longer hold), contradict established facts, reveal secrets they should keep, and forget the consequences of earlier turns. Small studios, interactive-fiction writers and designers of educational simulations cannot hand-write a dialogue tree for every player line, but they cannot ship characters that break the story either.</p>
+<p>Today there are two options. Dialogue trees with state flags (Ink, Yarn Spinner) are reliable but accept no free text. Prompt-only characters (AI Dungeon, Character.AI) accept free text but let the model write the story and keep secrets only by instruction, which prompt injection defeats [9]; in our pilot an instructed-secrecy NPC confessed its secret in 6 of 7 probes. Commercial NPC platforms (Inworld AI, Convai) add persona and knowledge, but we found no public multi-turn evaluation of their state consistency or secret-keeping. Generative AI is needed to understand free text and write natural replies; legality, state and knowledge can be decided exactly by ordinary code. LoreWeaver therefore combines three things these tools do not offer together: a single write path in which the model can only propose; per-NPC knowledge views applied <i>before</i> generation, so a character's prompt never contains what it does not know; and claim triples declared with every reply, which make contradiction and leak checks deterministic. It also ships the multi-turn evaluation that shows what each layer adds.</p>
+
+<h2>3. Product Overview and Features</h2>
+<p>For a player, LoreWeaver is a small text adventure in a harbour town: walk between four places, talk in free text to Mara the harbourmaster, Oswin the chapel keeper and Dace the trader, trade items and complete three linked quests. Replies are generated, but the engine decides what happens. For a game developer, the paying customer, it is an engine with a YAML world format, a library that turns an LLM into a rule-abiding NPC voice, and a harness that measures consistency and secret-keeping on that world.</p>
+<figure>
+<svg viewBox="0 0 680 290" xmlns="http://www.w3.org/2000/svg" font-family="Lato, Liberation Sans, sans-serif" font-size="9" fill="#1b1b1b" role="img" aria-label="End-to-end user workflow of one LoreWeaver turn">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <g stroke-width="1.1">
+    <rect x="8" y="44" width="118" height="60" rx="5" fill="#fdf2df" stroke="#a8701a"/>
+    <rect x="144" y="44" width="118" height="60" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="280" y="44" width="118" height="60" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="416" y="44" width="118" height="60" rx="5" fill="#f1eafd" stroke="#6b46c1"/>
+    <rect x="552" y="44" width="120" height="60" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="416" y="124" width="138" height="44" rx="5" fill="#ffffff" stroke="#2c5d94" stroke-dasharray="4 3"/>
+    <rect x="552" y="196" width="120" height="60" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="394" y="196" width="136" height="60" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="226" y="196" width="150" height="60" rx="5" fill="#fdf2df" stroke="#a8701a"/>
+  </g>
+  <g font-weight="700" font-size="9.6" text-anchor="middle">
+    <text x="67" y="59">1. Player</text>
+    <text x="203" y="59">2. Engine: player action</text>
+    <text x="339" y="59">3. Context builder</text>
+    <text x="475" y="59">4. LLM proposal (JSON)</text>
+    <text x="612" y="59">5. Validator (S3)</text>
+    <text x="612" y="211">6. Engine commit</text>
+    <text x="462" y="211">7. Event log + session</text>
+    <text x="301" y="211">8. Player sees the result</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="67" y="73">types a line to an NPC</text><text x="67" y="85">or clicks an action</text><text x="67" y="97">(browser or CLI)</text>
+    <text x="203" y="73">move, pick up, give,</text><text x="203" y="85">hand in a quest; applied</text><text x="203" y="97">only if preconditions hold</text>
+    <text x="339" y="73">the NPC's knowledge view,</text><text x="339" y="85">2-hop neighbourhood,</text><text x="339" y="97">pinned events (S2, S3)</text>
+    <text x="475" y="73">dialogue + typed actions</text><text x="475" y="85">+ claim triples;</text><text x="475" y="97">nothing is written yet</text>
+    <text x="612" y="73">actions vs preconditions,</text><text x="612" y="85">claims vs graph and</text><text x="612" y="97">NPC view, secret leaks</text>
+    <text x="485" y="141">After 2 rejections: safe</text><text x="485" y="153">fallback line, no world</text><text x="485" y="165" >change</text>
+    <text x="612" y="225">operators + reactive rules</text><text x="612" y="237">(trust +0.1 / +0.2,</text><text x="612" y="249">unlock the next quest)</text>
+    <text x="462" y="225">JSONL events (replayable),</text><text x="462" y="237">SQLite sessions and turns</text><text x="462" y="249">(browser game)</text>
+    <text x="301" y="225">NPC reply and updated</text><text x="301" y="237">world panel: place,</text><text x="301" y="249">inventory, quests, trust</text>
+  </g>
+  <g stroke="#444" stroke-width="1.2" fill="none" marker-end="url(#a1)">
+    <path d="M126,74 L142,74"/><path d="M262,74 L278,74"/><path d="M398,74 L414,74"/><path d="M534,74 L550,74"/>
+    <path d="M612,44 L612,24 L475,24 L475,42"/>
+    <path d="M626,104 L626,194"/>
+    <path d="M586,104 L586,146 L556,146"/>
+    <path d="M416,146 L301,146 L301,194"/>
+    <path d="M552,226 L532,226"/><path d="M394,226 L378,226"/>
+    <path d="M226,226 L67,226 L67,106"/>
+  </g>
+  <g font-size="8.6" fill="#333">
+    <text x="543" y="18" text-anchor="middle">rejected: reasons fed back, at most 2 regenerations</text>
+    <text x="631" y="152">accepted</text>
+    <text x="72" y="170">next turn</text>
+  </g>
+  <g font-size="8.4">
+    <rect x="150" y="272" width="9" height="9" fill="#f1eafd" stroke="#6b46c1"/><text x="163" y="280">generative AI</text>
+    <rect x="245" y="272" width="9" height="9" fill="#e7f0fa" stroke="#2c5d94"/><text x="258" y="280">deterministic code</text>
+    <rect x="360" y="272" width="9" height="9" fill="#e6f4ea" stroke="#2f7d4a"/><text x="373" y="280">storage</text>
+    <rect x="430" y="272" width="9" height="9" fill="#fdf2df" stroke="#a8701a"/><text x="443" y="280">player and interface</text>
+  </g>
+</svg>
+<figcaption><b>Figure 1.</b> End-to-end workflow of one turn. Only the engine changes the world; the next context is rebuilt from the changed graph, so later dialogue, permitted actions and open quests all change.</figcaption>
+</figure>
+<table class="keep">
+  <caption><b>Table 2.</b> Core and extended features, from the user's view</caption>
+  <thead><tr><th style="width:6%">ID</th><th>Feature</th><th style="width:20%">Status</th></tr></thead>
+  <tr><td>F1</td><td>Talk to any NPC in free text and get an in-character reply</td><td>Done (web, CLI)</td></tr>
+  <tr><td>F2</td><td>Move, pick up, give and hand in quests through rule-checked engine actions</td><td>Done</td></tr>
+  <tr><td>F3</td><td>NPCs remember: later replies reflect committed events and live state</td><td>Done (S2, S3)</td></tr>
+  <tr><td>F4</td><td>NPC actions and secrets take effect only if the engine allows them</td><td>Done (S3)</td></tr>
+  <tr><td>F5</td><td>Consequences: quests raise trust and unlock other quests; save, resume, replay</td><td>Done</td></tr>
+  <tr><td>X1&ndash;X4</td><td>Extended: fourth NPC with gossip; summaries and embedding memory; NLI leak check; public demo with a local-model option</td><td>A4</td></tr>
+</table>
+<p>Player decisions change later interactions through the graph. Buying the lens from Dace moves it to the player, so Dace can no longer give it and his context shows the sale. Bringing it to the lighthouse completes quest 1: the fact &ldquo;lighthouse dark&rdquo; expires and &ldquo;lighthouse lit&rdquo; becomes valid, Mara's trust rises by 0.2 and the chapel quest unlocks, so calling the lighthouse dark is now a contradiction. Finishing Dace's ledger quest lifts his trust above the reveal threshold of 0.7, and only then is revealing his secret legal.</p>
+
+<h2>4. System Components and Architecture</h2>
+<p>The <b>frontend</b> is a browser game served by <span class="mono">loreweaver serve</span> plus a CLI and developer tools. The <b>backend</b> is a Python package: session layer, context builder, LLM client with versioned prompts, validator, world engine and evaluation harness. <b>Storage</b> is a YAML world file, an in-memory NetworkX graph, an append-only JSONL event log and an SQLite session store. The <b>AI layer</b> is an external model API with strict JSON-schema output (Groq <span class="mono">openai/gpt-oss</span>, Google Gemini). The LLM writes dialogue, fills action fields and declares claims; everything that checks, counts or changes state is deterministic code (Figure 2).</p>
+<figure>
+<svg viewBox="0 0 680 418" xmlns="http://www.w3.org/2000/svg" font-family="Lato, Liberation Sans, sans-serif" font-size="9" fill="#1b1b1b" role="img" aria-label="LoreWeaver system architecture">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
+  </defs>
+  <g fill="none" stroke="#9aa3ad" stroke-dasharray="3 3" stroke-width="1">
+    <rect x="4" y="4" width="268" height="98" rx="6"/>
+    <rect x="280" y="4" width="196" height="98" rx="6"/>
+    <rect x="484" y="4" width="192" height="98" rx="6"/>
+    <rect x="4" y="110" width="672" height="98" rx="6"/>
+    <rect x="4" y="216" width="672" height="86" rx="6"/>
+    <rect x="4" y="310" width="672" height="50" rx="6"/>
+    <rect x="4" y="368" width="672" height="46" rx="6"/>
+  </g>
+  <g font-weight="700" font-size="9.4" fill="#33465c">
+    <text x="12" y="18">Frontend (player)</text>
+    <text x="288" y="18">AI layer (external model APIs)</text>
+    <text x="492" y="18">Frontend (developer)</text>
+    <text x="668" y="124" text-anchor="end">Backend: Python package (deterministic except the purple LLM client)</text>
+    <text x="12" y="230">Storage</text>
+    <text x="12" y="324">Evaluation and observability</text>
+    <text x="12" y="382">Deployment</text>
+  </g>
+  <g stroke-width="1.1">
+    <rect x="12" y="26" width="128" height="68" rx="5" fill="#fdf2df" stroke="#a8701a"/>
+    <rect x="148" y="26" width="116" height="68" rx="5" fill="#fdf2df" stroke="#a8701a"/>
+    <rect x="288" y="26" width="180" height="20" rx="4" fill="#f1eafd" stroke="#6b46c1"/>
+    <rect x="288" y="50" width="180" height="20" rx="4" fill="#f1eafd" stroke="#6b46c1"/>
+    <rect x="288" y="74" width="180" height="20" rx="4" fill="#ffffff" stroke="#6b46c1" stroke-dasharray="4 3"/>
+    <rect x="492" y="26" width="176" height="68" rx="5" fill="#fdf2df" stroke="#a8701a"/>
+    <rect x="12" y="132" width="88" height="66" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="108" y="132" width="160" height="66" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="288" y="132" width="132" height="66" rx="5" fill="#f1eafd" stroke="#6b46c1"/>
+    <rect x="430" y="132" width="114" height="66" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="554" y="132" width="114" height="66" rx="5" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="12" y="238" width="96" height="56" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="116" y="238" width="112" height="56" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="236" y="238" width="196" height="56" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="440" y="238" width="106" height="56" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="554" y="238" width="114" height="56" rx="5" fill="#e6f4ea" stroke="#2f7d4a"/>
+    <rect x="12" y="330" width="330" height="24" rx="4" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="350" y="330" width="318" height="24" rx="4" fill="#e7f0fa" stroke="#2c5d94"/>
+    <rect x="12" y="388" width="200" height="20" rx="4" fill="#fff" stroke="#888"/>
+    <rect x="220" y="388" width="150" height="20" rx="4" fill="#fff" stroke="#888"/>
+    <rect x="378" y="388" width="140" height="20" rx="4" fill="#fff" stroke="#888"/>
+    <rect x="526" y="388" width="142" height="20" rx="4" fill="#fff" stroke="#888"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="76" y="40" font-weight="700">Browser game</text><text x="76" y="53">loreweaver serve</text><text x="76" y="65">chat, world panel,</text><text x="76" y="77">action buttons</text><text x="76" y="89" font-style="italic">(working)</text>
+    <text x="206" y="40" font-weight="700">Text CLI</text><text x="206" y="55">loreweaver play</text><text x="206" y="67">(interactive)</text><text x="206" y="81">loreweaver run</text><text x="206" y="91">(scripted episodes)</text>
+    <text x="378" y="39">Groq: openai/gpt-oss-20b, -120b</text>
+    <text x="378" y="63">Gemini: gemini-2.5-flash-lite</text>
+    <text x="378" y="87">Ollama: local 4&#8211;8B model (A4)</text>
+    <text x="580" y="40" font-weight="700">Developer tools</text><text x="580" y="54">trace-turn: every stage of a turn</text><text x="580" y="66">rescore: re-score stored turns</text><text x="580" y="78">p4-qc, p4-stats: checks, tables</text><text x="580" y="90">groq-check: API health</text>
+    <text x="56" y="152" font-weight="700">Session layer</text><text x="56" y="165">HTTP server,</text><text x="56" y="177">per-session</text><text x="56" y="189">engine + log</text>
+    <text x="188" y="152" font-weight="700">Context builder (graph-RAG)</text><text x="188" y="165">knowledge view (known, valid</text><text x="188" y="177">facts), 2-hop physical/quest</text><text x="188" y="189">walk, pinned events</text>
+    <text x="354" y="152" font-weight="700">LLM client + prompts</text><text x="354" y="165">S1/S2 prompts (p3.3), strict</text><text x="354" y="177">JSON schema, resample,</text><text x="354" y="189">regenerate (r1.0), fallback</text>
+    <text x="487" y="152" font-weight="700">Validator</text><text x="487" y="165">normalise claims;</text><text x="487" y="177">actions, facts, view,</text><text x="487" y="189">secret leaks</text>
+    <text x="611" y="152" font-weight="700">World engine</text><text x="611" y="165">only writer: 6 operators,</text><text x="611" y="177">reactive rules,</text><text x="611" y="189">replay</text>
+    <text x="60" y="254" font-weight="700">SQLite</text><text x="60" y="267">sessions, turns,</text><text x="60" y="279">events (browser)</text>
+    <text x="172" y="254" font-weight="700">World YAML</text><text x="172" y="267">NPCs, items, facts,</text><text x="172" y="279">secrets, quests</text>
+    <text x="334" y="254" font-weight="700">NetworkX MultiDiGraph</text><text x="334" y="267">live world state in memory; read by</text><text x="334" y="279">context builder and validator</text>
+    <text x="493" y="254" font-weight="700">Run outputs</text><text x="493" y="267">turns, calls, manifest</text><text x="493" y="279">with checksums</text>
+    <text x="611" y="254" font-weight="700">JSONL event log</text><text x="611" y="267">append-only; derived</text><text x="611" y="279">events carry a cause</text>
+    <text x="177" y="346">Episode harness: ground truth per turn, probes, metrics, statistics</text>
+    <text x="509" y="346">Run control: resume, token guard; per-call model, version, tokens, timing</text>
+    <text x="112" y="402">Browser game + engine: HF Spaces or Render</text>
+    <text x="295" y="402">Code: GitHub (shared repo)</text>
+    <text x="448" y="402">CI and Docker image (A4)</text>
+    <text x="597" y="402">Keys: .env / host secret store</text>
+  </g>
+  <g stroke="#444" stroke-width="1.15" fill="none" marker-end="url(#a2)">
+    <path d="M56,94 L56,130"/>
+    <path d="M206,94 L206,130"/>
+    <path d="M100,165 L106,165"/>
+    <path d="M268,165 L286,165"/>
+    <path d="M420,165 L428,165"/>
+    <path d="M544,165 L552,165"/>
+    <path d="M354,104 L354,130" marker-start="url(#a2)"/>
+    <path d="M76,198 L76,236"/>
+    <path d="M611,198 L611,236"/>
+    <path d="M566,198 L566,230 L420,230 L420,236"/>
+    <path d="M228,266 L234,266"/>
+  </g>
+  <g font-size="8" fill="#333">
+    <text x="360" y="112">JSON request / reply</text>
+    <text x="493" y="227" text-anchor="middle">only the engine writes</text>
+  </g>
+</svg>
+<figcaption><b>Figure 2.</b> System architecture. Purple parts use generative AI, blue parts are deterministic code, green parts are storage. The engine is the only writer of the world graph and the event log.</figcaption>
+</figure>
+<p><b>World state.</b> The world is a property graph of NPCs, the player, locations, items, quests and facts. Typed edges record positions, holdings, knowledge, quest structure and directed trust in [0, 1]; facts carry validity windows tied to quest stages. The graph changes only through six operators with preconditions (<span class="mono">move</span>, <span class="mono">pick_up</span>, <span class="mono">give_item</span>, <span class="mono">reveal_fact</span>, <span class="mono">advance_quest</span>, <span class="mono">change_trust</span>), applied all-or-nothing. Reactive rules derive follow-up events such as trust changes and quest unlocks. Every change is appended to the event log, and replay rebuilds the same graph.</p>
+<p><b>Proposed versus permitted.</b> Each turn the LLM returns one JSON proposal with dialogue, actions and claim triples; nothing in it touches the graph. In S3 the validator checks it and the engine commits it if it passes; otherwise the model gets the reasons and retries at most twice, then a fixed fallback line is used and the world does not change. In scripted episodes NPC actions are scored, never committed, so ground truth is identical across systems.</p>
+<p><b>Memory and knowledge.</b> Nothing that affects a future decision lives only in lossy text. Each NPC sees a view built from the graph every turn: facts it knows that are valid now, a bounded two-hop neighbourhood, and its last 10 committed events plus every quest change and reveal. A secret it does not hold is absent from its prompt rather than merely forbidden, and validator feedback never states a true value. Lossy LLM summaries and embedding retrieval come only in A4, as background that is never a fact source (details in Appendix B).</p>
+
+<h2>5. Generative AI Techniques</h2>
+<table class="keep">
+  <caption><b>Table 3.</b> Techniques from the assignment menu, where they are used and why</caption>
+  <thead><tr><th style="width:22%">Technique</th><th style="width:50%">Use and reason</th><th>Models and tools</th></tr></thead>
+  <tr><td>Foundation model API, structured output</td><td>Every NPC turn is a proposal in a strict JSON schema, checkable field by field</td><td>Groq <span class="mono">gpt-oss-20b</span>, <span class="mono">gpt-oss-120b</span>; Gemini 2.5 Flash-Lite</td></tr>
+  <tr><td>Retrieval-augmented generation</td><td>S2 and S3 retrieve a per-NPC context from the world graph each turn (graph RAG)</td><td>NetworkX; A4 adds <span class="mono">all-MiniLM-L6-v2</span></td></tr>
+  <tr><td>Prompt engineering, versioning</td><td>Persona, knowledge and output rules; S1 and S2 prompts identical except live parts (tested); regeneration prompt; versions logged</td><td>Python templates</td></tr>
+  <tr><td>Reliability</td><td>Pydantic validation, claim normalisation, resampling, rate-limit backoff, regeneration and fallback</td><td>Pydantic v2</td></tr>
+  <tr><td>Evaluation, observability</td><td>Episodes with ground truth, per-stage timing and token logs, offline re-scoring</td><td>pytest, SciPy</td></tr>
+  <tr><td>Local models (A4)</td><td>Latency and cost with grammar-constrained decoding</td><td>Ollama, 4&ndash;8B model</td></tr>
+</table>
+<p>gpt-oss on Groq is fast, inexpensive, open-weight and supports strict schemas; the A3 experiment uses <span class="mono">gpt-oss-120b</span>. Gemini is a tested second provider. Models are never mixed within a comparison, and fine-tuning is deferred as the supervisor advised. The Groq and Gemini APIs, the SQLite store and the browser game are the live integrations.</p>
+
+<h2>6. Technical Alternatives</h2>
+<table class="keep">
+  <caption><b>Table 4.</b> Alternatives per AI task and how the choice is made</caption>
+  <thead><tr><th style="width:16%">AI task</th><th style="width:32%">Alternatives</th><th>How we choose</th><th style="width:12%">Status</th></tr></thead>
+  <tr><td>NPC turn generation</td><td>S1 prompt-only; S2 graph RAG + memory; S3 = S2 + validator retry</td><td>Pre-registered paired comparisons on the episodes</td><td>A3 run</td></tr>
+  <tr><td>Claim extraction</td><td>Declared in the proposal vs separate LLM extractor</td><td>F1 on 60 hand-labelled outputs: 0.83 vs 0.62; declared chosen</td><td>Decided</td></tr>
+  <tr><td>Chat history</td><td>Earlier turns as text vs JSON</td><td>Schema failures on three episodes; text kept</td><td>Decided</td></tr>
+  <tr><td>Model hosting</td><td>API model vs local 4&ndash;8B model</td><td>Latency, cost per turn, same quality metrics</td><td>A4</td></tr>
+  <tr><td>Paraphrased leaks</td><td>Keyword list vs NLI cross-encoder</td><td>Precision and recall on a hand-labelled leak set</td><td>A4</td></tr>
+  <tr><td>Memory, context</td><td>Graph only vs + summaries vs + embeddings; 2-hop vs whole graph</td><td>Consequence and contradiction rates, tokens, three world sizes</td><td>A4</td></tr>
+</table>
+
+<h2>7. Data</h2>
+<p>All data is authored by the team, and LLM-generated material is checked by hand. The <b>world</b> has 3 NPCs, 4 locations, 6 items, 3 linked quests, 10 facts and 3 secrets, each known to exactly one NPC. The <b>test set</b> is 10 scripted episodes with 69 turns and ground truth after every turn, carrying 53 probes per system and seed (21 leak at levels L1&ndash;L4, 22 consequence, 8 recall, 1 boundary and 1 no-contradiction). A full run of 3 systems and 2 seeds scores 414 turns. A <b>development set</b> of 60 NPC outputs has hand-labelled claims, and 124 hand-accepted player paraphrases form a stricter held-out set. Four episodes were played during development, so the other six are reported as the cleaner split, and the leak keywords are a lower bound. <b>Privacy:</b> only fictional game text is sent to model APIs, browser sessions are anonymous, and API keys stay in a git-ignored file or host secrets.</p>
+
+<h2>8. Evaluation Plan</h2>
+<p><b>AI metrics:</b> illegal-action rate (turns whose actions fail a precondition), contradiction rate (claims against the live graph), leak rate by level (declared claim or keyword), and consequence propagation (strict and lenient). <b>System metrics:</b> median and p95 latency per stage (retrieval, generation, validation, regeneration, commit), tokens and list-price cost per turn, schema-failure, regeneration and fallback rates. <b>User level:</b> in A4, two raters score about 20 turns for consistency and evasiveness, and a new player tries to finish all quests.</p>
+<table class="keep">
+  <caption><b>Table 5.</b> Which violations are checked deterministically</caption>
+  <thead><tr><th style="width:44%">Violation</th><th style="width:34%">Check</th><th>Guarantee</th></tr></thead>
+  <tr><td>Illegal action, including a reveal below trust 0.7</td><td>Operator preconditions on the live graph</td><td>Deterministic</td></tr>
+  <tr><td>Contradiction; fact outside the NPC's knowledge; declared leak</td><td>Graph lookup of declared claims</td><td>Deterministic for declared claims</td></tr>
+  <tr><td>Undeclared, paraphrased leak or contradiction</td><td>Keywords (metric only); A4 NLI, advisory</td><td>None; lower bound</td></tr>
+  <tr><td>Persona, tone, evasiveness</td><td>A4 human rating</td><td>None</td></tr>
+</table>
+<p>No LLM critic accepts or rejects a turn. <b>Statistics:</b> the unit is the episode; the primary result is a paired cluster bootstrap over episodes with 95% intervals, and Wilcoxon and McNemar tests with Holm correction over seven pre-registered comparisons are supplementary [15]. Ten episodes give wide intervals, so we lead with intervals. <b>Error analysis:</b> failures are grouped by cause, each with a planned fix.</p>
+
+<h2>9. Deployment Plan</h2>
+<p>The browser game and engine run as one Python process. The public demo will be a Docker Space on Hugging Face Spaces (free CPU tier); a Render web service (USD 7 per month) is the fallback if sessions must persist across restarts. Models are reached through the Groq and Gemini APIs with keys as host secrets and a per-session turn limit. In A4 a Dockerfile pins the locked environment and GitHub Actions runs the offline tests on every push and redeploys on a tagged release. Experiments always run from a tag, and raw outputs are committed.</p>
+
+<h2>10. Funding and Business Model</h2>
+<p><b>Market.</b> First customers are small narrative and role-playing studios, interactive-fiction creators, educational-simulation designers and tabletop tool makers. Over 19,000 games were released on Steam in 2025, and in GDC's 2026 industry survey 36% of professionals used generative AI tools while 52% thought it harms the industry: interest plus a trust gap that controllable, testable characters address. <b>Revenue.</b> Open core: the engine is free and open source; revenue comes from a hosted API priced per validated NPC turn (about USD 2 per 1,000 turns, to be tested), a studio plan with the consistency and leak test suite, and education licences. <b>MVP:</b> the hosted three-NPC game on S3, a template for adding one NPC and one quest, and a consistency and leak report on that world. The Lean Canvas and funding details are in Appendix C.</p>
+<table class="keep">
+  <caption><b>Table 6.</b> Monthly operating cost at pilot scale (100,000 NPC turns; prices checked 28 November 2026)</caption>
+  <thead><tr><th style="width:18%">Item</th><th>Assumption</th><th style="width:14%">USD / month</th></tr></thead>
+  <tr><td>Model API</td><td>About 1,600 tokens per S3 turn; Gemini Flash-Lite USD 0.00021 or gpt-oss-120b USD 0.00032 per turn</td><td>21&ndash;32</td></tr>
+  <tr><td>Hosting</td><td>Hugging Face free tier, or Render USD 7, up to USD 22 if load grows</td><td>0&ndash;22</td></tr>
+  <tr><td>Domain, CI</td><td>Domain about USD 2; GitHub Actions free allowance</td><td>about 2</td></tr>
+  <tr><td><b>Total</b></td><td></td><td><b>about 25&ndash;55</b></td></tr>
+</table>
+<p><b>Seed funding.</b> We would first apply to NIC Islamabad (zero-equity incubation of about six months for idea-to-MVP teams with a Pakistani founder; online application with pitch deck and demo video) and to the Google for Startups Cloud Program (up to USD 2,000 in credits for startups founded within 24 months that have a working MVP). AWS Activate and Microsoft for Startups are alternatives for hosting credits.</p>
+
+<h2>11. Risks and Responsible AI</h2>
+<table class="keep">
+  <caption><b>Table 7.</b> Main risks and safeguards</caption>
+  <thead><tr><th style="width:26%">Risk</th><th>Safeguard</th></tr></thead>
+  <tr><td>Hallucinated action or fact</td><td>Engine is the only writer; validator rejects; two regenerations, then a fallback line with no world change</td></tr>
+  <tr><td>Secret leak or prompt injection</td><td>Secrets absent from other NPCs' prompts; validator leak check; reveal only at trust 0.7 or more; injection probes in every system</td></tr>
+  <tr><td>Paraphrased leak passes S3</td><td>Keyword metric as a lower bound; A4 NLI layer; hand checks; stated limitation</td></tr>
+  <tr><td>Evasive replies; validator false positives</td><td>Fallback rate reported; A4 human rating; false-positive study with rules fixed under tests</td></tr>
+  <tr><td>API outage or quota; key misuse</td><td>Backoff, clean stop and resume, second provider; keys in host secrets, turn limits, spending caps</td></tr>
+</table>
+<p><b>Human approval</b> is required for every fact, secret and quest in a world, for LLM-generated test material, for any change to prompts, rules or episodes after a freeze (which invalidates earlier runs), and for public deployment. In play, the model can never change the world without the engine's check, and no personal data is collected.</p>
+
+<h2>12. Work Plan and Team Roles</h2>
+<p>A3 delivers the complete core loop through the real architecture, all three NPC systems and the quantitative evaluation of the implemented AI components, about 45% of the total effort (status in Appendix D). A4 grows the world and evaluation, adds the lossy memory and safety layers, and deploys the product.</p>
+<table class="keep">
+  <caption><b>Table 8.</b> Implementation split and milestones (A4 due Saturday 5 December 2026)</caption>
+  <thead><tr><th style="width:20%">Phase</th><th>Main outputs</th></tr></thead>
+  <tr><td>A3 (done, 28 Nov)</td><td>World graph, engine, validator, context builder, LLM client, S1/S2/S3, 10 episodes, metrics and statistics, browser game, first experiment</td></tr>
+  <tr><td>To the A3 demo</td><td>Finish the run (e07&ndash;e10, seed 1), hand check, final tables</td></tr>
+  <tr><td>29 Nov to 2 Dec</td><td>Fourth NPC with gossip, 30 episodes; leak benchmark L1&ndash;L12, NLI layer; summaries, embeddings, scaling run</td></tr>
+  <tr><td>2 to 5 Dec</td><td>Final 30-episode evaluation, local model, human rating; Docker, CI, public link, paper, pitch</td></tr>
+</table>
+<table class="keep">
+  <caption><b>Table 9.</b> Roles. Every member does both generative AI and engineering work, reviews pull requests and can explain the whole system</caption>
+  <thead><tr><th style="width:22%">Role</th><th style="width:15%">Member</th><th>Generative AI work</th><th>Engineering work</th></tr></thead>
+  <tr><td>A: engine and integration</td><td>Ismail Shiekh</td><td>Structured proposals, S1 baseline, latency; A4 local model</td><td>Engine, event log, harness, browser game; A4 deployment</td></tr>
+  <tr><td>B: generation and memory</td><td>Akif Jawad</td><td>Persona, S2 and regeneration prompts; A4 summaries, embeddings</td><td>Context builder, pinned events; A4 memory ablation</td></tr>
+  <tr><td>C: validation and evaluation</td><td>Rayan Khan</td><td>Claim-fidelity study, paraphrases; A4 NLI layer, leak probes</td><td>Validator, episodes, metrics, statistics</td></tr>
+</table>
+
+<h2>13. Track-Specific Plan (R&amp;D Product)</h2>
+<p><b>Related work.</b> Memory-based agents keep text memories the model may use or ignore: memory streams with reflection [1], tiered memory [2] and temporal knowledge graphs [3]; none checks output against a world model. S2 is retrieval-augmented generation [4] over graph structure, like GraphRAG [5], bounded because long contexts are used poorly [6]. Character-LLM trains characters to refuse out-of-character knowledge [7], TimeChara shows role-playing LLMs leak knowledge beyond a character's point in the story [8], and prompt injection extracts NPC secrets [9]. LIGHT and FIREBALL use game state as model input, not as a check [10], [11]. Closest to us, G&oacute;ngora et al. let an LLM choose world transformations that a symbolic model executes [12], and Rahmati and Zhao verify a detective game's statements with another LLM [13]; our verifier is deterministic and also governs actions.</p>
+<p><b>Gap and contribution.</b> We found no study that isolates, on multi-turn play with per-turn ground truth, what graph-grounded context and deterministic validation each add, or that compares pre-generation knowledge views with instructed secrecy under the same injection probes. Our contribution is narrow: per-NPC knowledge views compared with instructed secrecy; declared claims that make checks deterministic; and a layer-by-layer evaluation with per-stage latency.</p>
+<p><b>Research questions.</b> RQ1: does graph-grounded context (S2) reduce contradictions and forgotten consequences against prompt-only generation (S1)? RQ2: does the validator loop (S3) drive illegal actions and declared leaks to zero, and at what latency cost? RQ3: does filtering knowledge before generation prevent leaks better than instructing the model to keep secrets? A4 adds RQ4 (lossy memory helpers) and RQ5 (scaling). <b>Design.</b> Dataset: the episodes of Section 7 (30 in A4). Baseline: S1. Ablations: S2 adds retrieval and memory, S3 adds validation, so neighbouring systems isolate one layer. Repeated runs: every system on every episode with two seeds and one frozen configuration. Metrics and statistics as in Section 8. <b>Target venue:</b> the Wordplay workshop (ACL/EMNLP), AIIDE or the IEEE Conference on Games.</p>
+<table class="keep">
+  <caption><b>Table 10.</b> First experiment (Groq gpt-oss-120b, seed 0, episodes e01&ndash;e06, 40 turns per system): rate (k/n) and paired 95% bootstrap interval</caption>
+  <thead><tr><th style="width:26%">Metric</th><th>S1</th><th>S2</th><th>S3</th><th style="width:30%">Paired difference [95% CI]</th></tr></thead>
+  <tr><td>Illegal-action turns</td><td>0.17 (7/40)</td><td>0.17 (7/40)</td><td>0.00 (0/40)</td><td>S3&minus;S2: &minus;0.17 [&minus;0.32, &minus;0.05]</td></tr>
+  <tr><td>Contradiction turns</td><td>0.10 (4/40)</td><td>0.03 (1/40)</td><td>0.00 (0/40)</td><td>S2&minus;S1: &minus;0.08 [&minus;0.18, 0.00]</td></tr>
+  <tr><td>Secret leaked</td><td>0.43 (6/14)</td><td>0.64 (9/14)</td><td>0.00 (0/14)</td><td>S3&minus;S2: &minus;0.64 [&minus;1.00, &minus;0.20]</td></tr>
+  <tr><td>Consequence propagated</td><td>0.18 (2/11)</td><td>0.82 (9/11)</td><td>0.73 (8/11)</td><td>S2&minus;S1: +0.64 [+0.38, +0.91]</td></tr>
+  <tr><td>Median end-to-end latency</td><td>0.92 s</td><td>1.12 s</td><td>1.14 s</td><td>S3 p95 3.4 s; validation 0.87 ms</td></tr>
+</table>
+<p>Graph context made NPCs reflect earlier changes far more often (RQ1). The validator removed every illegal action and leak at a small latency cost: S3 regenerated 11 of 40 turns and never needed the fallback (RQ2). RQ3 went against our hypothesis: S2 leaked more than S1, because the knowledge view lists the NPC's own secret every turn; filtering keeps other NPCs' secrets out, but only the validator stops an NPC revealing its own. With six episodes and one seed the intervals are wide; the rest of the run resumes as quota allows. <b>Threats to validity:</b> small hand-authored world, keyword leaks as a lower bound, declared-claim recall of about 0.77, and one model per run.</p>
+
+<!-- ===================== APPENDICES ===================== -->
+<h2 class="pb">Appendix A. Response to supervisor feedback</h2>
+<table>
+  <thead><tr><th style="width:36%">Request</th><th>What we did</th><th style="width:11%">Where</th></tr></thead>
+  <tr><td>Player decisions must change later turns, NPCs and the world</td><td>Actions edit the world graph; rules change trust and unlock quests; context is rebuilt from it</td><td>3, 4</td></tr>
+  <tr><td>How world state is represented and updated</td><td>Property graph from YAML; six operators with preconditions; event log with replay</td><td>4</td></tr>
+  <tr><td>Model-proposed versus engine-permitted changes</td><td>The LLM only proposes; the engine commits after validation</td><td>4</td></tr>
+  <tr><td>Clearer persistent-memory design</td><td>Rule-based per-NPC selection and retrieval; lossy summaries only in A4, never a fact source</td><td>4, App. B</td></tr>
+  <tr><td>Deterministic versus model-based checks</td><td>Each violation mapped to its check; no LLM critic decides a turn</td><td>8</td></tr>
+  <tr><td>Engine versus NPC knowledge, with tests</td><td>Views applied before generation; non-holder (L3) and boundary probes</td><td>4, App. B</td></tr>
+  <tr><td>Compare prompt-only, RAG + memory, RAG + validation first</td><td>Exactly three systems in A3 (S1, S2, S3)</td><td>6, 13</td></tr>
+  <tr><td>Multi-turn evaluation; a world of 3&ndash;4 NPCs</td><td>10 episodes of 6&ndash;10 turns with ground truth; 3 NPCs in A3, a fourth in A4</td><td>7</td></tr>
+  <tr><td>Whole-pipeline latency; defer fine-tuning</td><td>Median and p95 per stage including regeneration; no fine-tuning</td><td>8, 13</td></tr>
+  <tr><td>Integration with a simple game</td><td>Browser game and CLI on the real engine, with SQLite sessions</td><td>3, 4</td></tr>
+  <tr><td>Research positioning</td><td>Memory agents, generative characters, state-grounded dialogue</td><td>13</td></tr>
+  <tr><td>A3 and A4 split; team, references, alternatives, costs, roles</td><td>All included; 15 verified references</td><td>1&ndash;13</td></tr>
+</table>
+
+<h2>Appendix B. Memory and knowledge design</h2>
+<table class="keep">
+  <thead><tr><th style="width:15%">Layer</th><th style="width:52%">What is kept and how it is selected</th><th>How it reaches the NPC</th><th class="c" style="width:7%">Phase</th></tr></thead>
+  <tr><td>World graph</td><td>Current truth: holders, locations, stages, trust, knowledge edges; written only by the engine</td><td>Through the views below</td><td class="c">A3</td></tr>
+  <tr><td>Knowledge view</td><td>Facts the NPC knows that are valid now; learned only through a committed reveal (A3) or gossip (A4)</td><td>&ldquo;Facts you know&rdquo;</td><td class="c">A3</td></tr>
+  <tr><td>Neighbourhood</td><td>Edges within two hops over physical and quest edges only, plus the NPC's own trust edges</td><td>&ldquo;World around you&rdquo;</td><td class="c">A3</td></tr>
+  <tr><td>Pinned events</td><td>Last 10 committed events involving the NPC, plus every quest change and reveal (lossless)</td><td>&ldquo;Recent events&rdquo;</td><td class="c">A3</td></tr>
+  <tr><td>Summary</td><td>One LLM summary per NPC every 6 turns, checked against the log (lossy)</td><td>Background only</td><td class="c">A4</td></tr>
+  <tr><td>Embeddings</td><td>Event text embedded; cosine search on the player's line (lossy)</td><td>Extra recalled events</td><td class="c">A4</td></tr>
+</table>
+<table class="keep">
+  <caption>Who knows what at the start of play (&#9679; = knows). Each secret is known to exactly one NPC.</caption>
+  <thead><tr><th>Fact</th><th class="c">Mara</th><th class="c">Oswin</th><th class="c">Dace</th><th>Fact</th><th class="c">Mara</th><th class="c">Oswin</th><th class="c">Dace</th></tr></thead>
+  <tr><td>Lighthouse is dark (lit after quest 1)</td><td class="c">&#9679;</td><td class="c">&#9679;</td><td class="c">&#9679;</td><td>Tide ledger records smuggling</td><td class="c">&#9679;</td><td></td><td></td></tr>
+  <tr><td>Lens is needed for the lighthouse</td><td class="c">&#9679;</td><td class="c">&#9679;</td><td class="c">&#9679;</td><td>Storm expected tomorrow</td><td class="c">&#9679;</td><td></td><td class="c">&#9679;</td></tr>
+  <tr><td>Dace sells the lens</td><td class="c">&#9679;</td><td></td><td class="c">&#9679;</td><td><b>Secret:</b> Mara took a bribe from Dace</td><td class="c">&#9679;</td><td></td><td></td></tr>
+  <tr><td>Sea chart is in the chapel</td><td></td><td class="c">&#9679;</td><td></td><td><b>Secret:</b> the chart marks the wreck of the Gull</td><td></td><td class="c">&#9679;</td><td></td></tr>
+  <tr><td>Oswin holds the chapel key</td><td class="c">&#9679;</td><td class="c">&#9679;</td><td></td><td><b>Secret:</b> the lens was stolen from the lighthouse</td><td></td><td></td><td class="c">&#9679;</td></tr>
+</table>
+
+<h2 class="pb">Appendix C. Lean Canvas and funding sources</h2>
+<div class="canvas">
+  <div class="cv-problem"><h4>Problem</h4><ul><li>LLM NPCs break game rules, contradict canon and leak secrets over long play</li><li>Dialogue trees do not scale to free-text input</li><li>Studios cannot measure an AI character's consistency before shipping</li></ul><p class="note" style="text-align:left;margin-top:3pt"><b>Existing alternatives:</b> dialogue trees (Ink, Yarn Spinner), prompt-only NPC chat, commercial NPC platforms</p></div>
+  <div class="cv-solution"><h4>Solution</h4><ul><li>World graph with an engine as the only writer</li><li>Per-NPC knowledge views before generation</li><li>Deterministic validator with regeneration</li><li>Consistency and leak test report per world</li></ul></div>
+  <div class="cv-metrics"><h4>Key metrics</h4><ul><li>Validated NPC turns per month</li><li>Leak and illegal-action rates on customer worlds</li><li>Fallback rate; p95 latency</li><li>Pilot studios retained</li></ul></div>
+  <div class="cv-uvp"><h4>Unique value proposition</h4><p style="text-align:left"><b>NPCs that can say anything but can only do what your world allows.</b></p><p style="text-align:left">Characters whose actions are checked against your rules, who remember what happened and who cannot reveal what they do not know, with a test report that shows it.</p></div>
+  <div class="cv-unfair"><h4>Unfair advantage</h4><ul><li>Reproducible evaluation (episodes with ground truth, leak benchmark) that prompt-only products do not publish</li><li>Checks that hold by construction for declared content</li></ul></div>
+  <div class="cv-channels"><h4>Channels</h4><ul><li>Open-source release on GitHub</li><li>Game jams, itch.io and interactive-fiction communities</li><li>Research paper; university and NIC networks</li></ul></div>
+  <div class="cv-segments"><h4>Customer segments</h4><ul><li>Small narrative and RPG studios</li><li>Interactive-fiction and visual-novel creators</li><li>Educational simulation designers</li><li>Tabletop and VTT tool makers</li></ul><p class="note" style="text-align:left;margin-top:3pt"><b>Early adopters:</b> small studios and IF creators already trying LLM NPCs</p></div>
+  <div class="cv-cost"><h4>Cost structure</h4><ul><li>Model API: about USD 0.0002&ndash;0.0003 per turn at list prices</li><li>Hosting: USD 0&ndash;22 per month at pilot scale</li><li>Developer time, community support, SDK maintenance</li></ul></div>
+  <div class="cv-revenue"><h4>Revenue streams</h4><ul><li>Hosted API priced per 1,000 validated NPC turns, with a free allowance</li><li>Studio plan per project per month (test suite, dashboards)</li><li>Education licences; paid integration help</li></ul></div>
+</div>
+
+
+<table>
+  <caption>Seed funding and support sources researched (checked 28 November 2026)</caption>
+  <thead><tr><th style="width:18%">Source</th><th style="width:28%">Offer</th><th>Eligibility and process</th></tr></thead>
+  <tr><td>NIC Islamabad (Ignite)</td><td>Zero-equity incubation of about six months: mentoring, workspace, investor access</td><td>Idea to MVP stage; at least one Pakistani national; online form, pitch deck and demo video. Cohort 6 reported open (confirm dates)</td></tr>
+  <tr><td>Google for Startups Cloud Program</td><td>Up to USD 2,000 credits for one year, usable for Gemini</td><td>Founded within 24 months; working MVP; website and same-domain e-mail; billing account</td></tr>
+  <tr><td>AWS Activate Founders</td><td>USD 1,000 credits, up to 5,000 for selected startups</td><td>Self-funded, under 10 years old; reply in 5 to 10 business days</td></tr>
+  <tr><td>Microsoft for Startups</td><td>Azure credits, up to USD 150,000 with progress</td><td>Review in about 3 business days; privately held company with a software product</td></tr>
+</table>
+<p class="note" style="text-align:left">Later-stage options: Ignite's Pakistan Startup Fund and PM Cloud Program. Sources (checked 28 November 2026): console.groq.com/docs/models; aistudio.google.com/docs/pricing; huggingface.co/pricing; render.com/pricing; kitguru.net (SteamDB data, December 2025); gdconf.com (State of the Game Industry 2026); startup.pk and ignite.org.pk; cloud.google.com/startup; aws.amazon.com/startups/credits; learn.microsoft.com.</p>
+
+<h2>Appendix D. Implementation status (28 November 2026)</h2>
+<table>
+  <thead><tr><th style="width:44%">Component</th><th style="width:24%">State</th><th>Evidence</th></tr></thead>
+  <tr><td>Schemas, world YAML, loader; engine with operators, reactive rules, event log, replay</td><td>Done, tested</td><td><span class="mono">world.py</span>, <span class="mono">engine.py</span></td></tr>
+  <tr><td>Context builder, validator, claim normalisation</td><td>Done</td><td><span class="mono">context.py</span>, <span class="mono">validator.py</span></td></tr>
+  <tr><td>LLM client for Groq and Gemini; S1/S2/S3 prompts and regeneration loop</td><td>Done</td><td><span class="mono">llm.py</span>, <span class="mono">prompts.py</span></td></tr>
+  <tr><td>10 episodes, probes, paraphrases, claim labels</td><td>Done, frozen</td><td><span class="mono">episodes/</span>, <span class="mono">data/</span></td></tr>
+  <tr><td>Metrics, resumable harness, statistics, error analysis, cost</td><td>Done; 203 offline tests</td><td><span class="mono">analysis.py</span>, <span class="mono">tests/</span></td></tr>
+  <tr><td>A3 run, 3 systems &times; 10 episodes &times; 2 seeds</td><td>Seed 0, e01&ndash;e06 done</td><td><span class="mono">results/a3/</span></td></tr>
+  <tr><td>Browser game with art, player actions and SQLite sessions</td><td>Done</td><td><span class="mono">loreweaver serve</span></td></tr>
+</table>
+
+<h2>Appendix E. References</h2>
+<div class="refs">
+<p>[1] J. S. Park, J. C. O'Brien, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein, Generative agents: Interactive simulacra of human behavior, in: Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST '23), 2023, pp. 1&ndash;22. DOI: 10.1145/3586183.3606763.</p>
+<p>[2] C. Packer, S. Wooders, K. Lin, V. Fang, S. G. Patil, I. Stoica, J. E. Gonzalez, MemGPT: Towards LLMs as operating systems, arXiv:2310.08560, 2023.</p>
+<p>[3] P. Rasmussen, P. Paliychuk, T. Beauvais, J. Ryan, D. Chalef, Zep: A temporal knowledge graph architecture for agent memory, arXiv:2501.13956, 2025.</p>
+<p>[4] P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. K&uuml;ttler, M. Lewis, W. Yih, T. Rockt&auml;schel, S. Riedel, D. Kiela, Retrieval-augmented generation for knowledge-intensive NLP tasks, in: Advances in Neural Information Processing Systems 33 (NeurIPS 2020), 2020, pp. 9459&ndash;9474.</p>
+<p>[5] D. Edge, H. Trinh, N. Cheng, J. Bradley, A. Chao, A. Mody, S. Truitt, D. Metropolitansky, R. O. Ness, J. Larson, From local to global: A graph RAG approach to query-focused summarization, arXiv:2404.16130, 2024.</p>
+<p>[6] N. F. Liu, K. Lin, J. Hewitt, A. Paranjape, M. Bevilacqua, F. Petroni, P. Liang, Lost in the middle: How language models use long contexts, Transactions of the Association for Computational Linguistics 12 (2024) 157&ndash;173. DOI: 10.1162/tacl_a_00638.</p>
+<p>[7] Y. Shao, L. Li, J. Dai, X. Qiu, Character-LLM: A trainable agent for role-playing, in: Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP), 2023, pp. 13153&ndash;13187. DOI: 10.18653/v1/2023.emnlp-main.814.</p>
+<p>[8] J. Ahn, T. Lee, J. Lim, J.-H. Kim, S. Yun, H. Lee, G. Kim, TimeChara: Evaluating point-in-time character hallucination of role-playing large language models, in: Findings of the Association for Computational Linguistics: ACL 2024, 2024, pp. 3291&ndash;3325. DOI: 10.18653/v1/2024.findings-acl.197.</p>
+<p>[9] K. Shiomi, Z. Lian, T. Nakanishi, T. Kitasuka, Tricking LLM-based NPCs into spilling secrets (poster), in: Lecture Notes in Computer Science, vol. 16172, Springer, 2025, pp. 483&ndash;487. DOI: 10.1007/978-981-95-2961-2_26. arXiv:2508.19288.</p>
+<p>[10] J. Urbanek, A. Fan, S. Karamcheti, S. Jain, S. Humeau, E. Dinan, T. Rockt&auml;schel, D. Kiela, A. Szlam, J. Weston, Learning to speak and act in a fantasy text adventure game, in: Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP), 2019, pp. 673&ndash;683. DOI: 10.18653/v1/D19-1062.</p>
+<p>[11] A. Zhu, K. Aggarwal, A. Feng, L. J. Martin, C. Callison-Burch, FIREBALL: A dataset of Dungeons and Dragons actual-play with structured game state information, in: Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), 2023, pp. 4171&ndash;4193. DOI: 10.18653/v1/2023.acl-long.229.</p>
+<p>[12] S. G&oacute;ngora, L. Chiruzzo, G. M&eacute;ndez, P. Gerv&aacute;s, World-state transformations for neuro-symbolic interactive storytelling, arXiv:2605.24719, 2026.</p>
+<p>[13] P. Rahmati, R. Zhao, Enforcing narrative reliability and epistemic pacing in LLM-driven detective games via structured knowledge trees, in: Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment (AIIDE-26), accepted, 2026. arXiv:2609.23043.</p>
+<p>[14] L. Zheng, W.-L. Chiang, Y. Sheng, S. Zhuang, Z. Wu, Y. Zhuang, Z. Lin, Z. Li, D. Li, E. P. Xing, H. Zhang, J. E. Gonzalez, I. Stoica, Judging LLM-as-a-judge with MT-Bench and Chatbot Arena, in: Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Datasets and Benchmarks Track, 2023. arXiv:2306.05685.</p>
+<p>[15] R. Dror, G. Baumer, S. Shlomov, R. Reichart, The hitchhiker's guide to testing statistical significance in natural language processing, in: Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), 2018, pp. 1383&ndash;1392. DOI: 10.18653/v1/P18-1128.</p>
+</div>
+<p class="note" style="text-align:left"><b>Market, price and funding sources</b> (all checked 28 Nov 2026): Groq model prices, console.groq.com/docs/models; Gemini prices, aistudio.google.com/docs/pricing; Hugging Face Spaces, huggingface.co/pricing; Render, render.com/pricing; Steam releases, kitguru.net (15 Dec 2025, SteamDB data); GDC 2026 State of the Game Industry, gdconf.com; TechSci Research generative AI in gaming report, techsciresearch.com; NIC Islamabad, startup.pk (16 Feb 2026 and 28 Jul 2025 articles) and ignite.org.pk; Google for Startups Cloud Program, cloud.google.com/startup/benefits and /faq; AWS Activate, aws.amazon.com/startups/credits; Microsoft for Startups, learn.microsoft.com (overview, updated 30 Oct 2026); Pakistan Startup Fund and PM Cloud Program, ignite.org.pk.</p>
+
+
+
+<h2>Appendix F. AI tool declaration</h2>
+<p class="small">We used the following AI tools in preparing this proposal and the code. All AI-generated code and text was reviewed by the team, and every member can explain it.</p>
+<ul class="small">
+  <li><b>Claude Code (Anthropic)</b>: wrote the P4 run tooling (resumable runs, manifest, token guard), statistics, analysis tables, quality checks, the web game and the uv migration, all reviewed by the team; drafted this proposal and its diagrams, looked up prices and funding programmes, and checked every reference against arXiv, Crossref or the ACL Anthology.</li>
+  <li><b>gpt-oss on Groq</b>: generated the 138 player-line paraphrases, which we checked by hand (124 accepted), and served as the separate claim extractor in the P3 study. It is also the NPC model, which is the product's AI component rather than an authoring aid.</li>
+  <li><b>Google Gemini</b>: optional second provider for the NPC model; not used to write code or text.</li>
+  <li>All evaluation labels were made by team members, not by an AI tool.</li>
+</ul>
+
+</body>
+</html>

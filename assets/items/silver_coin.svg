@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Silver coin">
+  <title>Silver coin</title>
+  <defs>
+    <linearGradient id="sc-face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9fb"/><stop offset=".5" stop-color="#cdd5dc"/><stop offset="1" stop-color="#8e9aa5"/>
+    </linearGradient>
+    <linearGradient id="sc-rim" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#6d7882"/><stop offset="1" stop-color="#e9eef2"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="236" rx="74" ry="9" fill="#1f3a4d" opacity=".18"/>
+  <circle cx="128" cy="124" r="104" fill="url(#sc-rim)"/>
+  <circle cx="128" cy="124" r="94" fill="none" stroke="#7d8892" stroke-width="8" stroke-dasharray="3 7" opacity=".7"/>
+  <circle cx="128" cy="124" r="84" fill="url(#sc-face)"/>
+  <circle cx="128" cy="124" r="68" fill="none" stroke="#8e9aa5" stroke-width="4"/>
+  <g fill="none" stroke="#6d7882" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="128" cy="76" r="8"/>
+    <path d="M128 84 V170 M108 98 H148 M88 138 Q92 176 128 178 Q164 176 168 138"/>
+    <path d="M80 144 l8 -6 l6 10 M176 144 l-8 -6 l-6 10"/>
+  </g>
+  <path d="M62 84 Q78 48 116 38" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+  <path d="M206 52 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 l14 -5Z" fill="#fff"/>
+</svg>

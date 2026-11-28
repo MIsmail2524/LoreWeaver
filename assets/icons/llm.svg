@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="LLM proposal">
+  <title>LLM proposal</title>
+  <circle cx="64" cy="64" r="60" fill="#245f7d"/>
+  <rect x="24" y="34" width="76" height="52" rx="13" fill="#f4f2ec"/>
+  <path d="M42 84 H62 L42 104Z" fill="#f4f2ec"/>
+  <g fill="#245f7d"><circle cx="45" cy="60" r="5.5"/><circle cx="62" cy="60" r="5.5"/><circle cx="79" cy="60" r="5.5"/></g>
+  <path d="M98 22 l4 11 l11 4 l-11 4 l-4 11 l-4 -11 l-11 -4 l11 -4Z" fill="#f0c060"/>
+</svg>

@@ -50,7 +50,7 @@ def test_all_tables_and_figures_are_written(analysis_directory: Path) -> None:
     assert table_names == {
         "t1_main_results", "t2_paired_differences", "t3_leak_by_level", "t4_latency",
         "t4b_latency_s3_regeneration",
-        "t5_s3_behaviour", "t6_results_seed0", "t6_results_seed1", "t7_seed_agreement",
+        "t5_s3_behaviour", "t6_results_seed0", "t6_results_seed1", "t7_seed_agreement", "t8_cost",
     }
     for table_name in table_names:
         assert (analysis_directory / "tables" / f"{table_name}.md").exists()
@@ -147,3 +147,33 @@ def test_turns_logged_before_the_generation_split_still_have_a_generation_time()
     regenerated: dict[str, Any] = {"system": "S3", "s3_retries": 1, "timing": {"llm": 2.0}}
     assert turn_stage_seconds(regenerated, "generation") is None
     assert turn_stage_seconds(regenerated, "regeneration") is None
+
+
+def test_cost_table_says_n_a_for_the_unpriced_stub_model(analysis_directory: Path) -> None:
+    table: list[list[str]] = read_csv(analysis_directory / "tables" / "t8_cost.csv")
+    assert table[0][0] == "System" and table[0][-1] == "Cost per 1,000 turns (USD)"
+    rows: dict[str, list[str]] = {row[0]: row[1:] for row in table[1:]}
+    assert list(rows) == ["S1", "S2", "S3", "All"]
+    assert rows["S1"][:3] == ["138", "10", "10"]
+    assert rows["S1"][3:] == ["n/a (no price for stub)"] * 3
+    statistics: dict[str, Any] = json.loads((analysis_directory / "stats.json").read_text())
+    assert statistics["cost"]["model"] == "stub" and statistics["cost"]["price"] is None
+
+
+def test_error_analysis_is_written_with_the_statistics(analysis_directory: Path) -> None:
+    report: str = (analysis_directory / "error_analysis.md").read_text()
+    assert report.startswith("# Error analysis") and "distinct failure cases" in report
+    assert (analysis_directory / "error_cases.csv").exists()
+    statistics: dict[str, Any] = json.loads((analysis_directory / "stats.json").read_text())
+    assert "distinct_failure_cases" in statistics["error_analysis"]
+
+
+def test_model_override_prices_the_cost_table(stub_run_directory: Path, tmp_path: Path) -> None:
+    statistics: dict[str, Any] = analyze(stub_run_directory / "turns.jsonl", tmp_path, resamples=50,
+                                         model="openai/gpt-oss-20b")
+    s1: dict[str, Any] = statistics["cost"]["per_system"]["S1"]
+    # The stub spends 10 prompt and 10 completion tokens per call: 10 * 0.075 + 10 * 0.30 per million.
+    assert s1["mean_cost_usd"] == pytest.approx(3.75e-6)
+    rows: dict[str, list[str]] = {row[0]: row[1:] for row in read_csv(tmp_path / "tables" / "t8_cost.csv")[1:]}
+    assert rows["S1"][3:] == ["0.00000375", "0.00000375", "0.00375"]
+    assert "console.groq.com" in (tmp_path / "tables" / "t8_cost.md").read_text()

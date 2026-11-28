@@ -135,6 +135,8 @@ def test_recovers_tool_call_wrapped_generation(monkeypatch):
     err = BadRequestError("bad", response=httpx.Response(400, request=req), body=body)
     llm = LLM.__new__(LLM)
     llm.model, llm.temperature, llm.seed, llm.log_path, llm.reasoning_effort = "m", 0.0, 0, None, None
+    import groq
+    llm.provider, llm.errors = "groq", groq
 
     calls = []
 

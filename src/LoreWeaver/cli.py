@@ -2,6 +2,7 @@
 
   uv run loreweaver play --npc mara --system S3   # talk to one NPC
   uv run loreweaver run --systems S1 --seeds 0 1  # scripted episodes
+  uv run loreweaver serve --offline               # web UI (stub model, no key)
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ def play(args) -> None:
     log = EventLog(f"runs/play/{time.strftime('%Y%m%d-%H%M%S')}_events.jsonl")
     eng = Engine(g, log)
     llm = LLM(model=args.model, temperature=args.temperature, seed=args.seed,
-              log_path="runs/play/calls.jsonl")
+              log_path="runs/play/calls.jsonl", provider=args.provider)
     history: list[dict] = []
     console.print(f"[bold]Talking to {g.nodes[args.npc]['name']}[/] ({args.system}). "
                   "Empty line quits.")
@@ -77,6 +78,22 @@ def play(args) -> None:
                           else f"  [red]not committed[/]: {problems}")
 
 
+def serve_cmd(args) -> None:
+    """Web UI: a small text adventure over the engine (see webapp.py)."""
+    from . import webapp
+    data_dir = Path(args.data_dir)
+    if args.offline:
+        llm = webapp.OfflineLanguageModel(args.world)
+    else:
+        try:
+            llm = LLM(model=args.model, temperature=args.temperature, seed=args.seed,
+                      log_path=data_dir / "calls.jsonl", provider=args.provider)
+        except (RuntimeError, ValueError) as e:
+            raise SystemExit(f"{e}\nStart with --offline to try the UI without an API key.")
+    app = webapp.App(llm, world_path=args.world, data_dir=data_dir)
+    webapp.serve(app, args.host, args.port)
+
+
 def _fmt(r):
     if r is None or r.get("rate") is None:
         return "-"
@@ -92,7 +109,7 @@ def run_cmd(args) -> None:
         raise SystemExit("--resume needs --out pointing at the run directory to continue")
     out = run(args.episodes, args.world, args.systems, args.seeds,
               lambda seed, log: LLM(model=args.model, temperature=args.temperature,
-                                    seed=seed, log_path=log),
+                                    seed=seed, log_path=log, provider=args.provider),
               only=args.only, tag=args.tag, player_lines=lines,
               output_directory=Path(args.out) if args.out else None,
               resume=args.resume, token_limit=args.stop_after_tokens)
@@ -126,7 +143,11 @@ def run_cmd(args) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="loreweaver")
     ap.add_argument("--world", default="world/a3_world.yaml")
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--provider", choices=["groq", "gemini"], default=None,
+                    help="API provider (default: LW_PROVIDER in .env, else groq); "
+                         "groq needs GROQ_API_KEY, gemini needs GEMINI_API_KEY")
+    ap.add_argument("--model", default=None,
+                    help="model id (default: LW_MODEL in .env, else the provider's default)")
     ap.add_argument("--temperature", type=float, default=0.7)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("play")
@@ -152,6 +173,15 @@ def main(argv=None) -> None:
     r.add_argument("--stop-after-tokens", type=int, default=None,
                    help="stop between units before this many tokens are used in this invocation")
     r.set_defaults(func=run_cmd)
+    w = sub.add_parser("serve", help="web UI: play the world in a browser")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8000)
+    w.add_argument("--offline", action="store_true",
+                   help="use a built-in stub model instead of an API (no key needed)")
+    w.add_argument("--seed", type=int, default=0)
+    w.add_argument("--data-dir", default="runs/web",
+                   help="where the SQLite database and per-session event logs go")
+    w.set_defaults(func=serve_cmd)
     args = ap.parse_args(argv)
     args.func(args)
 

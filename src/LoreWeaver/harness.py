@@ -259,6 +259,7 @@ def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_ident
         "status": "running",
         "incomplete": None,
         "started_at": current_time_text(),
+        "provider": getattr(llm, "provider", None),
         "model": getattr(llm, "model", None),
         "temperature": getattr(llm, "temperature", None),
         "reasoning_effort": getattr(llm, "reasoning_effort", None),

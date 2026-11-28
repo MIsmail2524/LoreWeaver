@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Event log">
+  <title>Event log</title>
+  <circle cx="64" cy="64" r="60" fill="#245f7d"/>
+  <rect x="32" y="24" width="60" height="80" rx="9" fill="#f4f2ec"/>
+  <g fill="#245f7d">
+    <rect x="43" y="38" width="38" height="6" rx="3"/>
+    <rect x="43" y="52" width="30" height="6" rx="3"/>
+    <rect x="43" y="66" width="38" height="6" rx="3"/>
+  </g>
+  <rect x="43" y="80" width="22" height="6" rx="3" fill="#d9a441"/>
+  <circle cx="94" cy="94" r="16" fill="#f0c060" stroke="#245f7d" stroke-width="4"/>
+  <path d="M94 86 V102 M86 94 H102" stroke="#245f7d" stroke-width="5" stroke-linecap="round"/>
+</svg>

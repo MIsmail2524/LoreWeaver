@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LoreWeaver mark">
+  <title>LoreWeaver mark</title>
+  <defs>
+    <linearGradient id="lm-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d7396"/><stop offset="1" stop-color="#173f56"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#lm-bg)"/>
+  <!-- warp threads -->
+  <g stroke="#6cb2d4" stroke-width="5" stroke-linecap="round" opacity=".35">
+    <path d="M110 64 V448 M183 64 V448 M256 64 V448 M329 64 V448 M402 64 V448"/>
+  </g>
+  <!-- graph edges -->
+  <g fill="none" stroke="#f4f2ec" stroke-width="7" stroke-linecap="round" opacity=".55">
+    <path d="M110 150 L256 190 L402 150 M183 370 L256 190 L329 370 M110 150 L329 370 M402 150 L183 370"/>
+  </g>
+  <!-- the weaver's thread: a W through the nodes -->
+  <path d="M110 150 L183 370 L256 190 L329 370 L402 150" fill="none" stroke="#f0c060" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110 150 L183 370 L256 190 L329 370 L402 150" fill="none" stroke="#d9a441" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+  <g fill="#f4f2ec" stroke="#173f56" stroke-width="8">
+    <circle cx="110" cy="150" r="27"/><circle cx="183" cy="370" r="27"/><circle cx="256" cy="190" r="27"/>
+    <circle cx="329" cy="370" r="27"/><circle cx="402" cy="150" r="27"/>
+  </g>
+  <circle cx="256" cy="190" r="11" fill="#245f7d"/>
+</svg>

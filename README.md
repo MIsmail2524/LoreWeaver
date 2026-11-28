@@ -45,6 +45,11 @@ Research framing, related work and evaluation protocol:
 | `context.md` | Running log of decisions, findings and status |
 | `docs/phase_checklist.md` | Every P1–P3 plan subtask mapped to its evidence |
 | `docs/p4_plan.md` | Implementation plan for P4: the A3 run, statistics and report |
+| `src/LoreWeaver/webapp.py`, `src/LoreWeaver/web/` | Web game UI: player actions and NPC talk through the engine, SQLite session store |
+| `assets/` | Art used by the web UI and the slides: logo, NPC portraits, location scenes (lighthouse dark and lit), item and pipeline icons, slide backgrounds (SVG, with PNG copies in `assets/png/`) |
+| `src/LoreWeaver/error_analysis.py`, `src/LoreWeaver/pricing.py` | Failures grouped by cause with planned fixes; list prices for cost per turn |
+| `docs/test_sets.md` | Labelled test set per AI component and how it is kept apart from prompt development |
+| `docs/proposal/` | A3 proposal (HTML source and PDF) |
 | `src/LoreWeaver/extract.py` | Separate claim extractor (measured in P3, not used in A3) |
 | `tests/` | Engine, validator, metric, harness and LLM-client tests (offline), kept at the project root |
 
@@ -54,15 +59,25 @@ Everything runs through [uv](https://docs.astral.sh/uv/); there is no `pip`, `ve
 Every script in `src/LoreWeaver/scripts/` is a uv command declared in `pyproject.toml`.
 
 ```bash
+git clone https://github.com/MIsmail2524/LoreWeaver.git && cd LoreWeaver
 uv sync                                     # creates .venv and installs the locked dependencies
 uv run pytest -q                            # offline, no API key needed
 echo "GROQ_API_KEY=..." > .env              # never commit .env
+# or use Gemini instead of Groq: put GEMINI_API_KEY=... and LW_PROVIDER=gemini in .env,
+# or pass --provider gemini (default model gemini-2.5-flash; LW_MODEL overrides it)
 uv run groq-check --n 10                    # verify key, limits, output reliability
 uv run loreweaver play --npc mara --system S3   # talk to an NPC (S3 commits valid actions)
 uv run loreweaver run --systems S1 S2 S3 --only e02   # compare systems on one episode
 uv run loreweaver run --systems S1 --variant 0        # paraphrased player lines
 uv run trace-turn --episode e02 --turn 5 --system S3  # see every stage's input and output
+uv run loreweaver serve --offline           # web UI with a built-in stub model, no API key
+uv run loreweaver --model openai/gpt-oss-120b serve --port 8000   # web UI with the real model
 ```
+
+Open http://127.0.0.1:8000/, pick S1, S2 or S3, then move, pick up and give items and talk to NPCs.
+"Under the hood" shows each NPC turn: the knowledge view, rejected drafts, validator verdicts,
+committed events and latency. Sessions are stored in `runs/web/loreweaver.db` plus
+`runs/web/<id>_events.jsonl` and resume after a restart.
 
 Add or change a dependency with `uv add <package>` (or `uv add --dev <package>` for tests and lint);
 this edits `pyproject.toml` and `uv.lock` together. Lint with `uv run pyflakes src tests`.
@@ -79,7 +94,8 @@ uv run loreweaver run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
 uv run loreweaver run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
     --resume --stop-after-tokens 180000                      # later days
 uv run p4-qc runs/a3-main                                    # quality checks
-uv run p4-stats runs/a3-main/turns.jsonl results/a3          # tables, figures, stats.json
+uv run p4-stats runs/a3-main/turns.jsonl results/a3          # tables (incl. t8_cost), figures, stats.json, error_analysis.md
+uv run p4-errors runs/a3-main/turns.jsonl results/a3         # failures grouped by cause only
 ```
 
 ## Status
@@ -92,5 +108,7 @@ uv run p4-stats runs/a3-main/turns.jsonl results/a3          # tables, figures, 
 - [x] P3 reactive rules, S2 context prompts, S3 validator retry loop, validator false-positive study
 - [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
   - [x] Tooling: resumable run, manifest, quality checks, statistics, tables and figures, preflight
-  - [ ] Freeze and tag, real run (3 systems × 10 episodes × 2 seeds), hand check, report
+  - [x] Freeze and tag (`a3-freeze`), first experiment: e01–e06 × S1/S2/S3, seed 0, gpt-oss-120b (`results/a3/`)
+  - [x] Web game UI, cost per turn, error analysis, test-set documentation, proposal
+  - [ ] Resume the run (e07–e10, seed 1), hand check
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker

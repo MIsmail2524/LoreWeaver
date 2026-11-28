@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Old Chapel">
+  <title>Old Chapel</title>
+  <defs>
+    <linearGradient id="cp-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151c3a"/>
+      <stop offset=".6" stop-color="#4a3f6e"/>
+      <stop offset="1" stop-color="#c98a6a"/>
+    </linearGradient>
+    <radialGradient id="cp-moon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6d2" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cp-lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd37a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd37a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cp-path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b4a888"/><stop offset="1" stop-color="#7b7258"/>
+    </linearGradient>
+    <pattern id="cp-stone" width="48" height="24" patternUnits="userSpaceOnUse">
+      <rect width="48" height="24" fill="#8f949b"/>
+      <path d="M0 23 H48 M24 0 V12 M12 12 V24 M36 12 V24 M0 12 H48" stroke="#6e737b" stroke-width="2" fill="none"/>
+    </pattern>
+    <g id="cp-cross"><path d="M0 0 V54 M-14 16 H14" stroke="#7d8189" stroke-width="9" stroke-linecap="round"/></g>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#cp-sky)"/>
+  <g fill="#fff">
+    <circle cx="80" cy="60" r="2.5"/><circle cx="170" cy="120" r="2"/><circle cx="260" cy="40" r="2"/><circle cx="360" cy="90" r="2.5"/>
+    <circle cx="520" cy="50" r="2"/><circle cx="610" cy="110" r="2"/><circle cx="700" cy="40" r="2.5"/><circle cx="900" cy="70" r="2"/>
+    <circle cx="120" cy="200" r="2"/><circle cx="880" cy="190" r="2"/><circle cx="560" cy="170" r="1.8"/><circle cx="40" cy="150" r="1.8"/>
+  </g>
+  <circle cx="790" cy="116" r="120" fill="url(#cp-moon)"/>
+  <circle cx="790" cy="116" r="46" fill="#f8f0d4"/>
+  <circle cx="808" cy="106" r="42" fill="#4a3f6e" opacity=".0"/>
+  <g fill="#d9d2b6" opacity=".6"><circle cx="776" cy="104" r="9"/><circle cx="806" cy="134" r="7"/><circle cx="772" cy="136" r="5"/></g>
+
+  <!-- hills and ground -->
+  <path d="M0 360 Q160 290 330 340 Q480 300 640 340 Q800 290 960 350 V540 H0Z" fill="#2a3a42"/>
+  <path d="M0 400 Q240 360 480 392 Q720 356 960 398 V540 H0Z" fill="#26372f"/>
+
+  <!-- bare trees -->
+  <g fill="none" stroke="#161d25" stroke-linecap="round">
+    <path d="M110 420 C112 340 100 300 96 250 M104 330 C70 300 56 280 40 240 M102 300 C132 270 146 250 168 220 M98 270 C80 250 76 232 64 206" stroke-width="12"/>
+    <path d="M40 240 l-16 -22 M168 220 l18 -14 M64 206 l-8 -20 M118 262 l14 -16" stroke-width="6"/>
+    <path d="M860 430 C858 350 870 310 876 262 M868 340 C900 312 912 290 930 250 M870 310 C842 282 832 262 814 232" stroke-width="12"/>
+    <path d="M930 250 l14 -22 M814 232 l-14 -12 M900 300 l20 -4" stroke-width="6"/>
+  </g>
+
+  <!-- bell tower -->
+  <g>
+    <rect x="262" y="170" width="108" height="270" fill="url(#cp-stone)"/>
+    <path d="M250 174 L316 58 L382 174Z" fill="#3b3f5a"/>
+    <path d="M316 58 V22 M304 34 H328" stroke="#c9a66b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M286 244 V206 Q316 176 346 206 V244Z" fill="#14162a"/>
+    <path d="M316 210 q-14 6 -14 24 h28 q0 -18 -14 -24Z" fill="#d9a441"/>
+    <circle cx="316" cy="238" r="4" fill="#8a6320"/>
+    <rect x="262" y="330" width="108" height="8" fill="#6e737b"/>
+  </g>
+
+  <!-- nave -->
+  <g>
+    <rect x="370" y="262" width="300" height="178" fill="url(#cp-stone)"/>
+    <path d="M356 268 L520 178 L684 268Z" fill="#3b3f5a"/>
+    <path d="M356 268 L520 178 L684 268" fill="none" stroke="#2b2e45" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M520 178 V150 M508 160 H532" stroke="#c9a66b" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="520" cy="236" r="40" fill="url(#cp-lamp)"/>
+    <circle cx="520" cy="236" r="26" fill="#f0b45a" stroke="#5b5f68" stroke-width="6"/>
+    <path d="M520 210 V262 M494 236 H546 M502 218 L538 254 M538 218 L502 254" stroke="#7a3b2e" stroke-width="3"/>
+    <circle cx="520" cy="236" r="6" fill="#fff3c4"/>
+    <g>
+      <path d="M392 396 V338 Q404 316 416 338 V396Z" fill="#ffd37a"/>
+      <path d="M624 396 V338 Q636 316 648 338 V396Z" fill="#ffd37a"/>
+      <path d="M404 322 V396 M636 322 V396" stroke="#5b5f68" stroke-width="3"/>
+      <rect x="388" y="396" width="32" height="8" fill="#6e737b"/><rect x="620" y="396" width="32" height="8" fill="#6e737b"/>
+    </g>
+    <!-- door -->
+    <path d="M478 440 V352 Q520 304 562 352 V440Z" fill="#5b3a22" stroke="#5b5f68" stroke-width="8"/>
+    <path d="M520 316 V440 M478 380 H562 M478 412 H562" stroke="#3a2414" stroke-width="4"/>
+    <circle cx="505" cy="400" r="4" fill="#d9a441"/><circle cx="535" cy="400" r="4" fill="#d9a441"/>
+    <path d="M517 440 H523 V352" stroke="#ffd37a" stroke-width="2" opacity=".7"/>
+    <rect x="462" y="436" width="116" height="14" fill="#6e737b"/><rect x="450" y="448" width="140" height="12" fill="#7a7f87"/>
+    <!-- ivy -->
+    <g fill="#2f6b4f"><circle cx="376" cy="400" r="14"/><circle cx="386" cy="372" r="11"/><circle cx="372" cy="430" r="13"/><circle cx="664" cy="410" r="14"/><circle cx="660" cy="380" r="10"/><circle cx="668" cy="432" r="12"/></g>
+    <g fill="#3f8c63"><circle cx="384" cy="414" r="8"/><circle cx="658" cy="396" r="8"/></g>
+  </g>
+
+  <!-- lamps by the door -->
+  <g>
+    <circle cx="440" cy="388" r="44" fill="url(#cp-lamp)"/><circle cx="600" cy="388" r="44" fill="url(#cp-lamp)"/>
+    <path d="M440 460 V396 M600 460 V396" stroke="#14162a" stroke-width="5"/>
+    <rect x="432" y="376" width="16" height="22" rx="3" fill="#ffd37a" stroke="#14162a" stroke-width="3"/>
+    <rect x="592" y="376" width="16" height="22" rx="3" fill="#ffd37a" stroke="#14162a" stroke-width="3"/>
+  </g>
+
+  <!-- path and graveyard -->
+  <path d="M452 460 H588 L700 540 H340Z" fill="url(#cp-path)"/>
+  <path d="M470 484 H570 M440 508 H600" stroke="#6b6248" stroke-width="3" opacity=".7"/>
+  <g>
+    <path d="M30 470 H250 M30 494 H250" stroke="#161d25" stroke-width="5"/>
+    <path d="M44 460 V510 M84 460 V510 M124 460 V510 M164 460 V510 M204 460 V510 M244 460 V510" stroke="#161d25" stroke-width="6"/>
+    <path d="M708 470 H930 M708 494 H930" stroke="#161d25" stroke-width="5"/>
+    <path d="M722 460 V510 M762 460 V510 M802 460 V510 M842 460 V510 M882 460 V510 M922 460 V510" stroke="#161d25" stroke-width="6"/>
+  </g>
+  <g transform="translate(110 420)"><use href="#cp-cross"/></g>
+  <g transform="translate(180 434)"><path d="M-18 40 V4 Q0 -14 18 4 V40Z" fill="#7d8189"/><path d="M-6 16 H6 M0 10 V28" stroke="#5f636b" stroke-width="3"/></g>
+  <g transform="translate(790 422)"><path d="M-20 44 V6 Q0 -16 20 6 V44Z" fill="#7d8189"/><path d="M-7 18 H7 M0 11 V30" stroke="#5f636b" stroke-width="3"/></g>
+  <g transform="translate(868 436)"><use href="#cp-cross"/></g>
+  <rect y="508" width="960" height="32" fill="#000" opacity=".18"/>
+</svg>

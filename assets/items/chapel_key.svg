@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Chapel key">
+  <title>Chapel key</title>
+  <defs>
+    <linearGradient id="ck-iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6c7a86"/><stop offset="1" stop-color="#2f3a45"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="238" rx="76" ry="9" fill="#1f3a4d" opacity=".18"/>
+  <g transform="rotate(-38 128 124)">
+    <!-- bow: ring with three knobs (trefoil) and a real hole -->
+    <g fill="none" stroke="url(#ck-iron)" stroke-linecap="round">
+      <circle cx="62" cy="124" r="28" stroke-width="20"/>
+      <circle cx="62" cy="80" r="11" stroke-width="9"/>
+      <circle cx="62" cy="168" r="11" stroke-width="9"/>
+      <circle cx="18" cy="124" r="11" stroke-width="9"/>
+    </g>
+    <path d="M42 104 Q48 92 62 90" fill="none" stroke="#a4b1bc" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+    <!-- shaft, collars, bit -->
+    <rect x="100" y="117" width="118" height="14" rx="3" fill="url(#ck-iron)"/>
+    <rect x="104" y="109" width="10" height="30" rx="3" fill="#4b5865"/>
+    <rect x="126" y="111" width="8" height="26" rx="3" fill="#4b5865"/>
+    <path d="M178 131 V164 H192 V150 H202 V164 H216 V131Z" fill="url(#ck-iron)"/>
+    <path d="M138 120 H214" stroke="#a4b1bc" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  </g>
+</svg>
