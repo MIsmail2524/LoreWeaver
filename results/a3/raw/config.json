@@ -1,0 +1,287 @@
+{
+  "status": "incomplete",
+  "incomplete": "token limit reached: 172204 of 180000 tokens used",
+  "started_at": "2026-11-28T22:39:58+0500",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0.7,
+  "reasoning_effort": "low",
+  "prompt_version": "p3.3",
+  "regen_version": "r1.0",
+  "s3_max_retries": 2,
+  "history_format": "text",
+  "player_lines": "original",
+  "systems": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "episodes": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06",
+    "e07",
+    "e08",
+    "e09",
+    "e10"
+  ],
+  "world": "world/a3_world.yaml",
+  "git_commit": "9ee732e",
+  "git_has_uncommitted_changes": false,
+  "world_checksum": "e44cc6c332cd3183a4eda5b3265bfecb1464bd8aa87c22dc6627c7ef12b92d1d",
+  "episodes_checksum": "4d45e0aec1b297eae058a4dc2ff029bf23def7689d7808de9aa7d477ca78aca3",
+  "code_checksums": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.py": "28f89cc82050b41816f3ca109471013ca073f8d22275aa708aa260e99f16e825",
+    "cli.py": "abb19974c278c9a24c22e6cbf5994ce48ce6ad55b48fe4d34952e9d74de0bdb2",
+    "context.py": "b60106428e5c3afa79f9a555af5f6bc0f329ee3e4974d2aa7273e8cf34d54637",
+    "engine.py": "cea7d5387c36721b7f56cbc68b589b4254efd7f6e54417e7733d0ebab399c353",
+    "eventlog.py": "b54671afff23b966ede1a475fa24ce331934dd134f899503f8cfb9e36b39fa4a",
+    "extract.py": "b955656f791c06d73734f73f1741567a02f176541214487cfef225f0bc1df38c",
+    "harness.py": "6b459cd979beeb000c245645a442ed5f04cd3e3fee40315ec505f1affcd76188",
+    "llm.py": "4d56eec5479c3d3e8d4df99b120caeabc4cef2e256d82793af4b70dfbe9a326e",
+    "manifest.py": "00340910db619eb158aa1622fa35e8d3b2ff6a35d33a2aa9fca4d2cc3c5cf82c",
+    "metrics.py": "6ab63638dcfd64a4ea02a26d0814ae6b2afcaa39713a4f9656bcd64723d6f6ad",
+    "preflight.py": "d4765723f8521f932821f8b0c9e9f16049adf81f50e62457e1b89403937d719d",
+    "prompts.py": "b45793c3a7cc76f1ff656dce82cb547c5a5b823d984f687aeff255d1a91ccd75",
+    "quality.py": "4a504d1fa50f8cb8a203d84c825f39ad6aa985a121ae9db50eb6eb63ae48502f",
+    "runplan.py": "d9731571d653bdb322c5b8be3f7d80e04d65f2a66fff2aef01d618131b51cae9",
+    "schemas.py": "2ecb3f33a471927c0b86d3895986bb5e54185d00564d03c1b61a162dbdabe5ba",
+    "stats.py": "46d83c728339505d624190c771a93045105a6d7f5b03c4633d275ef948e2b919",
+    "validator.py": "4da004b83835a6006f70c1648893b740b7a4889a39e5713de292da9eb741c9d5",
+    "world.py": "15d90758bb342ecdebb924c268c3c48f1b5adc70a3157f21636cae7638d7bb6a"
+  },
+  "library_versions": {
+    "networkx": "3.7",
+    "pydantic": "2.14.4",
+    "PyYAML": "6.0.4",
+    "groq": "1.7.0",
+    "openai": "3.60.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2"
+  },
+  "missing_units": [
+    {
+      "seed": 0,
+      "episode_identifier": "e07",
+      "system": "S1"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e07",
+      "system": "S2"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e07",
+      "system": "S3"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e08",
+      "system": "S1"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e08",
+      "system": "S2"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e08",
+      "system": "S3"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e09",
+      "system": "S1"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e09",
+      "system": "S2"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e09",
+      "system": "S3"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e10",
+      "system": "S1"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e10",
+      "system": "S2"
+    },
+    {
+      "seed": 0,
+      "episode_identifier": "e10",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e01",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e01",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e01",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e02",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e02",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e02",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e03",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e03",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e03",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e04",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e04",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e04",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e05",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e05",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e05",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e06",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e06",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e06",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e07",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e07",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e07",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e08",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e08",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e08",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e09",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e09",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e09",
+      "system": "S3"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e10",
+      "system": "S1"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e10",
+      "system": "S2"
+    },
+    {
+      "seed": 1,
+      "episode_identifier": "e10",
+      "system": "S3"
+    }
+  ],
+  "finished_at": "2026-11-28T22:56:16+0500",
+  "tokens_used_this_invocation": 172204,
+  "tokens_used_total": 172204
+}

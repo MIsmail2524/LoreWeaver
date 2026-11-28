@@ -107,5 +107,7 @@ uv run p4-errors runs/a3-main/turns.jsonl results/a3         # failures grouped 
 - [x] P3 reactive rules, S2 context prompts, S3 validator retry loop, validator false-positive study
 - [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
   - [x] Tooling: resumable run, manifest, quality checks, statistics, tables and figures, preflight
-  - [ ] Freeze and tag, real run (3 systems × 10 episodes × 2 seeds), hand check, report
+  - [x] Freeze and tag (`a3-freeze`), first experiment: e01–e06 × S1/S2/S3, seed 0, gpt-oss-120b (`results/a3/`)
+  - [x] Web game UI, cost per turn, error analysis, test-set documentation, proposal
+  - [ ] Resume the run (e07–e10, seed 1), hand check
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker

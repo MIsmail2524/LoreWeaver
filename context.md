@@ -333,6 +333,20 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 
 ## P4 status
 
+**2026-11-28 first experiment (A3 submission).** Run from worktree at `a3-freeze` (9ee732e) on Groq
+`openai/gpt-oss-120b`, seed 0, episodes e01–e06 × S1/S2/S3: 120 turns, 131 calls, 172k tokens; stopped
+cleanly at `--stop-after-tokens 180000`. QC 6/8 (the 2 failures only say the run is incomplete):
+one model and prompt, clean commit, no ground-truth errors, offline re-score equals run time on
+120/120, 0 fallbacks, 3 schema failures recovered. Raw data and tables in `results/a3/`
+(`p4-stats results/a3/raw/turns.jsonl results/a3`). Headline: S3 0/40 illegal, 0/40 contradiction,
+0/14 leaks, 11/40 turns regenerated, 0 fallbacks; S2 vs S1 consequence 0.82 vs 0.18 (+0.64,
+95% CI [+0.38, +0.91]); S2 leaks more than S1 (0.64 vs 0.43, CI [0.00, +0.50], not shown), because
+the knowledge view lists the NPC's own secret. Metric miss found: e03 t3 S1 states the bribe in a
+paraphrase with a reversed triple, not counted as a leak (keyword layer is a lower bound).
+Resume later: from `runs/a3-worktree`, `uv run loreweaver --provider groq --model openai/gpt-oss-120b
+run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main --resume --stop-after-tokens 180000`.
+
+
 Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run itself has not started.
 
 - Built and tested offline: resumable run (`--out`, `--resume`, `--stop-after-tokens`), episode-major
