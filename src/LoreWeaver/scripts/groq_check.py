@@ -1,11 +1,12 @@
-"""Groq API health check for LoreWeaver.
+"""API health check for LoreWeaver (Groq by default, or Gemini).
 
 Verifies: key works, model is listed, rate limits, and the reliability of
 strict structured output over N real proposal calls (first-try success,
 schema-failure codes, recoveries, fallbacks, rate-limit waits, latency).
 Writes runs/groq_check/<time>.json.
 
-Usage: uv run groq-check [--n 30] [--model openai/gpt-oss-20b]
+Usage: uv run groq-check [--n 30] [--model openai/gpt-oss-20b] [--provider gemini]
+Rate-limit headers are Groq's; Gemini does not send them, so that line is empty there.
 """
 import argparse
 import collections
@@ -16,7 +17,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from LoreWeaver.llm import LLM, load_env
+from LoreWeaver.llm import LLM, load_env, resolve_provider
 from LoreWeaver.prompts import PROMPT_VERSION, s1_system
 from LoreWeaver.world import load_world
 
@@ -36,16 +37,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--model", default=None)
+    ap.add_argument("--provider", choices=["groq", "gemini"], default=None,
+                    help="default: LW_PROVIDER in .env, else groq")
     args = ap.parse_args()
     load_env()
-    key = os.environ.get("GROQ_API_KEY")
-    report = {"time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    provider = resolve_provider(args.provider)
+    key = os.environ.get(provider.key_variable)
+    report = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "provider": provider.name}
     if not key:
-        sys.exit("GROQ_API_KEY missing from .env")
+        sys.exit(f"{provider.key_variable} missing from .env")
 
-    models, _ = http_get("https://api.groq.com/openai/v1/models", key)
-    ids = sorted(m["id"] for m in models["data"])
-    llm = LLM(model=args.model, seed=0)
+    models_url = (provider.base_url or "https://api.groq.com/openai/v1/") + "models"
+    models, _ = http_get(models_url, key)
+    # Gemini lists ids as "models/<name>"; compare on the bare name.
+    ids = sorted(m["id"].removeprefix("models/") for m in models["data"])
+    llm = LLM(model=args.model, seed=0, provider=provider.name)
     report["model"] = llm.model
     report["model_listed"] = llm.model in ids
     print(f"auth ok; {len(ids)} models; {llm.model} listed: {report['model_listed']}")
@@ -53,7 +59,7 @@ def main():
     # One raw call to read the rate-limit headers.
     raw = llm.client.chat.completions.with_raw_response.create(
         model=llm.model, messages=[{"role": "user", "content": "ping"}], max_tokens=8,
-        reasoning_effort="low")
+        reasoning_effort=llm.reasoning_effort)
     report["rate_limits"] = {k: v for k, v in raw.headers.items() if k.startswith("x-ratelimit")}
     print("rate limits:", report["rate_limits"])
 

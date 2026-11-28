@@ -1,11 +1,16 @@
 """LLM client: one structured-output call per NPC turn (decision D5).
 
-Uses Groq's OpenAI-compatible chat API with ``response_format=json_schema`` and
-``strict: true``, so every reply parses. Every call is logged with model,
+Uses an OpenAI-compatible chat API with ``response_format=json_schema`` and
+``strict: true``, so every reply parses. Two providers are supported: Groq
+(default, ``GROQ_API_KEY``) and Google Gemini through its OpenAI-compatible
+endpoint (``GEMINI_API_KEY``). Pick one with ``LW_PROVIDER`` or ``--provider``;
+one run must use one provider and one model. Every call is logged with model,
 prompt version, seed, temperature, latency and token counts.
 """
 from __future__ import annotations
 
+import copy
+import importlib
 import json
 import os
 import time
@@ -17,6 +22,32 @@ from pydantic import TypeAdapter, ValidationError
 from .schemas import Action, Claim, Proposal
 
 DEFAULT_MODEL = "openai/gpt-oss-20b"
+
+
+@dataclass(frozen=True)
+class Provider:
+    """An OpenAI-compatible chat API: where it lives and which key it needs."""
+    name: str
+    key_variable: str
+    default_model: str
+    sdk: str                      # Python package whose client and error classes are used
+    base_url: str | None = None   # None: the SDK's own default
+
+
+PROVIDERS: dict[str, Provider] = {
+    "groq": Provider("groq", "GROQ_API_KEY", DEFAULT_MODEL, "groq"),
+    "gemini": Provider("gemini", "GEMINI_API_KEY", "gemini-2.5-flash", "openai",
+                       "https://generativelanguage.googleapis.com/v1beta/openai/"),
+}
+DEFAULT_PROVIDER = "groq"
+
+
+def resolve_provider(name: str | None = None) -> Provider:
+    """The provider named here, else in ``LW_PROVIDER``, else Groq."""
+    chosen = (name or os.environ.get("LW_PROVIDER") or DEFAULT_PROVIDER).strip().lower()
+    if chosen not in PROVIDERS:
+        raise ValueError(f"unknown provider {chosen!r}; choose one of {sorted(PROVIDERS)}")
+    return PROVIDERS[chosen]
 
 _STR_OR_NULL = {"type": ["string", "null"]}
 _ACTION_FIELDS = ["actor", "to", "item", "giver", "receiver", "speaker",
@@ -48,6 +79,27 @@ PROPOSAL_JSON_SCHEMA = {
 }
 
 _ACTION = TypeAdapter(Action)
+
+
+def gemini_schema(schema: dict) -> dict:
+    """Copy of a JSON schema with ``"type": [X, "null"]`` written as ``anyOf``.
+
+    Gemini's OpenAI-compatible endpoint accepts nullable fields in the ``anyOf``
+    form (what Pydantic emits) more reliably than as a list of types. The
+    meaning of the schema is unchanged.
+    """
+    def convert(node):
+        if isinstance(node, dict):
+            node = {key: convert(value) for key, value in node.items()}
+            types = node.get("type")
+            if isinstance(types, list):
+                node.pop("type")
+                node["anyOf"] = [{"type": kind} for kind in types]
+            return node
+        if isinstance(node, list):
+            return [convert(item) for item in node]
+        return node
+    return convert(copy.deepcopy(schema))
 
 
 def load_env(path: str | Path = ".env") -> None:
@@ -100,7 +152,12 @@ def to_proposal(raw: dict, npc: str) -> tuple[Proposal, list[str]]:
 
 
 class DailyQuotaExceeded(RuntimeError):
-    """Groq per-day token/request cap reached; retrying within the run is futile."""
+    """Per-day token/request cap reached; retrying within the run is futile."""
+
+
+# Markers of a per-day limit in a 429 message: Groq says "per day", "(TPD)" or
+# "(RPD)"; Gemini names quota ids such as "GenerateRequestsPerDayPerProjectPerModel".
+DAILY_LIMIT_MARKERS = ("per day", "(TPD)", "(RPD)", "PerDay")
 
 
 def _loads(raw: str) -> dict | None:
@@ -117,20 +174,39 @@ def _loads(raw: str) -> dict | None:
 class LLM:
     def __init__(self, model: str | None = None, temperature: float = 0.7,
                  seed: int | None = 0, log_path: str | Path | None = None,
-                 reasoning_effort: str | None = "low"):
+                 reasoning_effort: str | None = "low", provider: str | None = None):
         load_env()
-        from groq import Groq  # imported lazily so tests run without a key
+        spec = resolve_provider(provider)
+        key = os.environ.get(spec.key_variable)
+        if not key:
+            raise RuntimeError(f"{spec.key_variable} is missing; put it in .env "
+                               f"(provider {spec.name})")
+        # The SDK is imported lazily so tests run without it or a key. Its error
+        # classes (BadRequestError, RateLimitError, ...) have the same names in
+        # the groq and openai packages.
+        self.errors = importlib.import_module(spec.sdk)
+        client_class = self.errors.Groq if spec.sdk == "groq" else self.errors.OpenAI
+        options = {"base_url": spec.base_url} if spec.base_url else {}
         # Retries are handled in propose() so rate-limit waits stay out of latency.
         # timeout: a stalled request must fail and be retried, never hang a run.
-        self.client = Groq(api_key=os.environ["GROQ_API_KEY"], max_retries=0, timeout=30.0)
+        self.client = client_class(api_key=key, max_retries=0, timeout=30.0, **options)
+        self.provider = spec.name
         self.rate_waits: list[float] = []   # seconds slept on 429/5xx, for diagnostics
-        self.model = model or os.environ.get("LW_MODEL", DEFAULT_MODEL)
+        self.model = model or os.environ.get("LW_MODEL", spec.default_model)
         self.temperature = temperature
         self.seed = seed
         self.log_path = Path(log_path) if log_path else None
         # gpt-oss models spend most latency on hidden reasoning; "low" keeps
-        # turns near 1 s. Ignored (None) for models without the option.
+        # turns near 1 s. Gemini maps it to a small thinking budget. None
+        # leaves the option out, for models without it.
         self.reasoning_effort = reasoning_effort
+
+    def response_format(self, name: str, schema: dict) -> dict:
+        """Strict JSON-schema response format in the form this provider accepts."""
+        if self.provider == "gemini":
+            schema = gemini_schema(schema)
+        return {"type": "json_schema",
+                "json_schema": {"name": name, "strict": True, "schema": schema}}
 
     # Groq 400 codes that mean "the model produced something, but not the
     # schema": json_validate_failed (schema is checked after generation, not
@@ -144,7 +220,7 @@ class LLM:
         to ``max_attempts`` in total; if all fail, recover what the last
         failed generation contains, else return a fallback line. Latency is
         the sum of all attempts, since retries are part of serving the turn."""
-        from groq import BadRequestError
+        BadRequestError = self.errors.BadRequestError
         extra = {"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else {}
         errors, latency, usage, raw = [], 0.0, (0, 0), ""
         data = None
@@ -157,8 +233,7 @@ class LLM:
                     messages=[{"role": "system", "content": system}, *messages],
                     temperature=self.temperature,
                     seed=seed,
-                    response_format={"type": "json_schema", "json_schema": {
-                        "name": "proposal", "strict": True, "schema": PROPOSAL_JSON_SCHEMA}},
+                    response_format=self.response_format("proposal", PROPOSAL_JSON_SCHEMA),
                 )
                 latency += time.perf_counter() - t0
                 raw = resp.choices[0].message.content or ""
@@ -199,16 +274,16 @@ class LLM:
     def _create_with_backoff(self, max_tries: int = 8, **kw):
         """Call the API, sleeping on 429. Returns (response, start time of the
         successful attempt) so latency excludes rate-limit waits."""
-        from groq import (APIConnectionError, APITimeoutError, InternalServerError,
-                          RateLimitError)
+        RateLimitError = self.errors.RateLimitError
+        transient = (RateLimitError, self.errors.InternalServerError,
+                     self.errors.APIConnectionError, self.errors.APITimeoutError)
         for attempt in range(max_tries):
             self._last_t0 = time.perf_counter()
             try:
                 return self.client.chat.completions.create(**kw), self._last_t0
-            except (RateLimitError, InternalServerError, APIConnectionError, APITimeoutError) as e:
+            except transient as e:
                 msg = str(e)
-                if isinstance(e, RateLimitError) and ("per day" in msg or "(TPD)" in msg
-                                                      or "(RPD)" in msg):
+                if isinstance(e, RateLimitError) and any(m in msg for m in DAILY_LIMIT_MARKERS):
                     raise DailyQuotaExceeded(msg[:300]) from e
                 if attempt == max_tries - 1:
                     raise
@@ -226,7 +301,7 @@ class LLM:
                       max_attempts: int = 3) -> tuple[dict | None, dict]:
         """Generic strict-schema call with the same retry/recovery policy as
         ``propose``. Returns (data or None, info with latency/tokens/failures)."""
-        from groq import BadRequestError
+        BadRequestError = self.errors.BadRequestError
         extra = {"reasoning_effort": self.reasoning_effort} if self.reasoning_effort else {}
         info = {"latency_s": 0.0, "tokens": [0, 0], "failures": []}
         raw = ""
@@ -237,8 +312,7 @@ class LLM:
                     **extra, model=self.model, temperature=0.0, seed=seed,
                     messages=[{"role": "system", "content": system},
                               {"role": "user", "content": user}],
-                    response_format={"type": "json_schema", "json_schema": {
-                        "name": name, "strict": True, "schema": schema}})
+                    response_format=self.response_format(name, schema))
                 info["latency_s"] += time.perf_counter() - t0
                 info["tokens"][0] += resp.usage.prompt_tokens
                 info["tokens"][1] += resp.usage.completion_tokens

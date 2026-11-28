@@ -57,6 +57,8 @@ Every script in `src/LoreWeaver/scripts/` is a uv command declared in `pyproject
 uv sync                                     # creates .venv and installs the locked dependencies
 uv run pytest -q                            # offline, no API key needed
 echo "GROQ_API_KEY=..." > .env              # never commit .env
+# or use Gemini instead of Groq: put GEMINI_API_KEY=... and LW_PROVIDER=gemini in .env,
+# or pass --provider gemini (default model gemini-2.5-flash; LW_MODEL overrides it)
 uv run groq-check --n 10                    # verify key, limits, output reliability
 uv run loreweaver play --npc mara --system S3   # talk to an NPC (S3 commits valid actions)
 uv run loreweaver run --systems S1 S2 S3 --only e02   # compare systems on one episode

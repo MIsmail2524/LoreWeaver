@@ -25,7 +25,8 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 ## Environment
 
 - Python 3.11+ (dev machine: 3.14), managed with uv: `uv sync` installs the locked dependencies.
-- LLM: Groq API, key in `.env` as `GROQ_API_KEY` (gitignored, never commit).
+- LLM: Groq API, key in `.env` as `GROQ_API_KEY` (gitignored, never commit). Alternative: Gemini
+  (`GEMINI_API_KEY`, `LW_PROVIDER=gemini`), see B29.
 - Model: `openai/gpt-oss-20b` (set `LW_MODEL` in `.env`), `reasoning_effort="low"`. The key has no Llama
   models; available: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`.
 - Structured output: `response_format={"type": "json_schema", "strict": true}`,
@@ -121,6 +122,14 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   `generation` (first call) and `regeneration` (later calls) apart; older rows fall back to `llm`
   when the turn did not regenerate. T1 adds S3 regeneration and fallback rates and mean tokens
   per turn. Analysis-only; no change to what the model sees.
+- **B29 Gemini as an alternative provider** (2026-11-28, before `a3-freeze`): `LW_PROVIDER=gemini`
+  (or `--provider gemini`) with `GEMINI_API_KEY` sends the same strict JSON-schema requests to
+  Gemini's OpenAI-compatible endpoint through the `openai` SDK; default model `gemini-2.5-flash`.
+  Nullable fields are sent as `anyOf` instead of a list of types; the meaning is unchanged. A 429
+  naming a `PerDay` quota stops the run like Groq's daily cap. The manifest records `provider` and
+  resume refuses a change, so one run never mixes providers. Groq stays the default. Not yet
+  checked against the live Gemini API (no key on the dev machine); run `groq-check --provider
+  gemini` before using it for results. Gemini results are not comparable with gpt-oss results.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 

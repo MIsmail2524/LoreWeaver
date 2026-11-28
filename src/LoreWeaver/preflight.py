@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from .llm import resolve_provider
 from .quality import Finding
 from .runplan import RunUnit
 
@@ -49,11 +50,17 @@ def check_tests_pass(command: list[str], directory: Path) -> Finding:
 
 
 def check_api_key(environment: dict[str, str] | None = None) -> Finding:
-    """A key is set. The value itself is never printed."""
+    """The chosen provider's key is set. The value itself is never printed."""
     values: dict[str, str] = dict(os.environ) if environment is None else environment
-    if values.get("GROQ_API_KEY"):
-        return Finding("api key", True, f"GROQ_API_KEY is set; model {values.get('LW_MODEL', 'default')}")
-    return Finding("api key", False, "GROQ_API_KEY is missing; put it in .env")
+    try:
+        provider = resolve_provider(values.get("LW_PROVIDER"))
+    except ValueError as error:
+        return Finding("api key", False, str(error))
+    variable: str = provider.key_variable
+    if values.get(variable):
+        model: str = values.get("LW_MODEL") or f"{provider.default_model} (default)"
+        return Finding("api key", True, f"{variable} is set; provider {provider.name}, model {model}")
+    return Finding("api key", False, f"{variable} is missing for provider {provider.name}; put it in .env")
 
 
 def check_disk_space(directory: Path, minimum_megabytes: int = 200) -> Finding:

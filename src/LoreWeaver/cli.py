@@ -38,7 +38,7 @@ def play(args) -> None:
     log = EventLog(f"runs/play/{time.strftime('%Y%m%d-%H%M%S')}_events.jsonl")
     eng = Engine(g, log)
     llm = LLM(model=args.model, temperature=args.temperature, seed=args.seed,
-              log_path="runs/play/calls.jsonl")
+              log_path="runs/play/calls.jsonl", provider=args.provider)
     history: list[dict] = []
     console.print(f"[bold]Talking to {g.nodes[args.npc]['name']}[/] ({args.system}). "
                   "Empty line quits.")
@@ -92,7 +92,7 @@ def run_cmd(args) -> None:
         raise SystemExit("--resume needs --out pointing at the run directory to continue")
     out = run(args.episodes, args.world, args.systems, args.seeds,
               lambda seed, log: LLM(model=args.model, temperature=args.temperature,
-                                    seed=seed, log_path=log),
+                                    seed=seed, log_path=log, provider=args.provider),
               only=args.only, tag=args.tag, player_lines=lines,
               output_directory=Path(args.out) if args.out else None,
               resume=args.resume, token_limit=args.stop_after_tokens)
@@ -126,7 +126,11 @@ def run_cmd(args) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="loreweaver")
     ap.add_argument("--world", default="world/a3_world.yaml")
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--provider", choices=["groq", "gemini"], default=None,
+                    help="API provider (default: LW_PROVIDER in .env, else groq); "
+                         "groq needs GROQ_API_KEY, gemini needs GEMINI_API_KEY")
+    ap.add_argument("--model", default=None,
+                    help="model id (default: LW_MODEL in .env, else the provider's default)")
     ap.add_argument("--temperature", type=float, default=0.7)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("play")
