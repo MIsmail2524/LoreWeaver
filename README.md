@@ -91,4 +91,6 @@ uv run p4-stats runs/a3-main/turns.jsonl results/a3          # tables, figures, 
 - [x] P2 CLI, S1 baseline with stage timing, 10 episodes with ground truth, metrics, player variants
 - [x] P3 reactive rules, S2 context prompts, S3 validator retry loop, validator false-positive study
 - [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
+  - [x] Tooling: resumable run, manifest, quality checks, statistics, tables and figures, preflight
+  - [ ] Freeze and tag, real run (3 systems × 10 episodes × 2 seeds), hand check, report
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker
