@@ -1,18 +1,16 @@
 """Go / no-go check before starting or resuming the real run. Makes no API calls.
 
-Usage: python scripts/p4_preflight.py --out runs/a3-main --tag a3-freeze
+Usage: uv run p4-preflight --out runs/a3-main --tag a3-freeze
 Exits with status 1 (NO-GO) if any check fails.
 """
 import argparse
 import sys
 from pathlib import Path
 
-ROOT: Path = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from loreweaver.harness import load_episodes  # noqa: E402
-from loreweaver.llm import load_env  # noqa: E402
-from loreweaver.preflight import (  # noqa: E402
+ROOT: Path = Path.cwd()  # the project root: run this from there
+from LoreWeaver.harness import load_episodes
+from LoreWeaver.llm import load_env
+from LoreWeaver.preflight import (
     DEFAULT_DAILY_TOKEN_LIMIT,
     check_api_key,
     check_disk_space,
@@ -22,8 +20,8 @@ from loreweaver.preflight import (  # noqa: E402
     check_token_budget,
     estimate_remaining_tokens,
 )
-from loreweaver.quality import Finding, failed_findings  # noqa: E402
-from loreweaver.runplan import find_complete_units, plan_units, read_rows  # noqa: E402
+from LoreWeaver.quality import Finding, failed_findings
+from LoreWeaver.runplan import find_complete_units, plan_units, read_rows
 
 
 def main() -> None:

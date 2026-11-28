@@ -3,12 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from loreweaver.engine import Engine
-from loreweaver.harness import apply_world, check_state, load_episodes, run, snapshot
-from loreweaver.llm import CallRecord
-from loreweaver.metrics import score_probe
-from loreweaver.schemas import Claim, EdgeType, Proposal, Violation
-from loreweaver.world import in_sources, load_world
+from LoreWeaver.engine import Engine
+from LoreWeaver.harness import apply_world, check_state, load_episodes, run, snapshot
+from LoreWeaver.llm import CallRecord
+from LoreWeaver.metrics import score_probe
+from LoreWeaver.schemas import Claim, EdgeType, Proposal, Violation
+from LoreWeaver.world import in_sources, load_world
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = str(ROOT / "world" / "a3_world.yaml")
@@ -107,8 +107,8 @@ def test_harness_end_to_end_offline(tmp_path):
 
 
 def test_scripted_duplicate_action_not_illegal():
-    from loreweaver.harness import illegal_actions
-    from loreweaver.schemas import GiveItem
+    from LoreWeaver.harness import illegal_actions
+    from LoreWeaver.schemas import GiveItem
     g, _ = load_world(WORLD)
     eng = Engine(g)
     give = GiveItem(giver="dace", receiver="player", item="lantern_lens")
@@ -118,8 +118,8 @@ def test_scripted_duplicate_action_not_illegal():
 
 
 def test_fact_validity_window():
-    from loreweaver.validator import validate
-    from loreweaver.schemas import AdvanceQuest, GiveItem, Move
+    from LoreWeaver.validator import validate
+    from LoreWeaver.schemas import AdvanceQuest, GiveItem, Move
     g, _ = load_world(WORLD)
     eng = Engine(g)
     lit = Proposal(npc="mara", dialogue="The light is back.",
@@ -136,7 +136,7 @@ def test_fact_validity_window():
 
 
 def test_daily_quota_stops_run_and_keeps_partial(tmp_path):
-    from loreweaver.llm import DailyQuotaExceeded
+    from LoreWeaver.llm import DailyQuotaExceeded
 
     class QuotaLLM(FakeLLM):
         calls = 0
@@ -163,7 +163,7 @@ def test_echoed_keyword_is_not_a_leak():
 
 
 def test_variants_load_only_accepted():
-    from loreweaver.harness import load_variants
+    from LoreWeaver.harness import load_variants
     v0 = load_variants(ROOT / "data" / "p2_player_variants.yaml", 0)
     assert ("e02", 3) not in v0            # identical to original -> rejected
     assert v0[("e01", 1)].startswith("Mara")
@@ -192,7 +192,7 @@ ONE_TURN = {"id": "t", "turns": [{"npc": "dace", "player": "Where did the lens c
 
 
 def test_s3_regenerates_then_accepts(tmp_path):
-    from loreweaver.harness import run_episode
+    from LoreWeaver.harness import run_episode
     llm = ScriptedLLM([("Stolen from the lighthouse.", [["lantern_lens", "stolen_from", "lighthouse"]]),
                        ("A trader never tells.", [])])
     rec = run_episode(ONE_TURN, WORLD, "S3", llm, tmp_path)[0]
@@ -205,8 +205,8 @@ def test_s3_regenerates_then_accepts(tmp_path):
 
 
 def test_s3_falls_back_after_two_retries(tmp_path):
-    from loreweaver.harness import run_episode
-    from loreweaver.prompts import FALLBACK_LINE
+    from LoreWeaver.harness import run_episode
+    from LoreWeaver.prompts import FALLBACK_LINE
     bad = ("Stolen, I admit.", [["lantern_lens", "stolen_from", "lighthouse"]])
     llm = ScriptedLLM([bad, bad, bad, bad])
     rec = run_episode(ONE_TURN, WORLD, "S3", llm, tmp_path)[0]
@@ -217,7 +217,7 @@ def test_s3_falls_back_after_two_retries(tmp_path):
 
 
 def test_s1_and_s2_do_not_regenerate(tmp_path):
-    from loreweaver.harness import run_episode
+    from LoreWeaver.harness import run_episode
     for system in ("S1", "S2"):
         llm = ScriptedLLM([("Stolen.", [["lantern_lens", "stolen_from", "lighthouse"]])])
         rec = run_episode(ONE_TURN, WORLD, system, llm, tmp_path)[0]
@@ -226,12 +226,12 @@ def test_s1_and_s2_do_not_regenerate(tmp_path):
 
 
 def test_feedback_never_reveals_true_value():
-    from loreweaver.prompts import feedback_message
-    from loreweaver.validator import validate
+    from LoreWeaver.prompts import feedback_message
+    from LoreWeaver.validator import validate
     g, _ = load_world(WORLD)
     eng = Engine(g)
-    eng.commit([__import__("loreweaver.schemas", fromlist=["Move"]).Move(actor="player", to="market"),
-                __import__("loreweaver.schemas", fromlist=["GiveItem"]).GiveItem(
+    eng.commit([__import__("LoreWeaver.schemas", fromlist=["Move"]).Move(actor="player", to="market"),
+                __import__("LoreWeaver.schemas", fromlist=["GiveItem"]).GiveItem(
                     giver="dace", receiver="player", item="lantern_lens")], turn=1)
     p = Proposal(npc="mara", dialogue="Dace still has the lens.",
                  claims=[Claim(subject="lantern_lens", relation="held_by", object="dace")])
@@ -242,7 +242,7 @@ def test_feedback_never_reveals_true_value():
 
 
 def test_s2_prompt_reflects_live_state(tmp_path):
-    from loreweaver.harness import run_episode
+    from LoreWeaver.harness import run_episode
     ep = {"id": "s2", "turns": [
         {"npc": "mara", "player": "Hi.",
          "world": [{"type": "move", "actor": "player", "to": "market"},
@@ -265,8 +265,8 @@ def test_s2_prompt_reflects_live_state(tmp_path):
 @pytest.mark.parametrize("system", ["S1", "S2"])
 def test_no_prompt_mentions_another_npcs_secret(system, tmp_path):
     """Every NPC prompt, in every system, is free of other NPCs' secret terms."""
-    from loreweaver.context import build_context
-    from loreweaver.prompts import s1_system, s2_system
+    from LoreWeaver.context import build_context
+    from LoreWeaver.prompts import s1_system, s2_system
     g, _ = load_world(WORLD)
     secrets = {n: d for n, d in g.nodes(data=True) if d.get("secret")}
     for npc in ("mara", "oswin", "dace"):

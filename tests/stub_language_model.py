@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from loreweaver.llm import CallRecord, DailyQuotaExceeded
-from loreweaver.schemas import Claim, Proposal
+from LoreWeaver.llm import CallRecord, DailyQuotaExceeded
+from LoreWeaver.schemas import Claim, Proposal
 
 TOKENS_PER_CALL: int = 20
 

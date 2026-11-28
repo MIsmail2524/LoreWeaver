@@ -3,13 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from loreweaver.context import build_context, pinned_events
-from loreweaver.engine import Engine
-from loreweaver.llm import to_proposal
-from loreweaver.schemas import (ChangeTrust, Claim, Event, GiveItem, Move, Proposal,
+from LoreWeaver.context import build_context, pinned_events
+from LoreWeaver.engine import Engine
+from LoreWeaver.llm import to_proposal
+from LoreWeaver.schemas import (ChangeTrust, Claim, Event, GiveItem, Move, Proposal,
                                 RevealFact)
-from loreweaver.validator import validate
-from loreweaver.world import load_world, location_of, trust
+from LoreWeaver.validator import validate
+from LoreWeaver.world import load_world, location_of, trust
 
 WORLD = Path(__file__).resolve().parents[1] / "world" / "a3_world.yaml"
 
@@ -80,7 +80,7 @@ def test_context_excludes_other_secrets_and_knows_edges(g):
 
 def test_neighbourhood_is_bounded(g):
     """Oswin at the chapel must not see where items far away are (audit fix)."""
-    from loreweaver.context import neighbourhood
+    from LoreWeaver.context import neighbourhood
     edges = neighbourhood(g, "oswin")
     assert ("dace", "holds", "lantern_lens") not in edges
     assert ("dace", "at", "market") not in edges
@@ -92,7 +92,7 @@ def test_neighbourhood_is_bounded(g):
 
 def test_co_location_propagates_state(g):
     """The player returning with the lens is visible to Mara (consequence path)."""
-    from loreweaver.context import neighbourhood
+    from LoreWeaver.context import neighbourhood
     eng = Engine(g)
     eng.commit([Move(actor="player", to="market"),
                 GiveItem(giver="dace", receiver="player", item="lantern_lens"),

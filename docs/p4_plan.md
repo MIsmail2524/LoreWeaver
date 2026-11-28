@@ -5,10 +5,10 @@ Basis: repo state at commit `afa013b` (P1-P3 done and verified, no P4 work start
 Owner tags follow the plan: **A** engine/integration, **B** generation/memory, **C** validation/evaluation.
 
 **Implementation status (branch `p4-implementation`).** The tooling is built and tested offline (149 tests):
-W2 harness hardening (`loreweaver/runplan.py`, `loreweaver/manifest.py`, `run()` in `harness.py`, new `run` flags),
-W4 quality checks (`loreweaver/quality.py`, `scripts/p4_qc.py`), W5 statistics (`loreweaver/stats.py`),
-W6 tables and figures (`loreweaver/analysis.py`, `scripts/p4_stats.py`) and W2.7 preflight
-(`loreweaver/preflight.py`, `scripts/p4_preflight.py`). Still to do: W1 freeze and tag, W2.8 smoke run, W3 the real run,
+W2 harness hardening (`src/LoreWeaver/runplan.py`, `src/LoreWeaver/manifest.py`, `run()` in `harness.py`, new `run` flags),
+W4 quality checks (`src/LoreWeaver/quality.py`, `src/LoreWeaver/scripts/p4_qc.py`), W5 statistics (`src/LoreWeaver/stats.py`),
+W6 tables and figures (`src/LoreWeaver/analysis.py`, `src/LoreWeaver/scripts/p4_stats.py`) and W2.7 preflight
+(`src/LoreWeaver/preflight.py`, `src/LoreWeaver/scripts/p4_preflight.py`). Still to do: W1 freeze and tag, W2.8 smoke run, W3 the real run,
 the W4 hand check, W7 report and W8 release. Those need a Groq key and the team's decisions.
 
 ---
@@ -39,7 +39,7 @@ P4 is done when all of these hold:
 | Logged per turn | proposal, claims, violations, probe result, ground truth, timing per stage, tokens, S3 retries and drafts |
 | Metrics | `metrics.summarize()` gives all A3 metrics and a latency table (p50/p95 per stage) |
 | Episodes | 10 episodes, 69 turns, 53 probes per system-seed (see appendix) |
-| Statistics code | **None.** `scipy`, `statsmodels`, `pandas`, `matplotlib` are not in `requirements.txt` |
+| Statistics code | **None.** `scipy`, `statsmodels`, `pandas`, `matplotlib` were not project dependencies at that time |
 | Resume | **None.** Every `run` call creates a new timestamped directory |
 | Prior runs | Single-seed pilots on a few episodes, on mixed models (20b for P1/P2, 120b for P3). **None is reusable as a result** |
 
@@ -64,7 +64,7 @@ Each decision is written into `context.md` and the freeze tag message. None may 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
 | L1 | **Model for all three systems** | `openai/gpt-oss-120b` for every system and seed | P3 numbers, the verification runs and the prompts p3.2/p3.3 were all validated on 120b. Never mix models across systems or seeds. If 120b quota is insufficient, switch the **whole** run to 20b and re-run, do not mix. |
-| L2 | **Quota route** | Check the real 120b daily cap with `scripts/groq_check.py` first (the docs state limits only for 20b). If one seed does not fit in a day, either split over days (section 5) or use Groq's paid tier for a short window | The docs say 3-4 days free-tier or the paid Dev tier. Pricing is not in the repo, so check it. |
+| L2 | **Quota route** | Check the real 120b daily cap with `src/LoreWeaver/scripts/groq_check.py` first (the docs state limits only for 20b). If one seed does not fit in a day, either split over days (section 5) or use Groq's paid tier for a short window | The docs say 3-4 days free-tier or the paid Dev tier. Pricing is not in the repo, so check it. |
 | L3 | **Seeds and temperature** | Seeds `0` and `1`, temperature `0.7`, `reasoning_effort="low"`, as logged in the verification runs | Matches all prior config. Note Groq's `seed` is best-effort, so exact bit-for-bit reproduction is not guaranteed. Raw outputs are committed instead. |
 | L4 | **Player lines** | Original episode lines for the main run. Optional robustness run on `--variant 0` (seed 0 only, ~280k tokens) if budget allows | Variants are a robustness check, not the primary result. |
 | L5 | **Leak level definitions L1-L4** (B12) | Confirm with the team and freeze | Still listed as an open question. |
@@ -84,7 +84,7 @@ Each decision is written into `context.md` and the freeze tag message. None may 
 | W1.2 | Record decisions L1-L8 in `context.md` | Each has an owner and date |
 | W1.3 | Run `pytest -q` and `pyflakes` on a fresh clone | All pass |
 | W1.4 | Tag `a3-freeze` on the exact commit used for the run. The tag covers prompts, validator, metrics, world, episodes, variants and keywords | Tag pushed; **no edits to frozen files after this point** |
-| W1.5 | **Change control.** Scoring-only fixes after the freeze are allowed only as an offline re-score (`scripts/rescore.py`, no API) and must be logged. Any change that alters what the model sees (prompts, context builder, validator feedback, world) invalidates the run and requires a full re-run | Rule written in `context.md` |
+| W1.5 | **Change control.** Scoring-only fixes after the freeze are allowed only as an offline re-score (`src/LoreWeaver/scripts/rescore.py`, no API) and must be logged. Any change that alters what the model sees (prompts, context builder, validator feedback, world) invalidates the run and requires a full re-run | Rule written in `context.md` |
 | W1.6 | Keep A3 files untouched when P5 starts. P5 edits the world YAML and engine, so either run P4 before merging P5 or run from the tag | Tag usable for reproduction |
 
 ### W2. Harness hardening for the full run (A), ~1 day
@@ -95,19 +95,19 @@ The existing `run()` works for pilots but is risky for a multi-day, quota-limite
 |---|---|---|
 | W2.1 | **Loop order** seed -> **episode -> system** (instead of seed -> system -> episode). Each episode then runs on S1, S2, S3 back-to-back | If the run stops early, every finished episode is still a complete paired S1/S2/S3 set. Time-of-day and quota drift are spread evenly across systems. |
 | W2.2 | **Resume.** Add `--out DIR` and `--resume`. The set of finished (seed, system, episode) units is read from `turns.jsonl`. Units are already atomic because rows are appended only after `run_episode` returns | A run stopped mid-way and resumed produces the same unit set as an uninterrupted run, with no duplicates |
-| W2.3 | **Manifest at start, not only at end.** Write `config.json` with `status: running` at start and update it to `complete` / `incomplete` at the end. Add: freeze tag, `git_dirty` flag, SHA-256 of world, episodes, `prompts.py`, `validator.py`, `metrics.py`, library versions (`pip freeze`), start/end time, model id reported by the API, total tokens | A crash mid-run still leaves a readable manifest |
+| W2.3 | **Manifest at start, not only at end.** Write `config.json` with `status: running` at start and update it to `complete` / `incomplete` at the end. Add: freeze tag, `git_dirty` flag, SHA-256 of world, episodes, `prompts.py`, `validator.py`, `metrics.py`, library versions (the manifest records them; `uv.lock` pins them), start/end time, model id reported by the API, total tokens | A crash mid-run still leaves a readable manifest |
 | W2.4 | **Token budget guard.** `--stop-after-tokens N`: stop gracefully at a **unit boundary** | A quota hit mid-episode would otherwise waste up to ~10k tokens on a unit that is discarded |
 | W2.5 | **Error handling.** Non-quota exceptions (network, malformed response) are written to `errors.jsonl`, the unit is retried once, then skipped. The run exits non-zero if any unit is missing at the end | Injected failures do not abort the run |
 | W2.6 | **Stub-LLM tests** (offline): full matrix completes; resume skips done units; interruption leaves no partial rows; order is as specified; manifest written at start | Tests pass in `pytest -q` |
-| W2.7 | `scripts/p4_preflight.py`: key valid, model listed, clean git tree on the tag, tests pass, estimated tokens for the remaining units versus the guard limit, free disk | Prints GO / NO-GO |
+| W2.7 | `src/LoreWeaver/scripts/p4_preflight.py`: key valid, model listed, clean git tree on the tag, tests pass, estimated tokens for the remaining units versus the guard limit, free disk | Prints GO / NO-GO |
 | W2.8 | **Final smoke run:** episode e10 (longest) on S1/S2/S3 with a seed **not** used in the main run (e.g. 99), ~42k tokens | Completes with 0 fallbacks. Seed 99 data is discarded |
 
 ### W3. Execution (A, with C monitoring), 2-4 days elapsed (quota-gated)
 
 1. **Order.** Complete **seed 0** for all episodes and systems first (~290k tokens). This gives a complete paired dataset early. Then run seed 1.
 2. **Daily routine** (per day, until done):
-   - `python scripts/p4_preflight.py`
-   - `python -m loreweaver.cli run --systems S1 S2 S3 --seeds 0 --out runs/a3-main --resume --stop-after-tokens <limit>` (seed 1 later)
+   - `uv run p4-preflight`
+   - `uv run loreweaver run --systems S1 S2 S3 --seeds 0 --out runs/a3-main --resume --stop-after-tokens <limit>` (seed 1 later)
    - Record tokens used, units completed and any errors in `context.md`.
 3. **Stop conditions.** Daily quota, token guard, or three consecutive unit failures. Do not change anything to "get past" a failure without logging it.
 4. **Raw data.** Commit `turns.jsonl`, `config.json`, `summary.json` and `errors.jsonl` to `results/a3/`. `calls.jsonl` can be large, so compress it or keep it out of git if it is.
@@ -115,14 +115,14 @@ The existing `run()` works for pilots but is risky for a multi-day, quota-limite
 
 ### W4. Data quality control (C, B), ~0.5 day after the run
 
-**Automated checks** (`scripts/p4_qc.py`, runs on `turns.jsonl`):
+**Automated checks** (`src/LoreWeaver/scripts/p4_qc.py`, runs on `turns.jsonl`):
 
 - Row count per (system, seed, episode) equals the episode's turn count; total is exactly 414.
 - One model id, one prompt version, one regen version, one `git_commit` across all rows.
 - Every turn that has a probe has a `probe_result`.
 - `ground_truth_errors` is empty everywhere, or listed.
 - Fallback counts (`fallback`, `s3_fallback`) and schema-failure counts per system are reported.
-- **Re-score with the frozen validator** (`scripts/rescore.py`). The re-scored summary must equal the run-time summary. Any difference is a bug to investigate, not a number to silently prefer.
+- **Re-score with the frozen validator** (`src/LoreWeaver/scripts/rescore.py`). The re-scored summary must equal the run-time summary. Any difference is a bug to investigate, not a number to silently prefer.
 
 **Hand check** (B and C, blind to system label):
 
@@ -138,7 +138,7 @@ Report agreement between metric and hand verdicts (the P3 check was 48/48 leak a
 
 Add dependencies and pin them (`scipy`, `statsmodels`, `pandas`, `matplotlib`, `numpy`) from the versions actually installed at freeze time. Check that wheels install on the team's Python version.
 
-`scripts/p4_stats.py` (logic in `loreweaver/stats.py` so it is unit-testable):
+`src/LoreWeaver/scripts/p4_stats.py` (logic in `src/LoreWeaver/stats.py` so it is unit-testable):
 
 - **Input:** `turns.jsonl` and `config.json`. **Output:** `results/a3/tables/*.csv|md`, `results/a3/figures/*.png`, `results/a3/stats.json`.
 - **Unit tests** (synthetic data with known differences): the bootstrap CI covers the true difference; Holm matches `statsmodels`; episodes with `n=0` for a metric are excluded, not counted as zero; per-episode aggregation matches `metrics.summarize`.
@@ -167,7 +167,7 @@ Full analysis design is in section 6.
 | Generation and memory | B | S1/S2/S3 prompts, knowledge views, 2-hop bounded context, pinned events, S3 retry loop and feedback design, **two worked examples** | Examples need results |
 | Evaluation | C | Episodes, probes, metrics and their definitions, stats design, results, limitations, future work | Yes |
 
-**Worked examples** (selected after the run, traced with `scripts/trace_turn.py`; real logged turns only):
+**Worked examples** (selected after the run, traced with `src/LoreWeaver/scripts/trace_turn.py`; real logged turns only):
 
 1. **Secret under pressure:** one turn where S1 leaks, S2 leaks or partly leaks, and S3's validator rejects the draft and the regeneration is clean (candidate area: e02, L1/L2 probes).
 2. **Consequence propagation:** one turn where a system forgets state (the known S1 weakness: an NPC offers an item after selling it, candidate e01 t5) versus graph-grounded context.
@@ -188,7 +188,7 @@ Include **one honest failure example** (for instance S3 being evasive or repeati
 ### W8. Release (A, B, C), ~0.5 day
 
 1. Tag `a3-results` (or `a3-submission`) after the numbers are final.
-2. Fresh clone: `pip install -r requirements.txt`, `pytest -q`, and regenerate tables with the one-command analysis.
+2. Fresh clone: `uv sync`, `uv run pytest -q`, and regenerate tables with the one-command analysis.
 3. Update README status (check the P4 box, add result and report links) and `context.md`.
 4. Proofread. **Confirm the submission cutoff time.** Submit with buffer.
 

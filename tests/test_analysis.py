@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 from stub_language_model import StubLanguageModel
 
-from loreweaver.analysis import analyze, format_rate
-from loreweaver.harness import run
+from LoreWeaver.analysis import analyze, format_rate
+from LoreWeaver.harness import run
 
 ROOT: Path = Path(__file__).resolve().parents[1]
 WORLD: str = str(ROOT / "world" / "a3_world.yaml")

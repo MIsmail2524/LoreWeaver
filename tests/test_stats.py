@@ -9,8 +9,8 @@ import pytest
 from scipy import stats as scipy_stats
 from statsmodels.stats.multitest import multipletests
 
-from loreweaver.metrics import summarize
-from loreweaver.stats import (
+from LoreWeaver.metrics import summarize
+from LoreWeaver.stats import (
     PRE_REGISTERED_COMPARISONS,
     ComparisonResult,
     ComparisonSpec,
