@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dace, trader">
+  <title>Dace, trader</title>
+  <defs>
+    <clipPath id="dace-frame"><rect width="512" height="512" rx="56"/></clipPath>
+    <linearGradient id="dace-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4b868"/>
+      <stop offset="1" stop-color="#d9733e"/>
+    </linearGradient>
+    <linearGradient id="dace-coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#9aa6b0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#dace-frame)">
+    <!-- background: market bunting and stall awning -->
+    <rect width="512" height="512" fill="url(#dace-bg)"/>
+    <g opacity=".22" fill="#fff">
+      <circle cx="70" cy="250" r="34"/><circle cx="450" cy="300" r="46"/><circle cx="104" cy="360" r="22"/><circle cx="420" cy="210" r="18"/>
+    </g>
+    <path d="M-10 34 Q256 110 522 34" fill="none" stroke="#6b4a30" stroke-width="4"/>
+    <g>
+      <path d="M20 44 l26 4 l-14 36Z" fill="#b3382c"/>
+      <path d="M82 60 l26 6 l-12 36Z" fill="#f2e6c8"/>
+      <path d="M146 74 l26 6 l-10 36Z" fill="#2f7596"/>
+      <path d="M210 84 l26 4 l-8 36Z" fill="#d9a441"/>
+      <path d="M278 86 l26 -2 l-6 36Z" fill="#b3382c"/>
+      <path d="M342 80 l26 -6 l-4 36Z" fill="#f2e6c8"/>
+      <path d="M406 68 l26 -8 l-2 36Z" fill="#2f7596"/>
+      <path d="M466 52 l26 -8 l0 36Z" fill="#d9a441"/>
+    </g>
+
+    <!-- tunic, vest, scarf -->
+    <path d="M24 512 C30 448 80 408 160 380 L256 408 L352 380 C432 408 482 448 488 512Z" fill="#d9a441"/>
+    <path d="M60 512 C66 460 100 420 168 392 L222 412 L214 512Z" fill="#2f6b4f"/>
+    <path d="M452 512 C446 460 412 420 344 392 L290 412 L298 512Z" fill="#2f6b4f"/>
+    <path d="M222 412 L256 450 L290 412 L298 512 L214 512Z" fill="#e8c46a"/>
+    <g fill="#d9a441" stroke="#8a6320" stroke-width="2">
+      <circle cx="256" cy="468" r="7"/><circle cx="256" cy="498" r="7"/>
+    </g>
+    <rect x="228" y="292" width="56" height="80" fill="#a66f49"/>
+    <path d="M196 346 Q256 384 316 346 L326 374 Q256 416 186 374Z" fill="#b3382c"/>
+    <path d="M214 358 l-4 24 M236 366 l-3 24 M258 370 v24 M280 366 l3 24 M302 358 l4 24" stroke="#f2e6c8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M296 380 L340 398 L326 462 L290 440Z" fill="#b3382c"/>
+    <path d="M300 394 l30 12 M298 412 l30 12 M296 430 l28 11" stroke="#f2e6c8" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- hair curls at the sides -->
+    <g fill="#34261f">
+      <circle cx="190" cy="196" r="17"/><circle cx="186" cy="220" r="15"/><circle cx="188" cy="244" r="11"/>
+      <circle cx="322" cy="196" r="17"/><circle cx="326" cy="220" r="15"/><circle cx="324" cy="244" r="11"/>
+    </g>
+    <!-- ears and face -->
+    <ellipse cx="190" cy="250" rx="10" ry="15" fill="#9a6642"/>
+    <ellipse cx="322" cy="250" rx="10" ry="15" fill="#9a6642"/>
+    <path d="M190 200 C190 144 322 144 322 200 L318 246 C314 296 290 322 256 322 C222 322 198 296 194 246Z" fill="#b9825a"/>
+    <circle cx="206" cy="270" r="14" fill="#d1775a" opacity=".4"/>
+    <circle cx="306" cy="270" r="14" fill="#d1775a" opacity=".4"/>
+    <circle cx="190" cy="268" r="6" fill="none" stroke="#e5b84c" stroke-width="3"/>
+    <!-- eyes looking sideways at the coin -->
+    <ellipse cx="228" cy="232" rx="12" ry="8" fill="#f6f1e6"/>
+    <ellipse cx="288" cy="232" rx="12" ry="8" fill="#f6f1e6"/>
+    <circle cx="232" cy="233" r="6" fill="#2b1d16"/><circle cx="292" cy="233" r="6" fill="#2b1d16"/>
+    <circle cx="234" cy="231" r="2" fill="#fff"/><circle cx="294" cy="231" r="2" fill="#fff"/>
+    <path d="M214 228 Q228 220 242 228 M274 228 Q288 220 302 228" fill="none" stroke="#34261f" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- one brow flat, one raised -->
+    <path d="M208 214 L248 211" stroke="#34261f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M270 206 Q290 192 314 206" fill="none" stroke="#34261f" stroke-width="7" stroke-linecap="round"/>
+    <!-- nose, moustache, smirk, soul patch -->
+    <path d="M258 236 C254 258 250 268 256 274 Q262 278 268 274" fill="none" stroke="#8c5a3a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M226 290 Q244 280 258 287 Q272 280 290 290 Q272 292 258 292 Q244 292 226 290Z" fill="#34261f"/>
+    <path d="M236 302 Q260 316 286 296 Q270 310 236 302Z" fill="#f6f1e6"/>
+    <path d="M236 302 Q260 316 286 296" fill="none" stroke="#6b2f26" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M288 298 q8 0 10 8" fill="none" stroke="#8c5a3a" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="259" cy="320" rx="8" ry="6" fill="#34261f"/>
+
+    <!-- jaunty hat with feather -->
+    <path d="M182 176 C176 108 244 82 296 98 C340 112 344 152 338 176Z" fill="#2f7596"/>
+    <path d="M182 168 Q256 186 338 168 L340 180 Q256 198 182 180Z" fill="#d9a441"/>
+    <ellipse cx="260" cy="182" rx="116" ry="20" fill="#1f5a76" transform="rotate(-7 260 182)"/>
+    <path d="M182 168 Q256 186 338 168 L338 178 Q256 196 182 178Z" fill="#d9a441" opacity=".95"/>
+    <path d="M322 118 C368 106 414 76 444 34 C432 88 388 132 334 144Z" fill="#f2e6c8"/>
+    <path d="M326 130 C372 112 410 84 440 40" fill="none" stroke="#b3382c" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- flipped silver coin -->
+    <path d="M350 440 Q388 384 410 340" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12" opacity=".85"/>
+    <circle cx="418" cy="316" r="32" fill="url(#dace-coin)" stroke="#7d8892" stroke-width="3"/>
+    <circle cx="418" cy="316" r="23" fill="none" stroke="#7d8892" stroke-width="2.5"/>
+    <path d="M418 302 v22 M410 310 h16 M408 320 q10 10 20 0" fill="none" stroke="#6d7882" stroke-width="3" stroke-linecap="round"/>
+    <path d="M456 278 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4Z" fill="#fff"/>
+  </g>
+</svg>

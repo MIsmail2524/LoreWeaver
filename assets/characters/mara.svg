@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Mara, harbourmaster">
+  <title>Mara, harbourmaster</title>
+  <defs>
+    <clipPath id="mara-frame"><rect width="512" height="512" rx="56"/></clipPath>
+    <linearGradient id="mara-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fc3d9"/>
+      <stop offset=".6" stop-color="#d9ebec"/>
+      <stop offset=".6" stop-color="#2f7596"/>
+      <stop offset="1" stop-color="#1b455d"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#mara-frame)">
+    <!-- background: harbour -->
+    <rect width="512" height="512" fill="url(#mara-sky)"/>
+    <ellipse cx="96" cy="96" rx="64" ry="16" fill="#fff" opacity=".55"/>
+    <ellipse cx="132" cy="84" rx="40" ry="14" fill="#fff" opacity=".55"/>
+    <ellipse cx="430" cy="140" rx="54" ry="13" fill="#fff" opacity=".45"/>
+    <path d="M388 70 q8 -10 16 0 q8 -10 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 330 h60 M170 346 h80 M330 334 h90 M60 372 h110 M280 380 h120 M420 366 h60" stroke="#8fc3d9" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <!-- dock posts and rope -->
+    <rect x="18" y="236" width="30" height="240" rx="6" fill="#6b4a30"/>
+    <rect x="14" y="230" width="38" height="14" rx="6" fill="#8a6341"/>
+    <rect x="464" y="236" width="30" height="240" rx="6" fill="#6b4a30"/>
+    <rect x="460" y="230" width="38" height="14" rx="6" fill="#8a6341"/>
+    <path d="M48 252 Q256 336 464 252" fill="none" stroke="#c9a66b" stroke-width="7" stroke-linecap="round"/>
+
+
+    <!-- coat -->
+    <path d="M30 512 C34 440 70 398 150 366 L256 392 L362 366 C442 398 478 440 482 512Z" fill="#1f3a4d"/>
+    <!-- hair mass behind head -->
+    <ellipse cx="256" cy="218" rx="90" ry="98" fill="#8a8580"/>
+    <!-- braid over left shoulder -->
+    <g fill="#8a8580">
+      <ellipse cx="172" cy="290" rx="14" ry="18"/>
+      <ellipse cx="168" cy="316" rx="14" ry="18"/>
+      <ellipse cx="165" cy="342" rx="14" ry="18"/>
+      <ellipse cx="162" cy="368" rx="13" ry="17"/>
+      <ellipse cx="160" cy="394" rx="12" ry="16"/>
+    </g>
+    <path d="M160 300 l24 -8 M158 326 l22 -8 M155 352 l22 -8 M153 378 l20 -8" stroke="#6f6a66" stroke-width="3" stroke-linecap="round"/>
+    <rect x="150" y="408" width="20" height="10" rx="3" fill="#a8261c"/>
+    <!-- neck and shirt -->
+    <rect x="224" y="280" width="64" height="84" fill="#b9825b"/>
+    <path d="M206 352 L306 352 L256 432Z" fill="#efe9da"/>
+    <path d="M170 366 L210 350 L256 434 L226 458 L160 410Z" fill="#2b5470"/>
+    <path d="M342 366 L302 350 L256 434 L286 458 L352 410Z" fill="#2b5470"/>
+    <g fill="#d9a441">
+      <circle cx="214" cy="470" r="9"/><circle cx="298" cy="470" r="9"/>
+      <circle cx="206" cy="502" r="9"/><circle cx="306" cy="502" r="9"/>
+    </g>
+    <!-- ears and face -->
+    <ellipse cx="182" cy="232" rx="11" ry="17" fill="#c68a63"/>
+    <ellipse cx="330" cy="232" rx="11" ry="17" fill="#c68a63"/>
+    <path d="M184 190 C184 140 328 140 328 190 L326 236 C324 282 294 314 256 314 C218 314 188 282 186 236Z" fill="#cf9a73"/>
+    <circle cx="208" cy="260" r="16" fill="#d98c6a" opacity=".45"/>
+    <circle cx="304" cy="260" r="16" fill="#d98c6a" opacity=".45"/>
+    <!-- eyes -->
+    <ellipse cx="226" cy="226" rx="12" ry="8" fill="#f6f1e6"/>
+    <ellipse cx="286" cy="226" rx="12" ry="8" fill="#f6f1e6"/>
+    <circle cx="227" cy="227" r="6" fill="#2b3a42"/><circle cx="285" cy="227" r="6" fill="#2b3a42"/>
+    <circle cx="229" cy="225" r="2" fill="#fff"/><circle cx="287" cy="225" r="2" fill="#fff"/>
+    <path d="M211 222 Q226 214 241 222 M271 222 Q286 214 301 222" fill="none" stroke="#5a3d2e" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M216 238 q10 5 20 0 M276 238 q10 5 20 0" fill="none" stroke="#a7704f" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <!-- stern brows -->
+    <path d="M204 208 L246 217 M308 208 L266 217" stroke="#5b524c" stroke-width="8" stroke-linecap="round"/>
+    <!-- nose, mouth, lines, scar -->
+    <path d="M256 230 C250 252 246 264 252 272 Q258 276 264 272" fill="none" stroke="#a7704f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M232 288 Q238 281 256 281 Q274 281 280 288" fill="none" stroke="#7a3b2e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M222 264 Q215 278 223 292 M290 264 Q297 278 289 292" fill="none" stroke="#a7704f" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <path d="M292 250 l14 14" stroke="#b5654f" stroke-width="3" stroke-linecap="round"/>
+    <!-- captain's cap -->
+    <path d="M172 164 C170 98 210 70 256 70 C302 70 342 98 340 164Z" fill="#1f3a4d"/>
+    <rect x="170" y="142" width="172" height="26" rx="4" fill="#142a3a"/>
+    <path d="M170 155 H342" stroke="#d9a441" stroke-width="2" opacity=".8"/>
+    <path d="M160 164 Q256 192 352 164 Q346 190 256 200 Q166 190 160 164Z" fill="#0f1f2c"/>
+    <circle cx="256" cy="116" r="16" fill="#d9a441"/>
+    <g fill="none" stroke="#1f3a4d" stroke-width="2.6" stroke-linecap="round">
+      <path d="M256 107 V126 M249 113 H263 M247 121 Q256 134 265 121"/>
+      <circle cx="256" cy="105.5" r="2.4"/>
+    </g>
+  </g>
+</svg>

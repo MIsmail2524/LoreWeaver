@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="The traveller (player)">
+  <title>The traveller (player)</title>
+  <defs>
+    <clipPath id="player-frame"><rect width="512" height="512" rx="56"/></clipPath>
+    <linearGradient id="player-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13293a"/>
+      <stop offset="1" stop-color="#2f6f8c"/>
+    </linearGradient>
+    <linearGradient id="player-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4f58"/>
+      <stop offset=".55" stop-color="#c9a283"/>
+      <stop offset="1" stop-color="#e0b995"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#player-frame)">
+    <!-- background: night road with stars -->
+    <rect width="512" height="512" fill="url(#player-bg)"/>
+    <g fill="#fff">
+      <circle cx="60" cy="70" r="3"/><circle cx="120" cy="140" r="2"/><circle cx="440" cy="80" r="3"/>
+      <circle cx="400" cy="170" r="2"/><circle cx="470" cy="230" r="2.5"/><circle cx="48" cy="250" r="2"/>
+      <circle cx="90" cy="40" r="2"/><circle cx="360" cy="40" r="2"/>
+    </g>
+    <circle cx="430" cy="130" r="26" fill="#f4eed8"/>
+    <circle cx="442" cy="122" r="24" fill="#13293a" opacity=".0"/>
+    <path d="M-10 420 Q140 360 256 390 Q380 420 522 370 V522 H-10Z" fill="#102230" opacity=".6"/>
+
+    <!-- cloak shoulders and satchel strap -->
+    <path d="M26 512 C32 440 90 392 170 360 L256 386 L342 360 C422 392 480 440 486 512Z" fill="#245f7d"/>
+    <path d="M26 512 C32 440 90 392 170 360 L190 372 C130 400 90 440 84 512Z" fill="#1a4a63"/>
+    <path d="M176 368 L214 358 L466 512 H414Z" fill="#7a4e2d"/>
+    <path d="M190 370 L452 512" stroke="#a37245" stroke-width="3" stroke-dasharray="8 8"/>
+    <circle cx="256" cy="392" r="14" fill="#d9a441"/>
+    <circle cx="256" cy="392" r="6" fill="#a87a1f"/>
+    <!-- hood -->
+    <path d="M256 54 C168 54 136 140 136 224 C136 304 170 346 256 346 C342 346 376 304 376 224 C376 140 344 54 256 54Z" fill="#2c7396"/>
+    <path d="M256 54 C168 54 136 140 136 224 C136 280 150 320 176 336 C158 290 160 160 214 104 C226 92 240 86 256 84Z" fill="#245f7d"/>
+    <path d="M256 92 C200 92 172 150 172 222 C172 292 206 324 256 324 C306 324 340 292 340 222 C340 150 312 92 256 92Z" fill="#0f2430"/>
+    <!-- face in the hood's shadow -->
+    <ellipse cx="256" cy="232" rx="58" ry="74" fill="url(#player-face)"/>
+    <path d="M198 200 Q256 150 314 200 L314 160 Q256 118 198 160Z" fill="#0f2430" opacity=".6"/>
+    <ellipse cx="236" cy="236" rx="7" ry="8" fill="#14202a"/>
+    <ellipse cx="278" cy="236" rx="7" ry="8" fill="#14202a"/>
+    <circle cx="238" cy="233" r="2.4" fill="#fff"/><circle cx="280" cy="233" r="2.4" fill="#fff"/>
+    <path d="M222 220 Q236 212 250 220 M264 220 Q278 212 292 220" fill="none" stroke="#3b2c24" stroke-width="4" stroke-linecap="round"/>
+    <path d="M257 242 q-5 18 0 24 q6 2 10 -2" fill="none" stroke="#a97c5c" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M240 288 Q257 296 274 288" fill="none" stroke="#7a3b2e" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

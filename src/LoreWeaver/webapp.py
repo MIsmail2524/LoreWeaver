@@ -27,7 +27,7 @@ import traceback
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from .context import build_context
 from .engine import Engine
@@ -39,9 +39,13 @@ from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_mes
 from .schemas import (AdvanceQuest, EdgeType as E, Event, GiveItem, Move, NodeType as N,
                       PickUp, Proposal)
 from .validator import normalize_claims, validate
-from .world import PLAYER, holder_of, load_world, location_of, out_targets, trust
+from .world import PLAYER, facts, holder_of, load_world, location_of, out_targets, trust
 
 WEB_DIR = Path(__file__).parent / "web"
+# Art (portraits, scenes, item and stage icons) lives in the repository's assets/ folder.
+# Without it the page falls back to text only.
+ASSET_DIR = Path(__file__).resolve().parents[2] / "assets"
+ASSET_TYPES = {".svg": "image/svg+xml", ".png": "image/png"}
 DEFAULT_WORLD = "world/a3_world.yaml"
 DEFAULT_DATA_DIR = Path("runs/web")
 SYSTEMS = ("S1", "S2", "S3")
@@ -329,6 +333,8 @@ class GameSession:
         events = self.log.read()
         return {
             "id": self.id, "system": self.system, "created": self.row["created"],
+            "scene": self.scene(here),
+            "scenes": {loc: self.scene(loc) for loc in self.of_type(N.LOCATION)},
             "provider": self.row.get("provider"), "model": self.row.get("model"),
             "turn": self.turn,
             "player": {
@@ -354,6 +360,14 @@ class GameSession:
             "n_events": len(events),
             "transcript": self.store.turns(self.id),
         }
+
+    def scene(self, location: str | None) -> str | None:
+        """Picture key for a location; the lighthouse picture follows its live status fact."""
+        if location != "lighthouse":
+            return location
+        lit = any(d.get("subject") == "lighthouse" and d.get("relation") == "status"
+                  and d.get("object") == "lit" for _, d in facts(self.g))
+        return "lighthouse_lit" if lit else "lighthouse_dark"
 
     # ----- player actions -----
 
@@ -525,8 +539,9 @@ def model_error_message(error: Exception) -> str:
 class App:
     def __init__(self, llm, world_path: str | Path = DEFAULT_WORLD,
                  data_dir: str | Path = DEFAULT_DATA_DIR, db_path: str | Path | None = None,
-                 quiet: bool = False):
+                 quiet: bool = False, asset_dir: str | Path | None = ASSET_DIR):
         self.llm = llm
+        self.asset_dir = Path(asset_dir) if asset_dir is not None else None
         self.world_path = str(world_path)
         load_world(self.world_path)  # fail at startup on a broken world file
         self.data_dir = Path(data_dir)
@@ -541,7 +556,18 @@ class App:
                 "offline": isinstance(self.llm, OfflineLanguageModel),
                 "systems": list(SYSTEMS), "default_system": "S3", "world": self.world_path,
                 "database": str(self.store.path), "prompt_version": PROMPT_VERSION,
-                "regen_version": REGEN_VERSION, "s3_max_retries": MAX_RETRIES}
+                "regen_version": REGEN_VERSION, "s3_max_retries": MAX_RETRIES,
+                "assets": self.asset_dir is not None and self.asset_dir.is_dir()}
+
+    def asset(self, relative: str) -> tuple[bytes, str] | None:
+        """An art file under the asset folder, or None (missing, wrong type or outside it)."""
+        if self.asset_dir is None:
+            return None
+        root = self.asset_dir.resolve()
+        path = (root / relative).resolve()
+        if not path.is_relative_to(root) or path.suffix not in ASSET_TYPES or not path.is_file():
+            return None
+        return path.read_bytes(), ASSET_TYPES[path.suffix]
 
     def new_session(self, system: str) -> GameSession:
         if system not in SYSTEMS:
@@ -642,6 +668,12 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
             self._send(200, (WEB_DIR / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif path.startswith("/assets/"):
+            found = self.server.app.asset(unquote(path[len("/assets/"):]))
+            if found is None:
+                self._send_json(404, {"error": "no such asset"})
+            else:
+                self._send(200, found[0], found[1], cache=True)
         elif path == "/favicon.ico":
             self._send(204, b"", "text/plain")
         else:
@@ -687,12 +719,12 @@ class Handler(BaseHTTPRequestHandler):
     def _send_json(self, status: int, data: dict) -> None:
         self._send(status, json.dumps(data, default=str).encode(), "application/json")
 
-    def _send(self, status: int, payload: bytes, content_type: str) -> None:
+    def _send(self, status: int, payload: bytes, content_type: str, cache: bool = False) -> None:
         try:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", "max-age=3600" if cache else "no-store")
             self.end_headers()
             self.wfile.write(payload)
         except (BrokenPipeError, ConnectionResetError):

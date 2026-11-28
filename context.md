@@ -145,6 +145,10 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   `Engine.replay`. In the UI the S1 prompt is built from the starting world, as in the harness,
   since player actions change the live world. `--offline` uses a stub model for demos without a key.
   Quest turn-in locations are shown but not enforced (engine preconditions only).
+  Art (2026-11-28): the server serves `assets/` at `/assets/` (SVG/PNG only, path-checked); the page
+  shows the logo, a scene banner per location, exit thumbnails, NPC portraits, item icons and
+  pipeline-stage icons. The lighthouse picture follows its live status fact (dark until q1 is done,
+  then lit), so a player decision visibly changes the world. Without `assets/` the page is text only.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 

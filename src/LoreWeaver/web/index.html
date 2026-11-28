@@ -96,13 +96,31 @@ th { color: var(--muted); font-weight: 500; }
 td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
 #events { max-height: 300px; overflow-y: auto; }
 .empty { color: var(--muted); font-style: italic; font-size: 14px; }
+/* art from assets/ (optional: without it the page is text only) */
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img.logo { height: 46px; width: auto; display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.scene { position: relative; border-radius: 8px; overflow: hidden; margin: 0 0 10px; aspect-ratio: 16 / 9; background: var(--chip); }
+.scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scene .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 8px; color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .7)); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.scene .caption .place { margin: 0; }
+.scene .caption .small-text { color: #e8e8e8; }
+.avatar { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.avatar.sm { width: 32px; height: 32px; border-radius: 8px; }
+.icon { width: 30px; height: 30px; flex: none; }
+.icon.sm { width: 18px; height: 18px; vertical-align: -4px; margin-right: 2px; }
+.stage-icon { width: 22px; height: 22px; vertical-align: -6px; margin-right: 6px; }
+button.exit { display: flex; flex-direction: column; gap: 3px; padding: 3px 3px 4px; width: 100px; font-size: 13px; }
+button.exit img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; display: block; }
+.npc-line { display: flex; gap: 10px; align-items: flex-start; }
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>LoreWeaver</h1>
-    <div class="sub">LLM NPCs over a symbolic world graph. The model proposes; the engine decides.</div>
+  <div class="brand">
+    <h1 id="title">LoreWeaver</h1>
+    <div class="sub" id="tagline">LLM NPCs over a symbolic world graph. The model proposes; the engine decides.</div>
   </div>
   <div class="controls">
     <label>System
@@ -129,7 +147,7 @@ td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
   <section id="hood" class="panel">
     <h2>Under the hood</h2>
     <div id="detail"><p class="empty">Talk to someone, then click their reply to see the pipeline.</p></div>
-    <h3>Event log (committed by the engine)</h3>
+    <h3 id="events-title">Event log (committed by the engine)</h3>
     <div id="events"><p class="empty">No events yet.</p></div>
     <details id="world-details"><summary>World state (ground truth)</summary><div id="world"></div></details>
   </section>
@@ -158,6 +176,17 @@ function put(parent, ...kids) {
   return parent;
 }
 const chip = (text, kind) => el("span", {class: "chip" + (kind ? " " + kind : "")}, text);
+// Art from /assets/, only when the server has the folder; a missing file just disappears.
+function art(path, cls, alt) {
+  if (!INFO || !INFO.assets) return null;
+  const img = el("img", {src: "/assets/" + path, class: cls, alt: alt || "", decoding: "async"});
+  img.addEventListener("error", () => img.remove());
+  return img;
+}
+const portrait = (id, cls) => art("characters/" + id + ".svg", "avatar" + (cls ? " " + cls : ""));
+const itemIcon = (id, cls) => art("items/" + id + ".svg", "icon" + (cls ? " " + cls : ""));
+const stageIcon = (name) => art("icons/" + name + ".svg", "stage-icon");
+const sceneOf = (loc) => (S && S.scenes && S.scenes[loc]) || loc;
 const ms = (s) => (s * 1000).toFixed(s < 0.01 ? 2 : 0) + " ms";
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -200,21 +229,27 @@ function renderYou() {
   box.replaceChildren();
   if (!S) { box.append(el("p", {class: "empty"}, "Start a new game or resume a saved one.")); return; }
   const p = S.player;
+  const scenePic = art("locations/" + sceneOf(p.location.id) + ".svg", null, p.location.name);
   put(box,
-    el("div", {class: "muted small-text"}, "You are at"),
-    el("div", {class: "place"}, p.location.name),
+    scenePic
+      ? el("div", {class: "scene"}, scenePic, el("div", {class: "caption"},
+          el("div", {class: "small-text"}, "You are at"), el("div", {class: "place"}, p.location.name)))
+      : [el("div", {class: "muted small-text"}, "You are at"), el("div", {class: "place"}, p.location.name)],
     el("h3", {}, "Go to"),
-    el("div", {class: "row"}, p.exits.map((x) =>
-      el("button", {class: "small", disabled: busy, onclick: () => act({type: "move", to: x.id})}, x.name))),
+    el("div", {class: "row"}, p.exits.map((x) => {
+      const thumb = art("locations/" + sceneOf(x.id) + ".svg");
+      return el("button", {class: "small" + (thumb ? " exit" : ""), disabled: busy,
+        onclick: () => act({type: "move", to: x.id})}, thumb, x.name);
+    })),
     el("h3", {}, "People here"),
     p.npcs_here.length
-      ? el("ul", {class: "plain"}, p.npcs_here.map((n) => el("li", {},
+      ? el("ul", {class: "plain"}, p.npcs_here.map((n) => el("li", {}, portrait(n.id),
           el("span", {class: "who"}, n.name), el("span", {class: "muted small-text"}, n.role),
           chip("trusts you " + n.trust.toFixed(2), n.trust >= S.world.reveal_threshold ? "ok" : null))))
       : el("p", {class: "empty"}, "Nobody here."),
     el("h3", {}, "Items here"),
     p.items_here.length
-      ? el("ul", {class: "plain"}, p.items_here.map((it) => el("li", {}, it.name,
+      ? el("ul", {class: "plain"}, p.items_here.map((it) => el("li", {}, itemIcon(it.id), it.name,
           el("button", {class: "small", disabled: busy, onclick: () => act({type: "pick_up", item: it.id})}, "Pick up"))))
       : el("p", {class: "empty"}, "Nothing on the ground."),
     el("h3", {}, "Inventory"),
@@ -222,7 +257,7 @@ function renderYou() {
       ? el("ul", {class: "plain"}, p.inventory.map((it) => {
           const sel = el("select", {class: "small", "aria-label": "give to"},
             p.npcs_here.map((n) => el("option", {value: n.id}, n.name)));
-          return el("li", {}, it.name, p.npcs_here.length ? [sel,
+          return el("li", {}, itemIcon(it.id), it.name, p.npcs_here.length ? [sel,
             el("button", {class: "small", disabled: busy,
               onclick: () => act({type: "give_item", item: it.id, npc: sel.value})}, "Give")] : null);
         }))
@@ -236,7 +271,7 @@ function renderYou() {
         el("div", {class: "stages"}, q.stages.map((s, j) =>
           el("span", {class: "stage" + (j < i ? " done" : j === i ? " cur" : "")}, s))),
         el("div", {class: "muted small-text"},
-          q.requires.length ? ["Needs: ", q.requires.map((r, k) => [k ? ", " : "", r.name + (r.have ? " ✓" : "")])] : null,
+          q.requires.length ? ["Needs: ", q.requires.map((r, k) => [k ? ", " : "", itemIcon(r.id, "sm"), r.name + (r.have ? " ✓" : "")])] : null,
           q.turn_in ? " · turn in at " + q.turn_in.name : null,
           q.prerequisite ? " · after " + q.prerequisite.name : null),
         q.next_stage ? el("button", {class: "small", disabled: busy,
@@ -266,7 +301,8 @@ function npcEntry(row) {
   return el("div", {class: "entry npc" + (selectedTurn === t.turn ? " selected" : ""),
       onclick: () => { selectedTurn = t.turn; renderStory(); renderDetail(); }},
     el("div", {class: "said-you"}, el("span", {class: "who"}, "You to " + t.npc_name + ": "), t.player),
-    el("div", {}, el("span", {class: "who"}, t.npc_name + ": "), t.dialogue),
+    el("div", {class: "npc-line"}, portrait(t.npc, "sm"),
+      el("div", {}, el("span", {class: "who"}, t.npc_name + ": "), t.dialogue)),
     el("div", {class: "chips"}, chips));
 }
 
@@ -347,11 +383,12 @@ function renderDetail() {
   put(box,
     el("div", {class: "row"}, el("span", {class: "who"}, "Turn " + t.turn + ": " + t.npc_name), chip(t.system),
       chip(t.provider + "/" + t.model), chip("prompt " + t.prompt_version)),
-    el("h3", {}, "1. Context"),
+    el("h3", {}, stageIcon("context"), "1. Context"),
     t.knowledge_view ? knowledgeView(t.knowledge_view)
       : el("div", {class: "small-text muted"}, "S1: static backstory written from the starting world; no live graph state."),
     el("details", {}, el("summary", {}, "Full system prompt"), el("pre", {}, t.prompt)),
-    el("h3", {}, "2. Model proposals" + (t.drafts.length ? " (S3 rejected drafts first)" : "")),
+    el("h3", {}, stageIcon("llm"), t.drafts.length ? stageIcon("regenerate") : null,
+      "2. Model proposals" + (t.drafts.length ? " (S3 rejected drafts first)" : "")),
     t.drafts.map((d, i) => el("div", {class: "box bad"},
       el("div", {class: "small-text muted"}, "Draft " + (i + 1) + " — rejected" +
         (i < t.drafts.length - 1 || !t.fallback ? ", sent back with the validator's reasons" : ", retries used up")),
@@ -362,11 +399,11 @@ function renderDetail() {
       el("div", {class: "small-text muted"}, t.fallback ? "Final: fallback line (no world change)" : "Final proposal"),
       el("div", {}, "“" + t.dialogue + "”"),
       kv([["actions", listOrNone(t.proposed_actions, actionText)], ["claims", listOrNone(t.claims, claimText)]])),
-    el("h3", {}, "3. Validator verdict"),
+    el("h3", {}, stageIcon("validator"), "3. Validator verdict"),
     violationList(t.violations),
     t.system !== "S3" && t.violations.length ? el("div", {class: "small-text muted"},
       t.system + " has no retry loop: the reply is shown as is.") : null,
-    el("h3", {}, "4. Engine"),
+    el("h3", {}, stageIcon("engine"), "4. Engine"),
     t.committed.length
       ? el("ul", {class: "plain"}, t.committed.map((e) => el("li", {}, chip("#" + e.seq, "ok"), e.text,
           e.data.cause ? chip("rule: after " + e.data.cause) : null)))
@@ -416,10 +453,10 @@ function renderWorld() {
   if (!S) return;
   put(box,
     el("table", {}, el("tr", {}, el("th", {}, "person"), el("th", {}, "at"), el("th", {}, "trusts you")),
-      S.world.npcs.map((n) => el("tr", {}, el("td", {}, n.name), el("td", {}, n.at ? n.at.name : "?"),
+      S.world.npcs.map((n) => el("tr", {}, el("td", {}, portrait(n.id, "sm"), " ", n.name), el("td", {}, n.at ? n.at.name : "?"),
         el("td", {class: "num"}, n.trust_in_player.toFixed(2))))),
     el("table", {style: "margin-top:8px"}, el("tr", {}, el("th", {}, "item"), el("th", {}, "where")),
-      S.world.items.map((it) => el("tr", {}, el("td", {}, it.name),
+      S.world.items.map((it) => el("tr", {}, el("td", {}, itemIcon(it.id, "sm"), it.name),
         el("td", {}, it.holder ? "held by " + it.holder.name : it.on_ground_at ? "on the ground at " + it.on_ground_at.name : "?")))),
     el("div", {class: "small-text muted", style: "margin-top:6px"},
       "Secrets are revealed only at trust ≥ " + S.world.reveal_threshold + "."));
@@ -462,6 +499,15 @@ $("open").addEventListener("click", () => { const id = $("sessions").value; if (
 (async function init() {
   try {
     INFO = await api("GET", "/api/info");
+    if (INFO.assets) {
+      const logo = el("picture", {},
+        el("source", {srcset: "/assets/brand/logo_horizontal_dark.svg", media: "(prefers-color-scheme: dark)"}),
+        el("img", {class: "logo", src: "/assets/brand/logo_horizontal.svg", alt: "LoreWeaver"}));
+      $("title").classList.add("sr-only");
+      $("title").before(logo);
+      $("tagline").textContent = "The model proposes; the engine decides.";
+      $("events-title").prepend(stageIcon("event_log"));
+    }
     $("info").textContent = "Model: " + INFO.provider + "/" + INFO.model + (INFO.offline ? " (offline stub, no API calls)" : "") +
       " · prompts " + INFO.prompt_version + " / regen " + INFO.regen_version +
       " · S3 retries ≤ " + INFO.s3_max_retries + " · storage " + INFO.database;

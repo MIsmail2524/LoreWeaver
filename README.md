@@ -46,6 +46,7 @@ Research framing, related work and evaluation protocol:
 | `docs/phase_checklist.md` | Every P1–P3 plan subtask mapped to its evidence |
 | `docs/p4_plan.md` | Implementation plan for P4: the A3 run, statistics and report |
 | `src/LoreWeaver/webapp.py`, `src/LoreWeaver/web/` | Web game UI: player actions and NPC talk through the engine, SQLite session store |
+| `assets/` | Art used by the web UI and the slides: logo, NPC portraits, location scenes (lighthouse dark and lit), item and pipeline icons, slide backgrounds (SVG, with PNG copies in `assets/png/`) |
 | `src/LoreWeaver/error_analysis.py`, `src/LoreWeaver/pricing.py` | Failures grouped by cause with planned fixes; list prices for cost per turn |
 | `docs/test_sets.md` | Labelled test set per AI component and how it is kept apart from prompt development |
 | `docs/proposal/` | A3 proposal (HTML source and PDF) |

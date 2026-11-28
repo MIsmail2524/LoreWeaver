@@ -119,6 +119,16 @@ def test_pick_up_and_quest_completion_fire_reactive_rules(tmp_path: Path) -> Non
     state = session.state()
     assert {q["id"]: q["stage"] for q in state["quests"]}["q2"] == "open"   # unlocked by rule
     assert {i["id"] for i in state["player"]["inventory"]} == {"rope", "lantern_lens"}
+    # The lighthouse picture follows the live status fact: dark before q1 is done, lit after.
+    assert state["scenes"]["lighthouse"] == "lighthouse_lit"
+    assert state["scene"] == "market"
+
+
+def test_scene_keys_name_the_location_pictures(tmp_path: Path) -> None:
+    state = make_app(tmp_path, ScriptedModel()).new_session("S3").state()
+    assert state["scene"] == "harbour"
+    assert state["scenes"] == {"harbour": "harbour", "market": "market", "chapel": "chapel",
+                               "lighthouse": "lighthouse_dark"}
 
 
 def test_s3_commits_a_valid_npc_action(tmp_path: Path) -> None:
@@ -315,3 +325,33 @@ def test_http_daily_quota_gives_a_readable_error(tmp_path: Path) -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_http_serves_art_only_from_the_asset_folder(tmp_path: Path) -> None:
+    art = tmp_path / "art"
+    (art / "characters").mkdir(parents=True)
+    (art / "characters" / "mara.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+    (art / "notes.txt").write_text("not art")
+    (tmp_path / "secret.svg").write_text("<svg/>")
+    app = App(OfflineLanguageModel(WORLD), world_path=WORLD, data_dir=tmp_path / "web",
+              quiet=True, asset_dir=art)
+    httpd = make_server(app, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        status, ctype, body = call(base + "/assets/characters/mara.svg")
+        assert status == 200 and ctype == "image/svg+xml" and body.startswith(b"<svg")
+        assert json.loads(call(base + "/api/info")[2])["assets"] is True
+        for path in ("/assets/notes.txt", "/assets/characters/nobody.svg",
+                     "/assets/../secret.svg", "/assets/%2e%2e/secret.svg"):
+            assert call(base + path)[0] == 404, path
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_without_an_asset_folder_the_page_is_text_only(tmp_path: Path) -> None:
+    app = App(OfflineLanguageModel(WORLD), world_path=WORLD, data_dir=tmp_path / "web",
+              quiet=True, asset_dir=None)
+    assert app.info()["assets"] is False
+    assert app.asset("characters/mara.svg") is None

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Oswin, chapel keeper">
+  <title>Oswin, chapel keeper</title>
+  <defs>
+    <clipPath id="oswin-frame"><rect width="512" height="512" rx="56"/></clipPath>
+    <linearGradient id="oswin-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2d4d"/>
+      <stop offset="1" stop-color="#6e4a3a"/>
+    </linearGradient>
+    <radialGradient id="oswin-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd37a" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd37a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#oswin-frame)">
+    <!-- background: chapel window and candle -->
+    <rect width="512" height="512" fill="url(#oswin-bg)"/>
+    <path d="M130 420 V190 Q130 70 256 24 Q382 70 382 190 V420Z" fill="#2c3f7a"/>
+    <path d="M130 190 H382 M256 24 V420 M130 300 H382" stroke="#1d1b38" stroke-width="6"/>
+    <g opacity=".85">
+      <path d="M142 196 H250 V294 H142Z" fill="#d9a441"/>
+      <path d="M262 306 H370 V414 H262Z" fill="#b3382c"/>
+      <path d="M262 196 H370 V294 H262Z" fill="#2f8f8a"/>
+      <path d="M180 100 Q256 50 332 100 V184 H180Z" fill="#7a5fb0"/>
+    </g>
+    <path d="M130 190 H382 M256 24 V420 M130 300 H382" stroke="#1d1b38" stroke-width="6" opacity=".7"/>
+    <circle cx="74" cy="352" r="76" fill="url(#oswin-glow)"/>
+    <rect x="62" y="372" width="24" height="70" rx="3" fill="#f0e6cc"/>
+    <rect x="62" y="372" width="8" height="70" rx="3" fill="#d9ccaa"/>
+    <path d="M74 336 C64 350 66 368 74 370 C82 368 84 350 74 336Z" fill="#ffb938"/>
+    <path d="M74 351 C70 357 71 365 74 367 C77 365 78 357 74 351Z" fill="#fff3c4"/>
+
+    <!-- robe -->
+    <path d="M24 512 C30 450 80 410 160 384 L256 412 L352 384 C432 410 482 450 488 512Z" fill="#4b3a63"/>
+    <path d="M196 352 Q256 392 316 352 L332 384 Q256 434 180 384Z" fill="#33274a"/>
+    <path d="M226 374 H286 L256 424Z" fill="#efe6d2"/>
+    <path d="M160 384 L256 412 L352 384" fill="none" stroke="#d9a441" stroke-width="5" stroke-linecap="round"/>
+    <!-- key pendant on a cord -->
+    <path d="M212 360 Q256 478 300 360" fill="none" stroke="#c9a66b" stroke-width="3"/>
+    <g fill="none" stroke="#d9a441" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="458" r="10"/>
+      <path d="M256 468 V500 M256 486 H268 M256 496 H266"/>
+    </g>
+    <!-- neck -->
+    <rect x="226" y="296" width="60" height="80" fill="#d3ad8c"/>
+    <!-- ears and face -->
+    <ellipse cx="186" cy="240" rx="10" ry="16" fill="#e0bb99"/>
+    <ellipse cx="326" cy="240" rx="10" ry="16" fill="#e0bb99"/>
+    <path d="M188 204 C188 134 324 134 324 204 L322 244 C320 294 292 322 256 322 C220 322 192 294 190 244Z" fill="#ecc9a8"/>
+    <!-- white hair at the sides, wisps on top -->
+    <path d="M190 196 C168 194 160 224 172 256 C176 236 184 228 192 222Z" fill="#eeeeea"/>
+    <path d="M322 196 C344 194 352 224 340 256 C336 236 328 228 320 222Z" fill="#eeeeea"/>
+    <path d="M216 152 Q236 140 258 146 M262 146 Q284 140 300 154" fill="none" stroke="#eeeeea" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="208" cy="272" r="14" fill="#e59a86" opacity=".4"/>
+    <circle cx="304" cy="272" r="14" fill="#e59a86" opacity=".4"/>
+    <!-- eyes behind glasses -->
+    <ellipse cx="226" cy="236" rx="10" ry="6.5" fill="#fbf6ea"/>
+    <ellipse cx="286" cy="236" rx="10" ry="6.5" fill="#fbf6ea"/>
+    <circle cx="227" cy="237" r="5" fill="#6b4a30"/><circle cx="285" cy="237" r="5" fill="#6b4a30"/>
+    <circle cx="228.5" cy="235.5" r="1.8" fill="#fff"/><circle cx="286.5" cy="235.5" r="1.8" fill="#fff"/>
+    <path d="M206 226 q-6 -3 -10 -1 M306 226 q6 -3 10 -1 M200 244 q-5 2 -8 5 M312 244 q5 2 8 5" fill="none" stroke="#b58f70" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#cfe6ee" fill-opacity=".28" stroke="#b58a3c" stroke-width="4">
+      <circle cx="226" cy="236" r="27"/><circle cx="286" cy="236" r="27"/>
+    </g>
+    <path d="M252 230 Q256 224 260 230 M199 232 L190 238 M313 232 L322 238" fill="none" stroke="#b58a3c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M210 222 q8 -8 18 -8 M270 222 q8 -8 18 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <!-- soft white brows -->
+    <path d="M202 208 Q226 194 250 206 M310 208 Q286 194 262 206" fill="none" stroke="#f2f2ef" stroke-width="9" stroke-linecap="round"/>
+    <!-- nose -->
+    <path d="M256 242 C252 264 246 274 252 282 Q258 286 264 282" fill="none" stroke="#c09676" stroke-width="4" stroke-linecap="round"/>
+    <!-- beard, moustache, gentle smile -->
+    <path d="M198 288 C202 336 230 352 256 352 C282 352 310 336 314 288 Q290 316 256 312 Q222 316 198 288Z" fill="#eeeeea"/>
+    <path d="M222 296 Q240 284 256 294 Q272 284 290 296 Q276 308 256 300 Q236 308 222 296Z" fill="#f7f7f4"/>
+    <path d="M240 318 Q256 330 272 318" fill="none" stroke="#8c4a3c" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>

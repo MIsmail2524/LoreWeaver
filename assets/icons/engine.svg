@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Engine commit">
+  <title>Engine commit</title>
+  <circle cx="64" cy="64" r="60" fill="#245f7d"/>
+  <g fill="#f4f2ec" transform="translate(64 64)">
+    <rect x="-8" y="-46" width="16" height="22" rx="3"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(45)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(90)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(135)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(180)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(225)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(270)"/>
+    <rect x="-8" y="-46" width="16" height="22" rx="3" transform="rotate(315)"/>
+    <circle r="31"/>
+  </g>
+  <circle cx="64" cy="64" r="15" fill="#245f7d"/>
+  <circle cx="64" cy="64" r="7" fill="#f0c060"/>
+</svg>

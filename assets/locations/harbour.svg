@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="The Harbour">
+  <title>The Harbour</title>
+  <defs>
+    <linearGradient id="hb-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fb7d2"/>
+      <stop offset=".55" stop-color="#f6dcbc"/>
+      <stop offset="1" stop-color="#f9c9a0"/>
+    </linearGradient>
+    <linearGradient id="hb-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f9bb8"/>
+      <stop offset="1" stop-color="#1b455d"/>
+    </linearGradient>
+    <radialGradient id="hb-sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="1"/>
+      <stop offset=".35" stop-color="#ffe3a0" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hb-planks" width="160" height="26" patternUnits="userSpaceOnUse">
+      <rect width="160" height="26" fill="#8a6341"/>
+      <rect y="23" width="160" height="3" fill="#5f4129"/>
+      <path d="M40 0 V23 M118 0 V23" stroke="#6b4a30" stroke-width="2"/>
+      <rect y="0" width="160" height="2" fill="#a37a52" opacity=".6"/>
+    </pattern>
+    <g id="hb-gull"><path d="M0 0 q8 -10 16 0 q8 -10 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="hb-crate">
+      <rect width="84" height="84" rx="4" fill="#b98b5e"/>
+      <rect x="6" y="6" width="72" height="72" rx="2" fill="none" stroke="#8a6341" stroke-width="5"/>
+      <path d="M8 8 L76 76 M76 8 L8 76" stroke="#8a6341" stroke-width="5"/>
+    </g>
+  </defs>
+
+  <!-- sky and sun -->
+  <rect width="960" height="540" fill="url(#hb-sky)"/>
+  <circle cx="610" cy="300" r="170" fill="url(#hb-sun)"/>
+  <circle cx="610" cy="300" r="40" fill="#fff6d2"/>
+  <g fill="#fff" opacity=".6">
+    <ellipse cx="170" cy="90" rx="110" ry="22"/><ellipse cx="240" cy="72" rx="64" ry="20"/>
+    <ellipse cx="760" cy="130" rx="120" ry="20"/><ellipse cx="820" cy="112" rx="60" ry="16"/>
+    <ellipse cx="470" cy="190" rx="90" ry="14" opacity=".7"/>
+  </g>
+  <use href="#hb-gull" x="330" y="120"/><use href="#hb-gull" x="372" y="146"/><use href="#hb-gull" x="120" y="200"/>
+
+  <!-- sea and far lighthouse -->
+  <rect y="300" width="960" height="240" fill="url(#hb-sea)"/>
+  <path d="M0 300 H960" stroke="#e8f3f4" stroke-width="3" opacity=".6"/>
+  <path d="M44 304 Q74 282 108 286 Q136 284 164 304Z" fill="#4a5b69"/>
+  <path d="M88 288 L96 240 H116 L124 288Z" fill="#6c7b88"/>
+  <path d="M88 288 L96 240 H100 L94 288Z" fill="#3a4a58" opacity=".5"/>
+  <rect x="92" y="234" width="28" height="7" fill="#2a3642"/>
+  <rect x="99" y="218" width="14" height="16" fill="#3a4a58"/>
+  <path d="M95 218 L106 204 L117 218Z" fill="#2a3642"/>
+  <path d="M520 306 h140 M560 322 h90 M420 334 h60 M700 330 h120 M770 352 h120 M300 350 h100 M180 372 h130 M610 372 h120" stroke="#ffe3a0" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <path d="M40 330 h110 M20 360 h90 M820 318 h90 M880 380 h60 M440 392 h100" stroke="#9bd0e0" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+
+  <!-- fishing boat -->
+  <g transform="translate(330 270)">
+    <path d="M62 8 L62 -86 L132 -12 L62 -12Z" fill="#f4ead0"/>
+    <path d="M62 -86 V28" stroke="#6b4a30" stroke-width="5"/>
+    <path d="M62 -62 L18 -12 L62 -12Z" fill="#e0d2ae"/>
+    <path d="M0 24 H170 Q150 62 118 62 H44 Q14 62 0 24Z" fill="#a8261c"/>
+    <path d="M6 34 H164" stroke="#f4ead0" stroke-width="5"/>
+    <rect x="108" y="-6" width="34" height="30" fill="#c9b48a"/>
+    <rect x="114" y="2" width="12" height="12" fill="#ffd37a"/>
+    <path d="M62 -86 l22 8 l-22 8Z" fill="#d9a441"/>
+    <path d="M10 70 H150 M30 82 H120" stroke="#1b455d" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  </g>
+
+  <!-- dock -->
+  <path d="M0 436 H960 V540 H0Z" fill="url(#hb-planks)"/>
+  <rect y="428" width="960" height="14" fill="#a37a52"/>
+  <path d="M0 442 H960" stroke="#5f4129" stroke-width="4"/>
+  <g fill="#5f4129">
+    <rect x="236" y="338" width="26" height="100" rx="5"/><rect x="574" y="338" width="26" height="100" rx="5"/>
+  </g>
+  <g fill="#7a5636">
+    <rect x="230" y="330" width="38" height="14" rx="6"/><rect x="568" y="330" width="38" height="14" rx="6"/>
+  </g>
+  <path d="M249 346 Q418 420 587 346" fill="none" stroke="#d2b27a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M249 346 Q418 420 587 346" fill="none" stroke="#a98a52" stroke-width="3" stroke-dasharray="6 8"/>
+
+  <!-- harbourmaster's hut -->
+  <g>
+    <rect x="690" y="330" width="210" height="110" fill="#b98b5e"/>
+    <path d="M690 354 H900 M690 378 H900 M690 402 H900 M690 426 H900" stroke="#9a7048" stroke-width="3"/>
+    <path d="M668 336 L795 262 L922 336Z" fill="#8a3b2c"/>
+    <path d="M668 336 L795 262 L922 336" fill="none" stroke="#5e241a" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="795" cy="318" r="15" fill="#d9a441"/>
+    <g fill="none" stroke="#1f3a4d" stroke-width="2.6" stroke-linecap="round">
+      <path d="M795 309 V328 M788 315 H802 M786 323 Q795 336 804 323"/><circle cx="795" cy="307.5" r="2.4"/>
+    </g>
+    <rect x="770" y="372" width="50" height="68" rx="4" fill="#5b3a22"/>
+    <circle cx="808" cy="408" r="3.5" fill="#d9a441"/>
+    <rect x="712" y="366" width="44" height="36" fill="#ffd37a"/>
+    <path d="M712 366 H756 V402 H712Z M734 366 V402 M712 384 H756" fill="none" stroke="#5b3a22" stroke-width="4"/>
+    <rect x="842" y="372" width="36" height="30" fill="#ffd37a" opacity=".5"/>
+  </g>
+
+  <!-- crates, barrel, coiled rope -->
+  <use href="#hb-crate" x="40" y="364"/>
+  <use href="#hb-crate" x="130" y="394" transform="scale(.8) translate(32 98)"/>
+  <use href="#hb-crate" x="62" y="296" transform="scale(.82) translate(14 74)"/>
+  <g transform="translate(490 470)">
+    <ellipse cx="0" cy="12" rx="64" ry="18" fill="#000" opacity=".2"/>
+    <g fill="none" stroke="#d2b27a" stroke-width="12" stroke-linecap="round">
+      <ellipse cx="0" cy="0" rx="58" ry="20"/><ellipse cx="0" cy="-8" rx="44" ry="15"/><ellipse cx="0" cy="-15" rx="30" ry="10"/>
+    </g>
+    <g fill="none" stroke="#a98a52" stroke-width="3" stroke-dasharray="5 9">
+      <ellipse cx="0" cy="0" rx="58" ry="20"/><ellipse cx="0" cy="-8" rx="44" ry="15"/><ellipse cx="0" cy="-15" rx="30" ry="10"/>
+    </g>
+    <path d="M30 -10 Q90 -6 120 24" fill="none" stroke="#d2b27a" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(640 420)">
+    <path d="M0 0 H56 L60 70 H-4Z" transform="translate(0 20)" fill="#7a5636"/>
+    <ellipse cx="28" cy="20" rx="28" ry="8" fill="#9a6e44"/>
+    <path d="M-2 40 H62 M-3 66 H63" stroke="#4a3320" stroke-width="5"/>
+  </g>
+  <rect y="508" width="960" height="32" fill="#000" opacity=".12"/>
+</svg>
