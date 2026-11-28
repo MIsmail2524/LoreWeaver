@@ -181,3 +181,10 @@ def test_every_seed_gets_its_own_event_log(tmp_path: Path) -> None:
     run_with(StubLanguageModel(), directory, seeds=[0, 1], systems=["S1"], only=["e01"])
     log_names: set[str] = {path.name for path in directory.glob("*_events.jsonl")}
     assert log_names == {"e01_S1_seed0_events.jsonl", "e01_S1_seed1_events.jsonl"}
+
+
+def test_command_line_rejects_resume_without_an_output_directory() -> None:
+    from loreweaver.cli import main
+
+    with pytest.raises(SystemExit, match="--out"):
+        main(["run", "--resume"])
