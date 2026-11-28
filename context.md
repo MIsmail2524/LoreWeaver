@@ -23,7 +23,7 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 
 ## Environment
 
-- Python 3.11+ (dev machine: 3.14). `pip install -r requirements.txt`.
+- Python 3.11+ (dev machine: 3.14), managed with uv: `uv sync` installs the locked dependencies.
 - LLM: Groq API, key in `.env` as `GROQ_API_KEY` (gitignored, never commit).
 - Model: `openai/gpt-oss-20b` (set `LW_MODEL` in `.env`), `reasoning_effort="low"`. The key has no Llama
   models; available: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`.
@@ -35,7 +35,7 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   The full A3 run (10 episodes × ~7 turns × 3 systems × 2 seeds ≈ 400 turns,
   plus retries) needs about 3–4 days of free quota, or the paid Dev tier.
   Each model has its own quota.
-- Health check: `python scripts/groq_check.py --n 30`.
+- Health check: `uv run groq-check --n 30`.
 
 ## Decisions taken during build (in addition to D1–D14 in the plan)
 
@@ -136,7 +136,7 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   1–22 s (median ~7 s) to ~0.7 s with no schema errors (p1.2 run).
 - 2026-11-24 Claim fidelity, 20 hand-labelled S1 samples per prompt version
   (`data/p1_samples_v*.jsonl`, labels `data/p1_fidelity_labels_v*.yaml`,
-  scorer `scripts/p1_claim_fidelity.py`):
+  scorer `src/LoreWeaver/scripts/p1_claim_fidelity.py`):
 
   | prompt | precision | recall | F1 | schema errors | reveal_fact misuse |
   |---|---|---|---|---|---|
@@ -180,7 +180,7 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 - 2026-11-24 **P2 gate passed**: e01 ran end to end on S1. The turn-by-turn hand
   check found 4 scoring errors, all fixed and covered by tests: B8 (false
   illegal action), B9 (false contradiction), wall time inside `total` latency,
-  and B11 (echoed keywords). `scripts/rescore.py` re-scores stored turns
+  and B11 (echoed keywords). `src/LoreWeaver/scripts/rescore.py` re-scores stored turns
   offline; corrected gate: illegal 0/1, contradiction 1/7, consequence 1/3,
   recall 2/2.
 - 2026-11-24 First S1 numbers (e01–e03, 21 turns, seed 0, re-scored; **pilot
@@ -214,7 +214,7 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   hedge ("I bet it's a silver coin") declared as fact. The last two need claim
   extraction, which was then tested.
 - 2026-11-24 Claim fidelity after normalization, 60 hand-labelled samples
-  (`scripts/p3_extraction_fidelity.py`):
+  (`src/LoreWeaver/scripts/p3_extraction_fidelity.py`):
 
   | claim source | precision | recall | F1 |
   |---|---|---|---|
@@ -259,16 +259,16 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 - 2026-11-24 Gate hand check found one more validator false positive (Dace
   "sells silver coins" vs f3: B16), the illegal-reveal bug (B17) and the
   self-trust loophole in `Engine.commit` (B18); all fixed with tests.
-  `scripts/rescore.py` re-scored every stored run with the final validator.
+  `src/LoreWeaver/scripts/rescore.py` re-scored every stored run with the final validator.
 - 2026-11-24 Verification: 64 offline tests pass; pyflakes clean;
   `docs/phase_checklist.md` maps every P1–P3 plan subtask to its evidence.
 
 - 2026-11-25/26 **End-to-end verification of P1–P3** (no P4 work):
-  1. A fresh clone from GitHub installs from `requirements.txt` and passes all
+  1. A fresh clone from GitHub installs (from `requirements.txt` at the time, now `uv sync`) and passes all
      tests; `.env` is not in the repo.
   2. Every number in this log was recomputed from committed files and matches
      (P1 fidelity, P3 extraction, variants 138/124/10/4, Groq check, gates).
-  3. `scripts/trace_turn.py` prints each stage's input and output for one real
+  3. `src/LoreWeaver/scripts/trace_turn.py` prints each stage's input and output for one real
      turn. Live traces of e02 t5 (S1 and S3) confirmed: reactive-rule trust
      0.6, live state and derived events in the S2/S3 prompt, the S3 rejection
      reasons and feedback without true values, the clean regeneration, the
@@ -305,8 +305,8 @@ Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run 
 
 - Built and tested offline: resumable run (`--out`, `--resume`, `--stop-after-tokens`), episode-major
   order, manifest written at start with checksums, per-unit retry and `errors.jsonl`
-  (`harness.py`, `runplan.py`, `manifest.py`); quality checks (`scripts/p4_qc.py`); statistics, tables
-  and figures (`scripts/p4_stats.py`); go/no-go preflight (`scripts/p4_preflight.py`).
+  (`harness.py`, `runplan.py`, `manifest.py`); quality checks (`src/LoreWeaver/scripts/p4_qc.py`); statistics, tables
+  and figures (`src/LoreWeaver/scripts/p4_stats.py`); go/no-go preflight (`src/LoreWeaver/scripts/p4_preflight.py`).
 - Token estimate for the full run corrected from ~1M to about 580k (about 750k with margin), from
   per-turn costs measured on the verification runs.
 - To do before the run: freeze prompt p3.3, regen r1.0, validator, leak keywords and episodes with
@@ -322,3 +322,14 @@ Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run 
 - Should NPCs be allowed to propose `change_trust` at all? Even with B18, an
   NPC can raise its own trust over two turns and then reveal. Option: trust
   only changes through reactive rules.
+
+## Log: uv migration
+
+- Project moved to uv on branch `uv-migration`. The package lives in `src/LoreWeaver/` (import name
+  `LoreWeaver`), the scripts in `src/LoreWeaver/scripts/` as `uv run` commands declared in
+  `pyproject.toml`; data, world, episodes, results, docs and tests stay at the project root.
+- All dependencies are in `pyproject.toml` (runtime) and its `dev` group (pytest, statsmodels,
+  pyflakes); `uv.lock` pins exact versions. `requirements.txt` is gone. The run manifest still records
+  the installed library versions.
+- Earlier entries above name the old paths and commands as they were at the time; file pointers were
+  updated to the new locations.
