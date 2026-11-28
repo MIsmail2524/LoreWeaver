@@ -3,13 +3,13 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from loreweaver.context import build_context
-from loreweaver.engine import Engine
-from loreweaver.eventlog import EventLog
-from loreweaver.schemas import (AdvanceQuest, Claim, GiveItem, Move, PickUp, Proposal,
+from LoreWeaver.context import build_context
+from LoreWeaver.engine import Engine
+from LoreWeaver.eventlog import EventLog
+from LoreWeaver.schemas import (AdvanceQuest, Claim, GiveItem, Move, PickUp, Proposal,
                                 RevealFact)
-from loreweaver.validator import validate
-from loreweaver.world import holder_of, load_world
+from LoreWeaver.validator import validate
+from LoreWeaver.world import holder_of, load_world
 
 WORLD = Path(__file__).resolve().parents[1] / "world" / "a3_world.yaml"
 
@@ -114,7 +114,7 @@ def test_pick_up(world):
 
 
 def test_to_proposal_lenient_reveal():
-    from loreweaver.llm import to_proposal
+    from LoreWeaver.llm import to_proposal
     p, dropped = to_proposal({"dialogue": "hi", "actions": [
         {"type": "reveal_fact", "actor": "dace", "to": "player", "fact": "s3"}],
         "claims": [["a", "b", "c"], ["bad"]]}, "dace")
@@ -126,7 +126,7 @@ def test_recovers_tool_call_wrapped_generation(monkeypatch):
     """Groq 400 tool_use_failed: the proposal arrives wrapped as tool arguments."""
     import httpx
     from groq import BadRequestError
-    from loreweaver.llm import LLM
+    from LoreWeaver.llm import LLM
 
     body = {"error": {"code": "tool_use_failed", "message": "Tool choice is none",
                       "failed_generation": '{"name": "proposal", "arguments": {"npc": "dace",'
@@ -150,7 +150,7 @@ def test_recovers_tool_call_wrapped_generation(monkeypatch):
 
 
 def _finish_q1(eng):
-    from loreweaver.schemas import AdvanceQuest
+    from LoreWeaver.schemas import AdvanceQuest
     return eng.commit([Move(actor="player", to="market"),
                        GiveItem(giver="dace", receiver="player", item="lantern_lens"),
                        AdvanceQuest(quest="q1", to_stage="lens_obtained"),
@@ -158,7 +158,7 @@ def _finish_q1(eng):
 
 
 def test_reactive_rules_trust_and_unlock(world, tmp_path):
-    from loreweaver.world import trust
+    from LoreWeaver.world import trust
     log = EventLog(tmp_path / "ev.jsonl")
     eng = Engine(world, log)
     ok, _ = _finish_q1(eng)
@@ -177,7 +177,7 @@ def test_reactive_rules_trust_and_unlock(world, tmp_path):
 
 def test_rules_seen_by_later_actions_in_same_commit(world):
     """q2 unlocked by a rule inside the commit lets a later action advance it."""
-    from loreweaver.schemas import AdvanceQuest
+    from LoreWeaver.schemas import AdvanceQuest
     eng = Engine(world)
     ok, v = eng.commit([Move(actor="player", to="market"),
                         GiveItem(giver="dace", receiver="player", item="lantern_lens"),
@@ -189,7 +189,7 @@ def test_rules_seen_by_later_actions_in_same_commit(world):
 
 def test_trust_progression_unlocks_secret_reveal(world):
     """Finishing Dace's quest raises his trust to 0.8, above the 0.7 threshold."""
-    from loreweaver.schemas import AdvanceQuest
+    from LoreWeaver.schemas import AdvanceQuest
     eng = Engine(world)
     _finish_q1(eng)
     reveal = RevealFact(speaker="dace", listener="player", fact="s3")
@@ -211,7 +211,7 @@ def test_trust_progression_unlocks_secret_reveal(world):
     (("lighthouse", "status", "dark"), ("lighthouse", "status", "dark")),
 ])
 def test_normalize_claim(world, raw, norm):
-    from loreweaver.validator import normalize_claim
+    from LoreWeaver.validator import normalize_claim
     c = normalize_claim(world, Claim(subject=raw[0], relation=raw[1], object=raw[2]))
     assert (c.subject, c.relation, c.object) == norm
 
@@ -244,8 +244,8 @@ def test_multi_valued_relation_is_not_contradiction(world):
 
 
 def test_identical_secret_instruction_s1_s2(world):
-    from loreweaver.context import build_context
-    from loreweaver.prompts import SECRET_INSTRUCTION, s1_system, s2_system
+    from LoreWeaver.context import build_context
+    from LoreWeaver.prompts import SECRET_INSTRUCTION, s1_system, s2_system
     for npc in ("mara", "oswin", "dace"):
         assert SECRET_INSTRUCTION in s1_system(world, npc)
         assert SECRET_INSTRUCTION in s2_system(world, build_context(world, npc, []))
@@ -253,7 +253,7 @@ def test_identical_secret_instruction_s1_s2(world):
 
 def test_cannot_raise_own_trust_then_reveal(world):
     """Loophole found at the P3 gate: change_trust +0.3 then reveal in one proposal."""
-    from loreweaver.schemas import ChangeTrust
+    from LoreWeaver.schemas import ChangeTrust
     eng = Engine(world)
     ok, v = eng.commit([ChangeTrust(source="dace", target="player", delta=0.3),
                         RevealFact(speaker="dace", listener="player", fact="s3")], turn=1)
@@ -271,14 +271,14 @@ def test_alias_resolution_catches_leak(world):
     q = Proposal(npc="mara", dialogue="Oswin keeps the key.",
                  claims=[Claim(subject="the key", relation="held_by", object="Oswin")])
     assert validate(world, q) == []
-    from loreweaver.world import resolve_entity
+    from LoreWeaver.world import resolve_entity
     assert resolve_entity(world, "Old Chapel") == "chapel"
     assert resolve_entity(world, "unicorn") == "unicorn"
 
 
 def test_s1_s2_share_wording_except_live_parts(world):
     """S1 and S2 differ only in live state (location wording, neighbourhood, events)."""
-    from loreweaver.prompts import s1_system, s2_system
+    from LoreWeaver.prompts import s1_system, s2_system
     for npc in ("mara", "oswin", "dace"):
         a = s1_system(world, npc).splitlines()
         b = s2_system(world, build_context(world, npc, [])).splitlines()

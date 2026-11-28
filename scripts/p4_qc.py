@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from rescore import rescore  # noqa: E402
 
-from loreweaver.harness import load_episodes  # noqa: E402
-from loreweaver.quality import (  # noqa: E402
+from LoreWeaver.harness import load_episodes  # noqa: E402
+from LoreWeaver.quality import (  # noqa: E402
     Finding,
     check_clean_code,
     check_ground_truth,
@@ -28,7 +28,7 @@ from loreweaver.quality import (  # noqa: E402
     failed_findings,
     report_failures,
 )
-from loreweaver.runplan import read_rows  # noqa: E402
+from LoreWeaver.runplan import read_rows  # noqa: E402
 
 
 def main() -> None:

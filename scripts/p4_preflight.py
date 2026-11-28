@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT: Path = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from loreweaver.harness import load_episodes  # noqa: E402
-from loreweaver.llm import load_env  # noqa: E402
-from loreweaver.preflight import (  # noqa: E402
+from LoreWeaver.harness import load_episodes  # noqa: E402
+from LoreWeaver.llm import load_env  # noqa: E402
+from LoreWeaver.preflight import (  # noqa: E402
     DEFAULT_DAILY_TOKEN_LIMIT,
     check_api_key,
     check_disk_space,
@@ -22,8 +22,8 @@ from loreweaver.preflight import (  # noqa: E402
     check_token_budget,
     estimate_remaining_tokens,
 )
-from loreweaver.quality import Finding, failed_findings  # noqa: E402
-from loreweaver.runplan import find_complete_units, plan_units, read_rows  # noqa: E402
+from LoreWeaver.quality import Finding, failed_findings  # noqa: E402
+from LoreWeaver.runplan import find_complete_units, plan_units, read_rows  # noqa: E402
 
 
 def main() -> None:

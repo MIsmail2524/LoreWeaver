@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from loreweaver.harness import run
-from loreweaver.runplan import RunUnit, read_rows, unit_of_row
+from LoreWeaver.harness import run
+from LoreWeaver.runplan import RunUnit, read_rows, unit_of_row
 from stub_language_model import TOKENS_PER_CALL, StubLanguageModel
 
 ROOT: Path = Path(__file__).resolve().parents[1]
@@ -151,7 +151,7 @@ def test_every_seed_gets_its_own_event_log(tmp_path: Path) -> None:
 
 
 def test_command_line_rejects_resume_without_an_output_directory() -> None:
-    from loreweaver.cli import main
+    from LoreWeaver.cli import main
 
     with pytest.raises(SystemExit, match="--out"):
         main(["run", "--resume"])

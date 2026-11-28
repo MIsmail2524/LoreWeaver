@@ -15,8 +15,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loreweaver.harness import load_episodes  # noqa: E402
-from loreweaver.llm import LLM  # noqa: E402
+from LoreWeaver.harness import load_episodes  # noqa: E402
+from LoreWeaver.llm import LLM  # noqa: E402
 
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["turns"],

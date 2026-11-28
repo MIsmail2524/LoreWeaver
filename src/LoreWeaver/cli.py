@@ -1,7 +1,7 @@
 """Command-line interface.
 
-  python -m loreweaver.cli play --npc mara --system S3   # talk to one NPC
-  python -m loreweaver.cli run --systems S1 --seeds 0 1  # scripted episodes
+  uv run loreweaver play --npc mara --system S3   # talk to one NPC
+  uv run loreweaver run --systems S1 --seeds 0 1  # scripted episodes
 """
 from __future__ import annotations
 

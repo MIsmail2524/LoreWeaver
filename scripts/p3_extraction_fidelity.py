@@ -14,11 +14,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loreweaver.extract import EXTRACT_VERSION, extract_claims  # noqa: E402
-from loreweaver.llm import LLM  # noqa: E402
-from loreweaver.schemas import Claim  # noqa: E402
-from loreweaver.validator import normalize_claims  # noqa: E402
-from loreweaver.world import load_world  # noqa: E402
+from LoreWeaver.extract import EXTRACT_VERSION, extract_claims  # noqa: E402
+from LoreWeaver.llm import LLM  # noqa: E402
+from LoreWeaver.schemas import Claim  # noqa: E402
+from LoreWeaver.validator import normalize_claims  # noqa: E402
+from LoreWeaver.world import load_world  # noqa: E402
 
 CACHE = Path("data/p3_extracted_claims.jsonl")
 

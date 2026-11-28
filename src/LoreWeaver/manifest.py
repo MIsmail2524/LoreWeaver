@@ -33,7 +33,7 @@ def file_checksum(path: Path) -> str:
 
 
 def package_checksums() -> dict[str, str]:
-    """Checksum of every Python file in the loreweaver package, by file name."""
+    """Checksum of every Python file in the LoreWeaver package, by file name."""
     return {path.name: file_checksum(path) for path in sorted(PACKAGE_DIRECTORY.glob("*.py"))}
 
 

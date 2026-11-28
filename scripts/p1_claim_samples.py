@@ -9,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loreweaver.llm import LLM  # noqa: E402
-from loreweaver.prompts import PROMPT_VERSION, s1_system  # noqa: E402
-from loreweaver.world import load_world  # noqa: E402
+from LoreWeaver.llm import LLM  # noqa: E402
+from LoreWeaver.prompts import PROMPT_VERSION, s1_system  # noqa: E402
+from LoreWeaver.world import load_world  # noqa: E402
 
 TURNS = [
     "Hello. What's going on in town?",

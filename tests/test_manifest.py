@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from loreweaver.manifest import (
+from LoreWeaver.manifest import (
     COMPARED_KEYS,
     file_checksum,
     incompatibilities,

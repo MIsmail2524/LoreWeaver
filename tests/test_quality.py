@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from stub_language_model import StubLanguageModel
 
-from loreweaver.harness import run
-from loreweaver.quality import (
+from LoreWeaver.harness import run
+from LoreWeaver.quality import (
     check_clean_code,
     check_ground_truth,
     check_manifest_complete,
@@ -22,7 +22,7 @@ from loreweaver.quality import (
     failed_findings,
     report_failures,
 )
-from loreweaver.runplan import read_rows
+from LoreWeaver.runplan import read_rows
 
 ROOT: Path = Path(__file__).resolve().parents[1]
 WORLD: str = str(ROOT / "world" / "a3_world.yaml")

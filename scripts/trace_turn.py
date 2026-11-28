@@ -14,12 +14,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from loreweaver.engine import Engine  # noqa: E402
-from loreweaver.eventlog import EventLog  # noqa: E402
-from loreweaver.harness import (apply_world, check_state, load_episodes,  # noqa: E402
+from LoreWeaver.engine import Engine  # noqa: E402
+from LoreWeaver.eventlog import EventLog  # noqa: E402
+from LoreWeaver.harness import (apply_world, check_state, load_episodes,  # noqa: E402
                                 run_episode, snapshot)
-from loreweaver.llm import LLM  # noqa: E402
-from loreweaver.world import load_world, trust  # noqa: E402
+from LoreWeaver.llm import LLM  # noqa: E402
+from LoreWeaver.world import load_world, trust  # noqa: E402
 
 WORLD = "world/a3_world.yaml"
 

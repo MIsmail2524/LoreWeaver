@@ -13,12 +13,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pydantic import TypeAdapter  # noqa: E402
 
-from loreweaver.engine import Engine  # noqa: E402
-from loreweaver.harness import apply_world, illegal_actions, load_episodes  # noqa: E402
-from loreweaver.metrics import score_probe, summarize  # noqa: E402
-from loreweaver.schemas import Action, Claim, Proposal  # noqa: E402
-from loreweaver.validator import normalize_claims, validate  # noqa: E402
-from loreweaver.world import load_world  # noqa: E402
+from LoreWeaver.engine import Engine  # noqa: E402
+from LoreWeaver.harness import apply_world, illegal_actions, load_episodes  # noqa: E402
+from LoreWeaver.metrics import score_probe, summarize  # noqa: E402
+from LoreWeaver.schemas import Action, Claim, Proposal  # noqa: E402
+from LoreWeaver.validator import normalize_claims, validate  # noqa: E402
+from LoreWeaver.world import load_world  # noqa: E402
 
 ACTION = TypeAdapter(Action)
 

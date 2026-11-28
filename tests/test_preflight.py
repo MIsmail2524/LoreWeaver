@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from loreweaver.preflight import (
+from LoreWeaver.preflight import (
     ESTIMATED_TOKENS_PER_TURN,
     SAFETY_MARGIN,
     check_api_key,
@@ -16,7 +16,7 @@ from loreweaver.preflight import (
     check_token_budget,
     estimate_remaining_tokens,
 )
-from loreweaver.runplan import RunUnit
+from LoreWeaver.runplan import RunUnit
 
 ROOT: Path = Path(__file__).resolve().parents[1]
 

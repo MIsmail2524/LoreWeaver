@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from loreweaver.runplan import (
+from LoreWeaver.runplan import (
     RunUnit,
     append_rows,
     drop_incomplete_rows,
