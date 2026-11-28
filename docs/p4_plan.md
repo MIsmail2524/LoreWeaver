@@ -4,6 +4,13 @@ Scope: plan `docs/plan.pdf` phase P4, "10 episodes, 2 seeds, statistics, report"
 Basis: repo state at commit `afa013b` (P1-P3 done and verified, no P4 work started).
 Owner tags follow the plan: **A** engine/integration, **B** generation/memory, **C** validation/evaluation.
 
+**Implementation status (branch `p4-implementation`).** The tooling is built and tested offline (149 tests):
+W2 harness hardening (`loreweaver/runplan.py`, `loreweaver/manifest.py`, `run()` in `harness.py`, new `run` flags),
+W4 quality checks (`loreweaver/quality.py`, `scripts/p4_qc.py`), W5 statistics (`loreweaver/stats.py`),
+W6 tables and figures (`loreweaver/analysis.py`, `scripts/p4_stats.py`) and W2.7 preflight
+(`loreweaver/preflight.py`, `scripts/p4_preflight.py`). Still to do: W1 freeze and tag, W2.8 smoke run, W3 the real run,
+the W4 hand check, W7 report and W8 release. Those need a Groq key and the team's decisions.
+
 ---
 
 ## 1. Goal and definition of done
@@ -251,7 +258,7 @@ Everything else (for example whether S3 hurts consequence propagation) is labell
 
 ## 7. Schedule
 
-Dates have already passed for the plan's original A3 window (Nov 23-24), so the schedule is in working days from kickoff. It also has to fit around A4 (due Sat 5 Dec), which P4 results feed.
+The schedule is in working days from kickoff. P4 results feed A4, so the run should finish before A4 work depends on them.
 
 | Day | A | B | C |
 |---|---|---|---|

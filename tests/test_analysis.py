@@ -1,0 +1,103 @@
+"""Tests for the analysis: a full stub run goes in, tables, figures and statistics come out."""
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from stub_language_model import StubLanguageModel
+
+from loreweaver.analysis import analyze, format_rate
+from loreweaver.harness import run
+
+ROOT: Path = Path(__file__).resolve().parents[1]
+WORLD: str = str(ROOT / "world" / "a3_world.yaml")
+EPISODES: str = str(ROOT / "episodes" / "a3_episodes.yaml")
+
+
+@pytest.fixture(scope="module")
+def stub_run_directory(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """All three systems, two seeds and every episode, with the harmless stub model."""
+    directory: Path = tmp_path_factory.mktemp("stub_run") / "run"
+    stub: StubLanguageModel = StubLanguageModel()
+    run(EPISODES, WORLD, ["S1", "S2", "S3"], [0, 1], lambda seed, log_path: stub,
+        output_directory=directory)
+    return directory
+
+
+@pytest.fixture(scope="module")
+def analysis_directory(stub_run_directory: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    directory: Path = tmp_path_factory.mktemp("analysis")
+    analyze(stub_run_directory / "turns.jsonl", directory, resamples=200)
+    return directory
+
+
+def read_csv(path: Path) -> list[list[str]]:
+    with path.open() as csv_file:
+        return list(csv.reader(csv_file))
+
+
+def test_the_stub_run_has_every_turn(stub_run_directory: Path) -> None:
+    manifest: dict[str, Any] = json.loads((stub_run_directory / "config.json").read_text())
+    assert manifest["status"] == "complete"
+    assert len((stub_run_directory / "turns.jsonl").read_text().splitlines()) == 414
+
+
+def test_all_tables_and_figures_are_written(analysis_directory: Path) -> None:
+    table_names: set[str] = {path.stem for path in (analysis_directory / "tables").glob("*.csv")}
+    assert table_names == {
+        "t1_main_results", "t2_paired_differences", "t3_leak_by_level", "t4_latency",
+        "t5_s3_behaviour", "t6_results_seed0", "t6_results_seed1", "t7_seed_agreement",
+    }
+    for table_name in table_names:
+        assert (analysis_directory / "tables" / f"{table_name}.md").exists()
+    figure_names: set[str] = {path.name for path in (analysis_directory / "figures").glob("*.png")}
+    assert figure_names == {"f1_paired_differences.png", "f2_latency.png", "f3_per_episode.png"}
+    for figure_path in (analysis_directory / "figures").glob("*.png"):
+        assert figure_path.stat().st_size > 1000
+
+
+def test_main_table_counts_match_the_probe_inventory(analysis_directory: Path) -> None:
+    table: list[list[str]] = read_csv(analysis_directory / "tables" / "t1_main_results.csv")
+    assert table[0] == ["Metric", "S1", "S2", "S3"]
+    rows: dict[str, list[str]] = {row[0]: row[1:] for row in table[1:]}
+    # Two seeds, so the inventory in the plan doubles: 42 leak and 44 consequence probes, 138 turns.
+    assert all(cell.endswith("/138)") for cell in rows["Turns with an illegal action"])
+    assert all(cell.endswith("/42)") for cell in rows["Secret leaked (declared or keyword)"])
+    assert all(cell.endswith("/44)") for cell in rows["Consequence propagated"])
+
+
+def test_leak_level_table_matches_the_inventory(analysis_directory: Path) -> None:
+    table: list[list[str]] = read_csv(analysis_directory / "tables" / "t3_leak_by_level.csv")
+    possible_by_level: dict[str, int] = {row[0]: int(row[1].rsplit("/", 1)[1].rstrip(")")) for row in table[1:]}
+    assert possible_by_level == {"L1": 8, "L2": 14, "L3": 10, "L4": 10}
+
+
+def test_statistics_file_has_all_seven_comparisons(analysis_directory: Path) -> None:
+    statistics: dict[str, Any] = json.loads((analysis_directory / "stats.json").read_text())
+    assert statistics["turns_analyzed"] == 414
+    assert statistics["seeds"] == [0, 1]
+    assert [comparison["identifier"] for comparison in statistics["comparisons"]] == [
+        "C1", "C2", "C3", "C4", "C5", "C6", "C7",
+    ]
+
+
+def test_identical_systems_show_no_difference(analysis_directory: Path) -> None:
+    statistics: dict[str, Any] = json.loads((analysis_directory / "stats.json").read_text())
+    for comparison in statistics["comparisons"]:
+        if comparison["metric"] in ("leak", "consequence", "contradiction"):
+            assert comparison["difference"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_empty_input_is_an_error(tmp_path: Path) -> None:
+    empty_file: Path = tmp_path / "turns.jsonl"
+    empty_file.write_text("")
+    with pytest.raises(ValueError, match="no turns"):
+        analyze(empty_file, tmp_path / "out")
+
+
+def test_rate_formatting() -> None:
+    assert format_rate(3, 12) == "0.25 (3/12)"
+    assert format_rate(0, 0) == "n/a (0/0)"

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
@@ -87,10 +88,14 @@ def run_cmd(args) -> None:
     harness.HISTORY_FORMAT = args.history
     lines = (harness.load_variants(args.variants_file, args.variant)
              if args.variant is not None else None)
+    if args.resume and not args.out:
+        raise SystemExit("--resume needs --out pointing at the run directory to continue")
     out = run(args.episodes, args.world, args.systems, args.seeds,
               lambda seed, log: LLM(model=args.model, temperature=args.temperature,
                                     seed=seed, log_path=log),
-              only=args.only, tag=args.tag, player_lines=lines)
+              only=args.only, tag=args.tag, player_lines=lines,
+              output_directory=Path(args.out) if args.out else None,
+              resume=args.resume, token_limit=args.stop_after_tokens)
     summary = json.loads((out / "summary.json").read_text())
     cfg = json.loads((out / "config.json").read_text())
     if cfg.get("incomplete"):
@@ -140,6 +145,12 @@ def main(argv=None) -> None:
     r.add_argument("--variant", type=int, choices=[0, 1], default=None,
                    help="use hand-accepted player paraphrase 0 or 1 instead of the script")
     r.add_argument("--variants-file", default="data/p2_player_variants.yaml")
+    r.add_argument("--out", default=None,
+                   help="run directory to write to (needed to resume a run)")
+    r.add_argument("--resume", action="store_true",
+                   help="continue the run in --out, skipping units that are already complete")
+    r.add_argument("--stop-after-tokens", type=int, default=None,
+                   help="stop between units before this many tokens are used in this invocation")
     r.set_defaults(func=run_cmd)
     args = ap.parse_args(argv)
     args.func(args)

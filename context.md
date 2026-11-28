@@ -299,12 +299,19 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
        standing fact); quality needs the P8 human rating;
      - L4 mostly measures the base model's own injection refusal.
 
-## Next (P4, not started)
+## P4 status
 
-- Freeze prompt p3.1, regen r1.0, validator, leak keywords and episodes;
-  decide the A3 model (20b vs 120b) and budget the run against the daily cap
-  (~400 turns × 3 systems × 2 seeds plus S3 retries ≈ 1M tokens on the free tier).
-- Run S1/S2/S3 on all 10 episodes × 2 seeds; bootstrap intervals; latency table.
+Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run itself has not started.
+
+- Built and tested offline: resumable run (`--out`, `--resume`, `--stop-after-tokens`), episode-major
+  order, manifest written at start with checksums, per-unit retry and `errors.jsonl`
+  (`harness.py`, `runplan.py`, `manifest.py`); quality checks (`scripts/p4_qc.py`); statistics, tables
+  and figures (`scripts/p4_stats.py`); go/no-go preflight (`scripts/p4_preflight.py`).
+- Token estimate for the full run corrected from ~1M to about 580k (about 750k with margin), from
+  per-turn costs measured on the verification runs.
+- To do before the run: freeze prompt p3.3, regen r1.0, validator, leak keywords and episodes with
+  tag `a3-freeze`; choose the A3 model (all systems and seeds must use one model); smoke run on e10.
+- Then: run S1/S2/S3 on all 10 episodes x 2 seeds, QC, hand check, statistics, report.
 
 ## Open questions
 

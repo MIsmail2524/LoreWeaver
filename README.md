@@ -34,12 +34,16 @@ Research framing, related work and evaluation protocol:
 | `loreweaver/harness.py` | Episode runner: scripted world, ground truth per turn, probes, timing |
 | `loreweaver/metrics.py` | Illegal-action, contradiction, leak (L1–L4), consequence metrics |
 | `loreweaver/cli.py` | `play` (talk to an NPC) and `run` (scripted episodes) |
+| `loreweaver/runplan.py`, `loreweaver/manifest.py` | Run units, resume bookkeeping, run manifest with checksums |
+| `loreweaver/stats.py`, `loreweaver/analysis.py` | Paired bootstrap and exact tests; tables and figures from `turns.jsonl` |
+| `loreweaver/quality.py`, `loreweaver/preflight.py` | Run quality checks and the pre-run go/no-go checks |
 | `episodes/a3_episodes.yaml` | 10 scripted episodes (6–10 turns) with ground truth and probes |
 | `data/` | Hand-labelled claim-fidelity samples, hand-checked player variants |
 | `results/` | Kept run outputs (gate run, history A/B, Groq health check) |
 | `scripts/` | Groq health check, P1 claim fidelity, P2 variants, P3 extraction study, offline re-scoring, `trace_turn.py` (stage-by-stage input/output of one turn) |
 | `context.md` | Running log of decisions, findings and status |
 | `docs/phase_checklist.md` | Every P1–P3 plan subtask mapped to its evidence |
+| `docs/p4_plan.md` | Implementation plan for P4: the A3 run, statistics and report |
 | `loreweaver/extract.py` | Separate claim extractor (measured in P3, not used in A3) |
 | `tests/` | Engine, validator, metric, harness and LLM-client tests (offline) |
 
@@ -55,6 +59,18 @@ python -m loreweaver.cli play --npc mara --system S3   # talk to an NPC (S3 comm
 python -m loreweaver.cli run --systems S1 S2 S3 --only e02   # compare systems on one episode
 python -m loreweaver.cli run --systems S1 --variant 0     # paraphrased player lines
 python scripts/trace_turn.py --episode e02 --turn 5 --system S3   # see every stage's input and output
+```
+
+Full A3 run (P4), resumable across days; each command stops cleanly at a unit boundary:
+
+```bash
+python scripts/p4_preflight.py --out runs/a3-main              # go / no-go, no API calls
+python -m loreweaver.cli run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
+    --stop-after-tokens 180000                                 # first day
+python -m loreweaver.cli run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
+    --resume --stop-after-tokens 180000                        # later days
+python scripts/p4_qc.py runs/a3-main                           # quality checks
+python scripts/p4_stats.py runs/a3-main/turns.jsonl results/a3 # tables, figures, stats.json
 ```
 
 Groq free tier allows 200,000 tokens/day per model, about 100–150 episode
