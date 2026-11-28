@@ -114,6 +114,13 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   ("you", "light", "lens") were replaced after they produced false successes.
 - **B27 S1 and S2 prompts are identical except the live parts** (location
   line, neighbourhood, recent events), enforced by a test (p3.2).
+- **B28 Latency and main-table layout** (2026-11-28, before `a3-freeze`): T4 has one row per
+  stage and one column per system, median/p95 in milliseconds. A stage a system does not have is
+  `--`, not 0: S1 has no retrieval, S1 and S2 are validated only for scoring so validation is `--`,
+  only S3 regenerates. End to end sums only the stages the system has. The harness now logs
+  `generation` (first call) and `regeneration` (later calls) apart; older rows fall back to `llm`
+  when the turn did not regenerate. T1 adds S3 regeneration and fallback rates and mean tokens
+  per turn. Analysis-only; no change to what the model sees.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 

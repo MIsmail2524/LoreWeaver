@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from stub_language_model import StubLanguageModel
 
-from LoreWeaver.analysis import analyze, format_rate
+from LoreWeaver.analysis import analyze, format_milliseconds, format_rate, turn_stage_seconds
 from LoreWeaver.harness import run
 
 ROOT: Path = Path(__file__).resolve().parents[1]
@@ -49,6 +49,7 @@ def test_all_tables_and_figures_are_written(analysis_directory: Path) -> None:
     table_names: set[str] = {path.stem for path in (analysis_directory / "tables").glob("*.csv")}
     assert table_names == {
         "t1_main_results", "t2_paired_differences", "t3_leak_by_level", "t4_latency",
+        "t4b_latency_s3_regeneration",
         "t5_s3_behaviour", "t6_results_seed0", "t6_results_seed1", "t7_seed_agreement",
     }
     for table_name in table_names:
@@ -101,3 +102,48 @@ def test_empty_input_is_an_error(tmp_path: Path) -> None:
 def test_rate_formatting() -> None:
     assert format_rate(3, 12) == "0.25 (3/12)"
     assert format_rate(0, 0) == "n/a (0/0)"
+
+
+def test_main_table_has_regeneration_and_token_rows(analysis_directory: Path) -> None:
+    table: list[list[str]] = read_csv(analysis_directory / "tables" / "t1_main_results.csv")
+    rows: dict[str, list[str]] = {row[0]: row[1:] for row in table[1:]}
+    regenerated: list[str] = rows["Turns regenerated (S3 only)"]
+    assert regenerated[:2] == ["--", "--"] and regenerated[2].endswith("/138)")
+    assert rows["Turns ending in the fallback line (S3 only)"][:2] == ["--", "--"]
+    tokens: list[int] = [int(cell) for cell in rows["Tokens per turn (mean, prompt + completion)"]]
+    # The stub spends 20 tokens per call; S3 regenerates on some turns, so it spends more.
+    assert tokens[0] == tokens[1] == 20 and tokens[2] > 20
+
+
+def test_latency_table_is_stage_by_system_with_absent_stages_marked(analysis_directory: Path) -> None:
+    table: list[list[str]] = read_csv(analysis_directory / "tables" / "t4_latency.csv")
+    assert table[0] == ["Stage", "S1 median / p95 (ms)", "S2 median / p95 (ms)", "S3 median / p95 (ms)"]
+    rows: dict[str, list[str]] = {row[0]: row[1:] for row in table[1:]}
+    assert rows["Turns"] == ["138", "138", "138"]
+    assert rows["Retrieval (context builder)"][0] == "--"
+    assert rows["Validation"][:2] == ["--", "--"]
+    assert rows["Regeneration (regenerated turns only)"][:2] == ["--", "--"]
+    for label in ("Generation (first model call)", "Commit (scripted world actions)",
+                  "End to end (sum of the stages above)"):
+        assert all(cell != "--" and " / " in cell for cell in rows[label])
+    # The stub reports 10 ms per call.
+    assert rows["Generation (first model call)"][0] == "10.0 / 10.0"
+
+
+def test_milliseconds_formatting() -> None:
+    assert format_milliseconds(None) == "n/a"
+    assert format_milliseconds(0.00006) == "0.06"
+    assert format_milliseconds(0.0123) == "12.3"
+    assert format_milliseconds(1.37495) == "1375"
+
+
+def test_turns_logged_before_the_generation_split_still_have_a_generation_time() -> None:
+    plain: dict[str, Any] = {"system": "S1", "s3_retries": 0,
+                             "timing": {"world": 0.001, "context": 0.0001, "llm": 0.8, "validate": 0.0001}}
+    assert turn_stage_seconds(plain, "generation") == 0.8
+    assert turn_stage_seconds(plain, "regeneration") == 0.0
+    # S1 has no retrieval or validation stage, so they are left out of its end-to-end time.
+    assert turn_stage_seconds(plain, "end_to_end") == pytest.approx(0.801)
+    regenerated: dict[str, Any] = {"system": "S3", "s3_retries": 1, "timing": {"llm": 2.0}}
+    assert turn_stage_seconds(regenerated, "generation") is None
+    assert turn_stage_seconds(regenerated, "regeneration") is None
