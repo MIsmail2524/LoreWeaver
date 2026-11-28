@@ -3,7 +3,7 @@
 Checks the manifest, turn counts, single model and prompt version, probe results,
 ground truth, and that re-scoring the stored proposals gives the stored scores.
 Exits with status 1 if any check fails.
-Usage: python scripts/p4_qc.py runs/a3-main [--episodes episodes/a3_episodes.yaml]
+Usage: uv run p4-qc runs/a3-main [--episodes episodes/a3_episodes.yaml]
 """
 import argparse
 import json
@@ -11,12 +11,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from LoreWeaver.scripts.rescore import rescore
 
-from rescore import rescore  # noqa: E402
-
-from LoreWeaver.harness import load_episodes  # noqa: E402
-from LoreWeaver.quality import (  # noqa: E402
+from LoreWeaver.harness import load_episodes
+from LoreWeaver.quality import (
     Finding,
     check_clean_code,
     check_ground_truth,
@@ -28,7 +26,7 @@ from LoreWeaver.quality import (  # noqa: E402
     failed_findings,
     report_failures,
 )
-from LoreWeaver.runplan import read_rows  # noqa: E402
+from LoreWeaver.runplan import read_rows
 
 
 def main() -> None:

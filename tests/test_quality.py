@@ -27,7 +27,7 @@ from LoreWeaver.runplan import read_rows
 ROOT: Path = Path(__file__).resolve().parents[1]
 WORLD: str = str(ROOT / "world" / "a3_world.yaml")
 EPISODES: str = str(ROOT / "episodes" / "a3_episodes.yaml")
-SCRIPT: Path = ROOT / "scripts" / "p4_qc.py"
+SCRIPT_MODULE: str = "LoreWeaver.scripts.p4_qc"
 
 SMALL_EPISODES: list[dict[str, Any]] = [
     {"id": "e01", "turns": [{"probe": {"kind": "recall"}}, {}]},
@@ -123,7 +123,7 @@ def stub_run_directory(tmp_path: Path) -> Path:
 
 
 def run_script(directory: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), str(directory)], capture_output=True,
+    return subprocess.run([sys.executable, "-m", SCRIPT_MODULE, str(directory)], capture_output=True,
                           text=True, cwd=ROOT)
 
 

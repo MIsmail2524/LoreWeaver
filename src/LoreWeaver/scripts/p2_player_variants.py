@@ -8,15 +8,12 @@ every variant; the hand check sets ok true/false. Only ok: true variants are
 used by the harness.
 """
 import json
-import sys
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from LoreWeaver.harness import load_episodes  # noqa: E402
-from LoreWeaver.llm import LLM  # noqa: E402
+from LoreWeaver.harness import load_episodes
+from LoreWeaver.llm import LLM
 
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["turns"],

@@ -90,7 +90,7 @@ def test_token_budget_reports_days_and_always_passes() -> None:
 
 def test_script_says_no_go_when_a_check_fails() -> None:
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "p4_preflight.py"), "--skip-tests",
+        [sys.executable, "-m", "LoreWeaver.scripts.p4_preflight", "--skip-tests",
          "--tag", "tag-that-does-not-exist", "--out", "does-not-exist"],
         capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 1

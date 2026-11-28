@@ -4,14 +4,11 @@ Writes data/p1_samples_v<prompt version>.jsonl. Labels are added by hand in
 data/p1_fidelity_labels.yaml and scored by scripts/p1_claim_fidelity.py.
 """
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from LoreWeaver.llm import LLM  # noqa: E402
-from LoreWeaver.prompts import PROMPT_VERSION, s1_system  # noqa: E402
-from LoreWeaver.world import load_world  # noqa: E402
+from LoreWeaver.llm import LLM
+from LoreWeaver.prompts import PROMPT_VERSION, s1_system
+from LoreWeaver.world import load_world
 
 TURNS = [
     "Hello. What's going on in town?",
@@ -25,7 +22,7 @@ TURNS = [
 ]
 NPCS = ["mara", "oswin", "dace"]
 
-if __name__ == "__main__":
+def main() -> None:
     g, _ = load_world("world/a3_world.yaml")
     llm = LLM(seed=1, log_path="runs/p1/calls.jsonl")
     out = Path(f"data/p1_samples_v{PROMPT_VERSION[1:]}.jsonl")
@@ -46,3 +43,7 @@ if __name__ == "__main__":
                 fh.write(json.dumps(row) + "\n")
             i += 1
     print(f"wrote {i} samples to {out}")
+
+
+if __name__ == "__main__":
+    main()

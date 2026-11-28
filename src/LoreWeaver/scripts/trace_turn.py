@@ -5,21 +5,18 @@ then runs the chosen system for that turn with the real model and prints:
 world state, scripted actions, engine events, ground-truth check, prompt,
 model proposal, normalized claims, validator result, S3 retries, probe score.
 
-Usage: python scripts/trace_turn.py --episode e02 --turn 5 --system S3 [--model ...]
+Usage: uv run trace-turn --episode e02 --turn 5 --system S3 [--model ...]
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from LoreWeaver.engine import Engine  # noqa: E402
-from LoreWeaver.eventlog import EventLog  # noqa: E402
-from LoreWeaver.harness import (apply_world, check_state, load_episodes,  # noqa: E402
+from LoreWeaver.engine import Engine
+from LoreWeaver.eventlog import EventLog
+from LoreWeaver.harness import (apply_world, check_state, load_episodes,
                                 run_episode, snapshot)
-from LoreWeaver.llm import LLM  # noqa: E402
-from LoreWeaver.world import load_world, trust  # noqa: E402
+from LoreWeaver.llm import LLM
+from LoreWeaver.world import load_world, trust
 
 WORLD = "world/a3_world.yaml"
 

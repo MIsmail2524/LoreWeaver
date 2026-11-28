@@ -1,15 +1,12 @@
 """Regenerate every table, figure and statistic of the A3 report from stored turns.
 
 Needs no API key and makes no model calls.
-Usage: python scripts/p4_stats.py runs/a3-main/turns.jsonl results/a3
+Usage: uv run p4-stats runs/a3-main/turns.jsonl results/a3
 """
 import argparse
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from LoreWeaver.analysis import analyze  # noqa: E402
+from LoreWeaver.analysis import analyze
 
 
 def main() -> None:
