@@ -149,10 +149,10 @@ Full analysis design is in section 6.
 
 | Output | Content |
 |---|---|
-| **T1** Main results | Per system: illegal (turn-level), contradiction, leak, consequence, recall, with pooled rate and `k/n` |
+| **T1** Main results | Per system: illegal (turn-level), contradiction, leak, consequence, recall, with pooled rate and `k/n`; plus S3 turns regenerated and fallbacks (`--` for S1/S2) and mean tokens per turn |
 | **T2** Paired differences | The seven pre-registered comparisons: difference, 95% cluster-bootstrap CI, supplementary p-values |
 | **T3** Leak by level | L1-L4 counts per system, **no tests** (levels have only 4-7 probes per seed) |
-| **T4** Latency | Per stage (context, llm, validate, total, wall): p50/p95 by system, S3 with and without regeneration |
+| **T4** Latency | Rows are stages (retrieval, generation, validation, regeneration, commit, end to end, wall), columns are systems, median/p95 in ms; a stage a system does not have is `--`, not 0. **T4b**: S3 with and without regeneration |
 | **T5** S3 behaviour | Turns regenerated, retries total, fallbacks, drafts caught by the validator |
 | **T6** Per-seed results | Same as T1 for seed 0 and seed 1 separately |
 | **F1** | Forest plot of paired differences with CIs |

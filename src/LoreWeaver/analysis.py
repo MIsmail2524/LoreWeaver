@@ -16,7 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as pyplot  # noqa: E402
 
-from .metrics import summarize  # noqa: E402
+from .metrics import _pct as percentile  # noqa: E402  (same percentile rule as summary.json)
 from .runplan import read_rows  # noqa: E402
 from .stats import (  # noqa: E402
     ComparisonResult,
@@ -39,7 +39,22 @@ MAIN_METRICS: tuple[tuple[str, str], ...] = (
     ("consequence_strict", "Consequence propagated (strict)"),
 )
 LEAK_LEVELS: tuple[str, ...] = ("L1", "L2", "L3", "L4")
-LATENCY_STAGES: tuple[str, ...] = ("context", "llm", "validate", "total", "wall")
+ABSENT: str = "--"  # a stage or count a system does not have, as opposed to a measured zero
+
+# (stage key, row label, systems that have the stage). S1 uses a fixed prompt, so it has no
+# retrieval. S1 and S2 are validated only to score them, so validation is not part of their
+# pipeline. Only S3 regenerates. Commit is the scripted world actions, the same for every system.
+LATENCY_STAGES: tuple[tuple[str, str, frozenset[str]], ...] = (
+    ("context", "Retrieval (context builder)", frozenset({"S2", "S3"})),
+    ("generation", "Generation (first model call)", frozenset(SYSTEMS)),
+    ("validate", "Validation", frozenset({"S3"})),
+    ("regeneration", "Regeneration (regenerated turns only)", frozenset({"S3"})),
+    ("world", "Commit (scripted world actions)", frozenset(SYSTEMS)),
+    ("end_to_end", "End to end (sum of the stages above)", frozenset(SYSTEMS)),
+    ("wall", "Wall clock (includes rate-limit waits)", frozenset(SYSTEMS)),
+)
+STAGE_SYSTEMS: dict[str, frozenset[str]] = {stage: systems for stage, _, systems in LATENCY_STAGES}
+S3_SPLIT_STAGES: tuple[str, ...] = ("generation", "validate", "regeneration", "end_to_end")
 
 
 def format_rate(happened: int, possible: int) -> str:
@@ -49,8 +64,16 @@ def format_rate(happened: int, possible: int) -> str:
     return f"{happened / possible:.2f} ({happened}/{possible})"
 
 
-def format_seconds(value: float | None) -> str:
-    return "n/a" if value is None else f"{value:.2f}"
+def format_milliseconds(seconds: float | None) -> str:
+    """Seconds shown as milliseconds, with enough digits for sub-millisecond stages."""
+    if seconds is None:
+        return "n/a"
+    milliseconds: float = seconds * 1000
+    if milliseconds < 10:
+        return f"{milliseconds:.2f}"
+    if milliseconds < 100:
+        return f"{milliseconds:.1f}"
+    return f"{milliseconds:.0f}"
 
 
 def write_table(directory: Path, name: str, header: list[str], rows: list[list[str]]) -> None:
@@ -67,7 +90,15 @@ def write_table(directory: Path, name: str, header: list[str], rows: list[list[s
     (directory / f"{name}.md").write_text("\n".join(lines) + "\n")
 
 
-def main_results_rows(observations: list[Observation], seed: int | None) -> list[list[str]]:
+def mean_tokens_per_turn(rows: list[dict[str, Any]]) -> str:
+    """Prompt plus completion tokens per turn, regenerations included."""
+    if not rows:
+        return "n/a"
+    return f"{sum(sum(row['tokens']) for row in rows) / len(rows):.0f}"
+
+
+def main_results_rows(observations: list[Observation], turn_rows: list[dict[str, Any]],
+                      seed: int | None) -> list[list[str]]:
     """One row per metric, one column per system, for all seeds or for a single seed."""
     rows: list[list[str]] = []
     for metric, description in MAIN_METRICS:
@@ -76,6 +107,17 @@ def main_results_rows(observations: list[Observation], seed: int | None) -> list
             happened, possible = count_outcomes(observations, metric, system, seed=seed)
             row.append(format_rate(happened, possible))
         rows.append(row)
+    rows_by_system: dict[str, list[dict[str, Any]]] = {
+        system: [row for row in turn_rows if row["system"] == system and (seed is None or row["seed"] == seed)]
+        for system in SYSTEMS
+    }
+    s3_rows: list[dict[str, Any]] = rows_by_system["S3"]
+    rows.append(["Turns regenerated (S3 only)", ABSENT, ABSENT,
+                 format_rate(sum(row["s3_retries"] > 0 for row in s3_rows), len(s3_rows))])
+    rows.append(["Turns ending in the fallback line (S3 only)", ABSENT, ABSENT,
+                 format_rate(sum(bool(row["s3_fallback"]) for row in s3_rows), len(s3_rows))])
+    rows.append(["Tokens per turn (mean, prompt + completion)",
+                 *[mean_tokens_per_turn(rows_by_system[system]) for system in SYSTEMS]])
     return rows
 
 
@@ -112,22 +154,74 @@ def leak_level_rows(observations: list[Observation]) -> list[list[str]]:
     return rows
 
 
+def turn_stage_seconds(row: dict[str, Any], stage: str) -> float | None:
+    """Seconds one turn spent in one stage; None when the turn's log cannot tell.
+
+    Turns logged before generation and regeneration were timed apart only have the
+    total model time: it is all generation when the turn did not regenerate.
+    """
+    timing: dict[str, float] = row["timing"]
+    regenerated: bool = row.get("s3_retries", 0) > 0
+    if stage == "generation":
+        if "generation" in timing:
+            return timing["generation"]
+        return None if regenerated else timing.get("llm")
+    if stage == "regeneration":
+        if "regeneration" in timing:
+            return timing["regeneration"]
+        return None if regenerated else 0.0
+    if stage == "end_to_end":
+        stages: list[str] = ["world", "llm"] + [
+            name for name in ("context", "validate") if row["system"] in STAGE_SYSTEMS[name]
+        ]
+        return sum(timing.get(name, 0.0) for name in stages)
+    return timing.get(stage)
+
+
+def latency_cell(rows: list[dict[str, Any]], stage: str) -> str:
+    """Median / 95th percentile of one stage over some turns, in milliseconds."""
+    values: list[float] = [value for value in (turn_stage_seconds(row, stage) for row in rows)
+                           if value is not None]
+    if not values:
+        return "n/a"
+    return f"{format_milliseconds(percentile(values, 0.5))} / {format_milliseconds(percentile(values, 0.95))}"
+
+
 def latency_rows(rows: list[dict[str, Any]]) -> list[list[str]]:
-    """Median and 95th percentile of each stage, per system, and S3 split by regeneration."""
-    groups: list[tuple[str, list[dict[str, Any]]]] = [
-        (system, [row for row in rows if row["system"] == system]) for system in SYSTEMS
-    ]
+    """One row per stage, one column per system; a stage a system does not have is ``--``."""
+    rows_by_system: dict[str, list[dict[str, Any]]] = {
+        system: [row for row in rows if row["system"] == system] for system in SYSTEMS
+    }
+    table: list[list[str]] = [["Turns", *[str(len(rows_by_system[system])) for system in SYSTEMS]]]
+    for stage, label, systems in LATENCY_STAGES:
+        line: list[str] = [label]
+        for system in SYSTEMS:
+            if system not in systems:
+                line.append(ABSENT)
+                continue
+            stage_rows: list[dict[str, Any]] = rows_by_system[system]
+            if stage == "regeneration":
+                stage_rows = [row for row in stage_rows if row["s3_retries"] > 0]
+            line.append(latency_cell(stage_rows, stage))
+        table.append(line)
+    return table
+
+
+def s3_latency_rows(rows: list[dict[str, Any]]) -> list[list[str]]:
+    """S3 latency split by whether the turn regenerated."""
     s3_rows: list[dict[str, Any]] = [row for row in rows if row["system"] == "S3"]
-    groups.append(("S3 without regeneration", [row for row in s3_rows if row["s3_retries"] == 0]))
-    groups.append(("S3 with regeneration", [row for row in s3_rows if row["s3_retries"] > 0]))
+    groups: list[tuple[str, list[dict[str, Any]]]] = [
+        ("S3 without regeneration", [row for row in s3_rows if row["s3_retries"] == 0]),
+        ("S3 with regeneration", [row for row in s3_rows if row["s3_retries"] > 0]),
+    ]
     table: list[list[str]] = []
     for name, group_rows in groups:
-        if not group_rows:
-            continue
-        latency: dict[str, Any] = summarize(group_rows)["latency_s"]
         line: list[str] = [name, str(len(group_rows))]
-        for stage in LATENCY_STAGES:
-            line.append(f"{format_seconds(latency[stage]['p50'])} / {format_seconds(latency[stage]['p95'])}")
+        for stage in S3_SPLIT_STAGES:
+            if stage == "regeneration" and name == "S3 without regeneration":
+                line.append(ABSENT)
+            else:
+                line.append(latency_cell(group_rows, stage))
         table.append(line)
     return table
 
@@ -173,20 +267,26 @@ def draw_forest_plot(results: list[ComparisonResult], path: Path) -> None:
 
 
 def draw_latency_plot(rows: list[dict[str, Any]], path: Path) -> None:
-    """Median seconds per stage for each system."""
-    stages: tuple[str, ...] = ("context", "llm", "validate")
+    """Mean milliseconds per stage for each system, stacked; means add up to the end-to-end mean.
+
+    A stage a system does not have adds nothing to its bar.
+    """
+    stages: tuple[str, ...] = ("context", "generation", "validate", "regeneration", "world")
+    labels: dict[str, str] = {stage: label for stage, label, _ in LATENCY_STAGES}
     figure, axes = pyplot.subplots(figsize=(6, 4))
     bottoms: list[float] = [0.0] * len(SYSTEMS)
     for stage in stages:
-        medians: list[float] = []
+        means: list[float] = []
         for system in SYSTEMS:
-            system_rows: list[dict[str, Any]] = [row for row in rows if row["system"] == system]
-            median: float | None = summarize(system_rows)["latency_s"][stage]["p50"] if system_rows else None
-            medians.append(median or 0.0)
-        axes.bar(list(SYSTEMS), medians, bottom=bottoms, label=stage)
-        bottoms = [bottom + median for bottom, median in zip(bottoms, medians)]
-    axes.set_ylabel("Median seconds per turn")
-    axes.legend()
+            values: list[float] = []
+            if system in STAGE_SYSTEMS[stage]:
+                values = [value for row in rows if row["system"] == system
+                          if (value := turn_stage_seconds(row, stage)) is not None]
+            means.append(1000 * sum(values) / len(values) if values else 0.0)
+        axes.bar(list(SYSTEMS), means, bottom=bottoms, label=labels[stage].split(" (")[0])
+        bottoms = [bottom + mean for bottom, mean in zip(bottoms, means)]
+    axes.set_ylabel("Mean milliseconds per turn")
+    axes.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
     figure.tight_layout()
     figure.savefig(path, dpi=150)
     pyplot.close(figure)
@@ -233,15 +333,20 @@ def analyze(turns_path: Path, output_directory: Path, resamples: int = 10_000) -
     results: list[ComparisonResult] = compare_all(observations, resamples=resamples)
 
     system_header: list[str] = ["Metric", *SYSTEMS]
-    write_table(tables_directory, "t1_main_results", system_header, main_results_rows(observations, None))
+    write_table(tables_directory, "t1_main_results", system_header,
+                main_results_rows(observations, rows, None))
     write_table(tables_directory, "t2_paired_differences", COMPARISON_HEADER, comparison_rows(results))
     write_table(tables_directory, "t3_leak_by_level", ["Level", *SYSTEMS], leak_level_rows(observations))
-    write_table(tables_directory, "t4_latency", ["Group", "Turns", *[f"{stage} p50 / p95 (s)" for stage in LATENCY_STAGES]],
-                latency_rows(rows))
+    write_table(tables_directory, "t4_latency",
+                ["Stage", *[f"{system} median / p95 (ms)" for system in SYSTEMS]], latency_rows(rows))
+    s3_labels: dict[str, str] = {stage: label.split(" (")[0] for stage, label, _ in LATENCY_STAGES}
+    write_table(tables_directory, "t4b_latency_s3_regeneration",
+                ["Group", "Turns", *[f"{s3_labels[stage]} median / p95 (ms)" for stage in S3_SPLIT_STAGES]],
+                s3_latency_rows(rows))
     write_table(tables_directory, "t5_s3_behaviour", ["Count", "Value"], s3_behaviour_rows(rows))
     for seed in seeds:
         write_table(tables_directory, f"t6_results_seed{seed}", system_header,
-                    main_results_rows(observations, seed))
+                    main_results_rows(observations, rows, seed))
     agreement: list[list[str]] = agreement_rows(observations, seeds)
     if agreement:
         write_table(tables_directory, "t7_seed_agreement", ["Metric", *SYSTEMS], agreement)

@@ -192,6 +192,9 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
                 prop = Proposal(npc=npc, dialogue=FALLBACK_LINE)
                 violations = []
         timing["llm"] = sum(r.latency_s for r in recs)
+        # The first call is generation; later calls (S3 only) are regenerations.
+        timing["generation"] = recs[0].latency_s
+        timing["regeneration"] = sum(r.latency_s for r in recs[1:])
         timing["validate"] = val_time
         # Sum of stages; wall time would also count rate-limit sleeps.
         timing["total"] = sum(timing[k] for k in ("world", "context", "llm", "validate"))
