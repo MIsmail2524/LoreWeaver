@@ -3,22 +3,19 @@ the 60 hand-labelled P1 samples. All triples (self, extracted, gold) are
 normalized with validator.normalize_claim before matching.
 
 Writes data/p3_extracted_claims.jsonl (cached; delete it to re-extract).
-Usage: python scripts/p3_extraction_fidelity.py [--model openai/gpt-oss-120b]
+Usage: uv run p3-extraction-fidelity [--model openai/gpt-oss-120b]
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from loreweaver.extract import EXTRACT_VERSION, extract_claims  # noqa: E402
-from loreweaver.llm import LLM  # noqa: E402
-from loreweaver.schemas import Claim  # noqa: E402
-from loreweaver.validator import normalize_claims  # noqa: E402
-from loreweaver.world import load_world  # noqa: E402
+from LoreWeaver.extract import EXTRACT_VERSION, extract_claims
+from LoreWeaver.llm import LLM
+from LoreWeaver.schemas import Claim
+from LoreWeaver.validator import normalize_claims
+from LoreWeaver.world import load_world
 
 CACHE = Path("data/p3_extracted_claims.jsonl")
 

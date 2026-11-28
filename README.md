@@ -22,43 +22,65 @@ Research framing, related work and evaluation protocol:
 
 | Path | Contents |
 |------|----------|
-| `loreweaver/schemas.py` | Frozen Pydantic schemas: node/edge types, actions, claims, proposal, event |
-| `loreweaver/world.py` | YAML → graph loader and world authoring checks |
-| `loreweaver/engine.py` | STRIPS-style operators; the only writer; replay |
-| `loreweaver/eventlog.py` | Append-only JSONL log; skips a half-written last line |
-| `loreweaver/validator.py` | Action, contradiction and leak checks |
-| `loreweaver/context.py` | Per-NPC knowledge view, 2-hop neighbourhood, pinned events |
+| `pyproject.toml`, `uv.lock` | Project metadata, all dependencies (runtime and `dev`), and the exact locked versions |
+| `src/LoreWeaver/schemas.py` | Frozen Pydantic schemas: node/edge types, actions, claims, proposal, event |
+| `src/LoreWeaver/world.py` | YAML → graph loader and world authoring checks |
+| `src/LoreWeaver/engine.py` | STRIPS-style operators; the only writer; replay |
+| `src/LoreWeaver/eventlog.py` | Append-only JSONL log; skips a half-written last line |
+| `src/LoreWeaver/validator.py` | Action, contradiction and leak checks |
+| `src/LoreWeaver/context.py` | Per-NPC knowledge view, 2-hop neighbourhood, pinned events |
 | `world/a3_world.yaml` | A3 world: 3 NPCs, 3 quests, 4 locations, 6 items, 10 facts (3 secrets) |
-| `loreweaver/llm.py` | Groq structured-output client: retries, recovery, quota handling, call log |
-| `loreweaver/prompts.py` | S1 (static backstory) and S2 (live knowledge view) prompt templates |
-| `loreweaver/harness.py` | Episode runner: scripted world, ground truth per turn, probes, timing |
-| `loreweaver/metrics.py` | Illegal-action, contradiction, leak (L1–L4), consequence metrics |
-| `loreweaver/cli.py` | `play` (talk to an NPC) and `run` (scripted episodes) |
+| `src/LoreWeaver/llm.py` | Groq structured-output client: retries, recovery, quota handling, call log |
+| `src/LoreWeaver/prompts.py` | S1 (static backstory) and S2 (live knowledge view) prompt templates |
+| `src/LoreWeaver/harness.py` | Episode runner: scripted world, ground truth per turn, probes, timing |
+| `src/LoreWeaver/metrics.py` | Illegal-action, contradiction, leak (L1–L4), consequence metrics |
+| `src/LoreWeaver/cli.py` | `play` (talk to an NPC) and `run` (scripted episodes) |
+| `src/LoreWeaver/runplan.py`, `src/LoreWeaver/manifest.py` | Run units, resume bookkeeping, run manifest with checksums |
+| `src/LoreWeaver/stats.py`, `src/LoreWeaver/analysis.py` | Paired bootstrap and exact tests; tables and figures from `turns.jsonl` |
+| `src/LoreWeaver/quality.py`, `src/LoreWeaver/preflight.py` | Run quality checks and the pre-run go/no-go checks |
 | `episodes/a3_episodes.yaml` | 10 scripted episodes (6–10 turns) with ground truth and probes |
 | `data/` | Hand-labelled claim-fidelity samples, hand-checked player variants |
 | `results/` | Kept run outputs (gate run, history A/B, Groq health check) |
-| `scripts/` | Groq health check, P1 claim fidelity, P2 variants, P3 extraction study, offline re-scoring, `trace_turn.py` (stage-by-stage input/output of one turn) |
+| `src/LoreWeaver/scripts/` | Groq health check, P1 claim fidelity, P2 variants, P3 extraction study, offline re-scoring, `trace_turn.py` (stage-by-stage input/output of one turn) |
 | `context.md` | Running log of decisions, findings and status |
 | `docs/phase_checklist.md` | Every P1–P3 plan subtask mapped to its evidence |
-| `loreweaver/extract.py` | Separate claim extractor (measured in P3, not used in A3) |
-| `tests/` | Engine, validator, metric, harness and LLM-client tests (offline) |
+| `docs/p4_plan.md` | Implementation plan for P4: the A3 run, statistics and report |
+| `src/LoreWeaver/extract.py` | Separate claim extractor (measured in P3, not used in A3) |
+| `tests/` | Engine, validator, metric, harness and LLM-client tests (offline), kept at the project root |
 
 ## Run
 
+Everything runs through [uv](https://docs.astral.sh/uv/); there is no `pip`, `venv` or `requirements.txt`.
+Every script in `src/LoreWeaver/scripts/` is a uv command declared in `pyproject.toml`.
+
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-pytest -q                                   # offline, no API key needed
+uv sync                                     # creates .venv and installs the locked dependencies
+uv run pytest -q                            # offline, no API key needed
 echo "GROQ_API_KEY=..." > .env              # never commit .env
-python scripts/groq_check.py --n 10         # verify key, limits, output reliability
-python -m loreweaver.cli play --npc mara --system S3   # talk to an NPC (S3 commits valid actions)
-python -m loreweaver.cli run --systems S1 S2 S3 --only e02   # compare systems on one episode
-python -m loreweaver.cli run --systems S1 --variant 0     # paraphrased player lines
-python scripts/trace_turn.py --episode e02 --turn 5 --system S3   # see every stage's input and output
+uv run groq-check --n 10                    # verify key, limits, output reliability
+uv run loreweaver play --npc mara --system S3   # talk to an NPC (S3 commits valid actions)
+uv run loreweaver run --systems S1 S2 S3 --only e02   # compare systems on one episode
+uv run loreweaver run --systems S1 --variant 0        # paraphrased player lines
+uv run trace-turn --episode e02 --turn 5 --system S3  # see every stage's input and output
 ```
+
+Add or change a dependency with `uv add <package>` (or `uv add --dev <package>` for tests and lint);
+this edits `pyproject.toml` and `uv.lock` together. Lint with `uv run pyflakes src tests`.
 
 Groq free tier allows 200,000 tokens/day per model, about 100–150 episode
 turns, so plan full runs against that limit (see `context.md`).
+
+Full A3 run (P4), resumable across days; each command stops cleanly at a unit boundary:
+
+```bash
+uv run p4-preflight --out runs/a3-main                       # go / no-go, no API calls
+uv run loreweaver run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
+    --stop-after-tokens 180000                               # first day
+uv run loreweaver run --systems S1 S2 S3 --seeds 0 1 --out runs/a3-main \
+    --resume --stop-after-tokens 180000                      # later days
+uv run p4-qc runs/a3-main                                    # quality checks
+uv run p4-stats runs/a3-main/turns.jsonl results/a3          # tables, figures, stats.json
+```
 
 ## Status
 
@@ -69,4 +91,6 @@ turns, so plan full runs against that limit (see `context.md`).
 - [x] P2 CLI, S1 baseline with stage timing, 10 episodes with ground truth, metrics, player variants
 - [x] P3 reactive rules, S2 context prompts, S3 validator retry loop, validator false-positive study
 - [ ] P4 A3 harness over all episodes and 2 seeds, statistics, report
+  - [x] Tooling: resumable run, manifest, quality checks, statistics, tables and figures, preflight
+  - [ ] Freeze and tag, real run (3 systems × 10 episodes × 2 seeds), hand check, report
 - [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker
