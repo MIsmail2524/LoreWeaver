@@ -2,6 +2,7 @@
 
   uv run loreweaver play --npc mara --system S3   # talk to one NPC
   uv run loreweaver run --systems S1 --seeds 0 1  # scripted episodes
+  uv run loreweaver serve --offline               # web UI (stub model, no key)
 """
 from __future__ import annotations
 
@@ -75,6 +76,22 @@ def play(args) -> None:
             ok, problems = eng.commit(prop.actions, turn=turn)
             console.print(f"  committed {[a.type for a in prop.actions]}" if ok
                           else f"  [red]not committed[/]: {problems}")
+
+
+def serve_cmd(args) -> None:
+    """Web UI: a small text adventure over the engine (see webapp.py)."""
+    from . import webapp
+    data_dir = Path(args.data_dir)
+    if args.offline:
+        llm = webapp.OfflineLanguageModel(args.world)
+    else:
+        try:
+            llm = LLM(model=args.model, temperature=args.temperature, seed=args.seed,
+                      log_path=data_dir / "calls.jsonl", provider=args.provider)
+        except (RuntimeError, ValueError) as e:
+            raise SystemExit(f"{e}\nStart with --offline to try the UI without an API key.")
+    app = webapp.App(llm, world_path=args.world, data_dir=data_dir)
+    webapp.serve(app, args.host, args.port)
 
 
 def _fmt(r):
@@ -156,6 +173,15 @@ def main(argv=None) -> None:
     r.add_argument("--stop-after-tokens", type=int, default=None,
                    help="stop between units before this many tokens are used in this invocation")
     r.set_defaults(func=run_cmd)
+    w = sub.add_parser("serve", help="web UI: play the world in a browser")
+    w.add_argument("--host", default="127.0.0.1")
+    w.add_argument("--port", type=int, default=8000)
+    w.add_argument("--offline", action="store_true",
+                   help="use a built-in stub model instead of an API (no key needed)")
+    w.add_argument("--seed", type=int, default=0)
+    w.add_argument("--data-dir", default="runs/web",
+                   help="where the SQLite database and per-session event logs go")
+    w.set_defaults(func=serve_cmd)
     args = ap.parse_args(argv)
     args.func(args)
 

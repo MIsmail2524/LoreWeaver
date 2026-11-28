@@ -133,6 +133,18 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   then label two independent samples, not seeded sampling. A Groq model left in `LW_MODEL` is
   ignored for Gemini. Gemini results are not comparable with gpt-oss results. Gemini's 429 carries
   the quota id only in the error body, so the daily-limit check reads the body too.
+- **B30 Cost and error analysis** (2026-11-28, analysis only): `t8_cost` gives list-price cost per
+  turn from `pricing.py` (prices checked 2026-11-28 with source URLs; free-tier use is $0).
+  `error_analysis.py` groups failed turns into 11 causes with planned fixes (`error_analysis.md`,
+  `error_cases.csv`, also written by `p4-stats`). `docs/test_sets.md` documents each test set and
+  its separation: e01, e02, e03 and e05 were development episodes; e04 and e06–e10 (42 turns,
+  32 probes per system and seed) were never run before A3.
+- **B31 Web game UI** (2026-11-28): `loreweaver serve` (stdlib `http.server`, vanilla JS). Player
+  actions and S3 NPC actions go through `Engine.commit`; S1/S2 actions are shown, never committed.
+  Sessions persist in SQLite (`runs/web/loreweaver.db`) and the JSONL event log, and resume by
+  `Engine.replay`. In the UI the S1 prompt is built from the starting world, as in the harness,
+  since player actions change the live world. `--offline` uses a stub model for demos without a key.
+  Quest turn-in locations are shown but not enforced (engine preconditions only).
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
