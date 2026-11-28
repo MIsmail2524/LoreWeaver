@@ -127,9 +127,11 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
   Gemini's OpenAI-compatible endpoint through the `openai` SDK; default model `gemini-2.5-flash`.
   Nullable fields are sent as `anyOf` instead of a list of types; the meaning is unchanged. A 429
   naming a `PerDay` quota stops the run like Groq's daily cap. The manifest records `provider` and
-  resume refuses a change, so one run never mixes providers. Groq stays the default. Not yet
-  checked against the live Gemini API (no key on the dev machine); run `groq-check --provider
-  gemini` before using it for results. Gemini results are not comparable with gpt-oss results.
+  resume refuses a change, so one run never mixes providers. Groq stays the default. Live check
+  2026-11-28 (`groq-check --provider gemini --model gemini-2.5-flash-lite --n 8`): 8/8 first-try
+  valid, p50 2.6 s. Gemini rejects the `seed` field (400 "Unknown name"), so it is not sent: seeds
+  then label two independent samples, not seeded sampling. A Groq model left in `LW_MODEL` is
+  ignored for Gemini. Gemini results are not comparable with gpt-oss results.
 - **B6 Lenient reveal_fact mapping.** `actor`/`to` are mapped to
   `speaker`/`listener` for reveal_fact before validation (common model slip).
 
@@ -329,6 +331,24 @@ Tooling is built on branch `p4-implementation` (see `docs/p4_plan.md`); the run 
 - To do before the run: freeze prompt p3.3, regen r1.0, validator, leak keywords and episodes with
   tag `a3-freeze`; choose the A3 model (all systems and seeds must use one model); smoke run on e10.
 - Then: run S1/S2/S3 on all 10 episodes x 2 seeds, QC, hand check, statistics, report.
+
+## P4 run decisions (L1–L8 of docs/p4_plan.md, locked 2026-11-28 before `a3-freeze`)
+
+A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cannot finish the
+~580k-token run by then, so:
+
+- **L1 model:** `gemini-2.5-flash-lite` through the Gemini provider (B29) for every system and seed.
+  No pilot result from gpt-oss is mixed in or compared directly.
+- **L2 quota:** Gemini key; the run stops cleanly on a daily quota and resumes from `runs/a3-main`.
+- **L3 seeds/temperature:** seeds 0 and 1, temperature 0.7, `reasoning_effort="low"`. Gemini does not
+  accept `seed`, so the two seeds are two independent samples (stated as a limitation).
+- **L4 player lines:** original episode lines; variants not run.
+- **L5 leak levels:** L1–L4 as defined in B12, frozen.
+- **L6 `change_trust` loophole:** left as is; episodes score NPC actions and never commit them (B7).
+- **L7 leak keywords:** frozen as in `world/a3_world.yaml`; keyword layer reported as a lower bound.
+- **L8 analysis:** pre-registered comparisons C1–C7 and methods of docs/p4_plan.md section 6.
+- **Run isolation:** the run executes from a git worktree checked out at tag `a3-freeze`
+  (`runs/a3-worktree`), so later edits in the main checkout cannot change it or break `--resume`.
 
 ## Open questions
 

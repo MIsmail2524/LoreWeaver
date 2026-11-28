@@ -93,6 +93,15 @@ def test_gemini_client_uses_its_key_endpoint_and_default_model(clean_environment
     assert llm.model == "gemini-2.5-flash"
     clean_environment.setenv("LW_MODEL", "gemini-2.5-pro")
     assert LLM(provider="gemini").model == "gemini-2.5-pro"
+    # A Groq model left in LW_MODEL is not sent to Gemini, and the reverse.
+    clean_environment.setenv("LW_MODEL", "openai/gpt-oss-20b")
+    assert LLM(provider="gemini").model == "gemini-2.5-flash"
+    assert LLM(provider="gemini", model="gemini-2.5-flash-lite").model == "gemini-2.5-flash-lite"
+    clean_environment.setenv("GROQ_API_KEY", "test-key")
+    pytest.importorskip("groq")
+    assert LLM().model == "openai/gpt-oss-20b"
+    clean_environment.setenv("LW_MODEL", "gemini-2.5-pro")
+    assert LLM().model == "openai/gpt-oss-20b"
 
 
 def test_missing_key_names_the_variable(clean_environment) -> None:
@@ -114,7 +123,9 @@ def test_gemini_proposal_sends_the_any_of_schema(clean_environment) -> None:
     sent_schema: dict = request["response_format"]["json_schema"]["schema"]
     assert sent_schema == gemini_schema(PROPOSAL_JSON_SCHEMA)
     assert request["response_format"]["json_schema"]["strict"] is True
-    assert (request["seed"], request["reasoning_effort"]) == (3, "low")
+    assert "seed" not in request  # Gemini rejects the field
+    assert request["reasoning_effort"] == "low"
+    assert record.seed == 3  # still logged as the run's seed label
 
 
 def test_groq_proposal_keeps_the_original_schema(clean_environment) -> None:
@@ -125,6 +136,7 @@ def test_groq_proposal_keeps_the_original_schema(clean_environment) -> None:
     llm.client = fake_client(completions)
     llm.propose("system prompt", [{"role": "user", "content": "hi"}], "mara", "p-test")
     assert completions.requests[0]["response_format"]["json_schema"]["schema"] == PROPOSAL_JSON_SCHEMA
+    assert completions.requests[0]["seed"] == 0
 
 
 def test_gemini_daily_quota_stops_the_run(clean_environment) -> None:

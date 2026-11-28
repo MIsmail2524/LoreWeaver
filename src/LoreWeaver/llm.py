@@ -32,12 +32,22 @@ class Provider:
     default_model: str
     sdk: str                      # Python package whose client and error classes are used
     base_url: str | None = None   # None: the SDK's own default
+    sends_seed: bool = True       # Gemini's endpoint rejects "seed" (400 "Unknown name")
+    model_prefixes: tuple[str, ...] = ()  # model ids this provider serves; empty: any
+
+    def serves(self, model: str) -> bool:
+        """Whether a model id belongs to this provider (used to ignore another provider's LW_MODEL)."""
+        if self.model_prefixes:
+            return model.startswith(self.model_prefixes)
+        return not any(model.startswith(other.model_prefixes)
+                       for other in PROVIDERS.values() if other.model_prefixes)
 
 
 PROVIDERS: dict[str, Provider] = {
     "groq": Provider("groq", "GROQ_API_KEY", DEFAULT_MODEL, "groq"),
     "gemini": Provider("gemini", "GEMINI_API_KEY", "gemini-2.5-flash", "openai",
-                       "https://generativelanguage.googleapis.com/v1beta/openai/"),
+                       "https://generativelanguage.googleapis.com/v1beta/openai/",
+                       sends_seed=False, model_prefixes=("gemini", "gemma")),
 }
 DEFAULT_PROVIDER = "groq"
 
@@ -192,7 +202,13 @@ class LLM:
         self.client = client_class(api_key=key, max_retries=0, timeout=30.0, **options)
         self.provider = spec.name
         self.rate_waits: list[float] = []   # seconds slept on 429/5xx, for diagnostics
-        self.model = model or os.environ.get("LW_MODEL", spec.default_model)
+        # LW_MODEL is ignored when it names another provider's model (for example
+        # a Groq model left in .env while LW_PROVIDER=gemini); --model always wins.
+        configured = os.environ.get("LW_MODEL", "").strip()
+        self.model = model or (configured if configured and spec.serves(configured)
+                               else spec.default_model)
+        # Without seed support, "seed" only labels repeated runs; sampling is not seeded.
+        self.sends_seed = spec.sends_seed
         self.temperature = temperature
         self.seed = seed
         self.log_path = Path(log_path) if log_path else None
@@ -200,6 +216,10 @@ class LLM:
         # turns near 1 s. Gemini maps it to a small thinking budget. None
         # leaves the option out, for models without it.
         self.reasoning_effort = reasoning_effort
+
+    def seed_option(self, seed: int | None) -> dict:
+        """The seed request field, or nothing for providers that reject it."""
+        return {"seed": seed} if getattr(self, "sends_seed", True) else {}
 
     def response_format(self, name: str, schema: dict) -> dict:
         """Strict JSON-schema response format in the form this provider accepts."""
@@ -232,7 +252,7 @@ class LLM:
                     model=self.model,
                     messages=[{"role": "system", "content": system}, *messages],
                     temperature=self.temperature,
-                    seed=seed,
+                    **self.seed_option(seed),
                     response_format=self.response_format("proposal", PROPOSAL_JSON_SCHEMA),
                 )
                 latency += time.perf_counter() - t0
@@ -309,7 +329,7 @@ class LLM:
             seed = None if self.seed is None else self.seed + attempt
             try:
                 resp, t0 = self._create_with_backoff(
-                    **extra, model=self.model, temperature=0.0, seed=seed,
+                    **extra, **self.seed_option(seed), model=self.model, temperature=0.0,
                     messages=[{"role": "system", "content": system},
                               {"role": "user", "content": user}],
                     response_format=self.response_format(name, schema))
