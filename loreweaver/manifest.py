@@ -16,7 +16,7 @@ from typing import Any
 PACKAGE_DIRECTORY: Path = Path(__file__).resolve().parent
 
 TRACKED_LIBRARIES: tuple[str, ...] = (
-    "networkx", "pydantic", "PyYAML", "groq", "numpy", "scipy", "pandas", "statsmodels",
+    "networkx", "pydantic", "PyYAML", "groq", "numpy", "scipy", "statsmodels", "matplotlib",
 )
 
 # A resumed run must agree with the stored manifest on all of these.
