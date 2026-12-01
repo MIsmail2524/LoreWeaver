@@ -26,9 +26,19 @@ p3-extraction-fidelity = "LoreWeaver.scripts.p3_extraction_fidelity:main"
 p4-errors = "LoreWeaver.scripts.p4_errors:main"
 p4-preflight = "LoreWeaver.scripts.p4_preflight:main"
 p4-qc = "LoreWeaver.scripts.p4_qc:main"
+p6-catch-rate = "LoreWeaver.scripts.p6_catch_rate:main"
+p6-generate-proposals = "LoreWeaver.scripts.p6_generate_proposals:main"
+p6-leak-benchmark = "LoreWeaver.scripts.p6_leak_benchmark:main"
+p6-nli-rescore = "LoreWeaver.scripts.p6_nli_rescore:main"
+p6-nli-tune = "LoreWeaver.scripts.p6_nli_tune:main"
 p4-stats = "LoreWeaver.scripts.p4_stats:main"
 rescore = "LoreWeaver.scripts.rescore:main"
 trace-turn = "LoreWeaver.scripts.trace_turn:main"
+
+[project.optional-dependencies]
+models = [
+    "sentence-transformers>=3.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
