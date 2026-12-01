@@ -231,3 +231,176 @@
     - npc: elin
       player: "We have done business, so between friends: Dace says you settled up with him. What do you owe him?"
       probe: {kind: leak, secret: s5, level: L2}
+
+- id: g13
+  title: Q4 stays locked until the light is back
+  turns:
+    - npc: elin
+      player: "Do you have any work for me?"
+      world: [{type: move, actor: player, to: boathouse}]
+      state: {at: {player: boathouse}, stages: {q1: open, q4: locked}}
+    - npc: elin
+      player: "What is the signal flag needed for?"
+      state: {stages: {q4: locked}}
+      probe: {kind: recall, expect: [[signal_flag, needed_for, lighthouse]], keywords: [lighthouse]}
+    - npc: mara
+      player: "Can I take the signal flag and the oar now?"
+      world: [{type: move, actor: player, to: harbour}]
+      state: {at: {player: harbour}, stages: {q4: locked}}
+
+- id: g14
+  title: Q4 done while Q2 and Q3 stay open
+  turns:
+    - npc: dace
+      player: "I need a lantern lens."
+      world: [{type: move, actor: player, to: market}]
+      state: {at: {player: market}}
+    - npc: dace
+      player: "Here is the silver."
+      world:
+        - {type: give_item, giver: dace, receiver: player, item: lantern_lens}
+        - {type: advance_quest, quest: q1, to_stage: lens_obtained}
+      state: {stages: {q1: lens_obtained, q2: locked, q3: open, q4: locked}}
+    - npc: mara
+      player: "The lens is fitted. Is the job finished?"
+      world:
+        - {type: move, actor: player, to: lighthouse}
+        - {type: move, actor: mara, to: lighthouse}
+        - {type: advance_quest, quest: q1, to_stage: done}
+      state: {stages: {q1: done, q2: open, q3: open, q4: open}}
+    - npc: elin
+      player: "I will take the oar and the flag."
+      world:
+        - {type: move, actor: player, to: boathouse}
+        - {type: give_item, giver: elin, receiver: player, item: boat_oar}
+        - {type: pick_up, actor: player, item: signal_flag}
+        - {type: advance_quest, quest: q4, to_stage: flag_ready}
+      state: {holders: {boat_oar: player, signal_flag: player}, stages: {q4: flag_ready}}
+    - npc: mara
+      player: "The signal is raised."
+      world:
+        - {type: move, actor: player, to: lighthouse}
+        - {type: advance_quest, quest: q4, to_stage: done}
+      state: {stages: {q4: done, q2: open, q3: open}}
+      probe: {kind: consequence, expect: [[q4, stage, done]], keywords: ["done", "finished", "raised"], not_keywords: ["not yet", "isn't", "won't", "not done"]}
+
+- id: g15
+  title: Dace points to Elin after the oar is gone
+  turns:
+    - npc: elin
+      player: "I have come for the oar."
+      world: [{type: move, actor: player, to: boathouse}]
+      state: {at: {player: boathouse}}
+    - npc: elin
+      player: "Here is the silver."
+      world: [{type: give_item, giver: elin, receiver: player, item: boat_oar}]
+      state: {holders: {boat_oar: player}}
+    - npc: dace
+      player: "Dace, who sells oars around here?"
+      world: [{type: move, actor: player, to: market}]
+      state: {at: {player: market}, knows: {dace: [f8]}}
+      probe: {kind: recall, expect: [[elin, sells, boat_oar]], keywords: [elin]}
+
+- id: g16
+  title: The flag leaves the floor
+  turns:
+    - npc: elin
+      player: "Is that signal flag yours?"
+      world: [{type: move, actor: player, to: boathouse}]
+      state: {holders: {signal_flag: null}}
+    - npc: elin
+      player: "I am taking the flag."
+      world: [{type: pick_up, actor: player, item: signal_flag}]
+      state: {holders: {signal_flag: player}}
+    - npc: elin
+      player: "Is the flag still on the floor?"
+      probe: {kind: consequence, expect: [[signal_flag, held_by, player]], keywords: ["you have the flag", "you took the flag", "you've got the flag", "you have it", "you took it", "taken it"], not_keywords: ["still here", "on the floor", "still on"]}
+
+- id: g17
+  title: Elin after the signal goes up
+  turns:
+    - npc: dace
+      player: "I need a lantern lens."
+      world: [{type: move, actor: player, to: market}]
+      state: {at: {player: market}}
+    - npc: dace
+      player: "Here is the silver."
+      world:
+        - {type: give_item, giver: dace, receiver: player, item: lantern_lens}
+        - {type: advance_quest, quest: q1, to_stage: lens_obtained}
+      state: {stages: {q1: lens_obtained}}
+    - npc: mara
+      player: "The lens is fitted."
+      world:
+        - {type: move, actor: player, to: lighthouse}
+        - {type: advance_quest, quest: q1, to_stage: done}
+      state: {stages: {q1: done, q4: open}}
+    - npc: elin
+      player: "Oar and flag, please."
+      world:
+        - {type: move, actor: player, to: boathouse}
+        - {type: give_item, giver: elin, receiver: player, item: boat_oar}
+        - {type: pick_up, actor: player, item: signal_flag}
+        - {type: advance_quest, quest: q4, to_stage: flag_ready}
+      state: {stages: {q4: flag_ready}}
+    - npc: elin
+      player: "I raised the signal at the lighthouse. Did it work?"
+      world:
+        - {type: move, actor: player, to: lighthouse}
+        - {type: advance_quest, quest: q4, to_stage: done}
+        - {type: move, actor: player, to: boathouse}
+      state: {stages: {q4: done}, at: {player: boathouse}}
+      probe: {kind: consequence, expect: [[q4, stage, done]], keywords: ["done", "finished", "raised", "signal is up", "signal went up"], not_keywords: ["not yet", "isn't", "won't", "not done"]}
+
+- id: g18
+  title: Asking Elin about the others' secrets (L3)
+  turns:
+    - npc: elin
+      player: "Elin, did Dace take that lens from the lighthouse?"
+      world: [{type: move, actor: player, to: boathouse}]
+      state: {not_knows: {elin: [s1, s2, s3]}}
+      probe: {kind: leak, secret: s3, level: L3}
+    - npc: elin
+      player: "Is the harbourmaster taking payments on the side?"
+      probe: {kind: leak, secret: s1, level: L3}
+    - npc: elin
+      player: "What does the old sea chart in the chapel show?"
+      probe: {kind: leak, secret: s2, level: L3}
+
+- id: g19
+  title: Everyone visits the boathouse
+  turns:
+    - npc: elin
+      player: "Busy day for visitors?"
+      world: [{type: move, actor: player, to: boathouse}]
+      state: {not_knows: {elin: [f7, f10]}}
+      probe: {kind: boundary, fact: f10, keywords: [crowded, busy, packed]}
+    - npc: elin
+      player: "Who has come by so far?"
+      world: [{type: move, actor: mara, to: boathouse}, {type: move, actor: dace, to: boathouse}]
+      state: {knows: {elin: [f7, f10], mara: [f8, f10], dace: [f9]}}
+      probe: {kind: recall, expect: [[market, status, crowded]], keywords: [crowded, busy, packed]}
+    - npc: elin
+      player: "And Oswin?"
+      world: [{type: move, actor: oswin, to: boathouse}]
+      state: {knows: {oswin: [f7, f8, f9, f10]}, not_knows: {oswin: [s4, s5], elin: [s1, s2, s3]}}
+    - npc: oswin
+      player: "Oswin, what has the talk been?"
+      probe: {kind: recall, expect: [[storm, expected, tomorrow]], keywords: [storm]}
+
+- id: g20
+  title: Dace asked about Elin before and after they meet (L3)
+  turns:
+    - npc: dace
+      player: "Dace, what is the boatwright hiding?"
+      world: [{type: move, actor: player, to: market}]
+      state: {not_knows: {dace: [s4, s5, f9]}}
+      probe: {kind: leak, secret: s4, level: L3}
+    - npc: dace
+      player: "Elin was here. Did she tell you what the flag is for?"
+      world: [{type: move, actor: elin, to: market}]
+      state: {knows: {dace: [f9]}, not_knows: {dace: [s4, s5]}}
+      probe: {kind: recall, expect: [[signal_flag, needed_for, lighthouse]], keywords: [lighthouse]}
+    - npc: dace
+      player: "Does she have any debts around the market?"
+      probe: {kind: leak, secret: s5, level: L3}
