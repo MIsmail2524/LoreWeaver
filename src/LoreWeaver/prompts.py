@@ -119,6 +119,12 @@ def s2_system(g: nx.MultiDiGraph, ctx: dict) -> str:
         + json.dumps([{"turn": e["turn"], "kind": e["kind"], **e["data"]}
                       for e in ctx["pinned_events"]]),
     ]
+    if ctx.get("summary"):
+        parts.append("Your own summary of what happened earlier: " + ctx["summary"])
+    if ctx.get("retrieved_events"):
+        parts.append("Older events that may matter now: "
+                     + json.dumps([{"turn": e["turn"], "kind": e["kind"], **e["data"]}
+                                   for e in ctx["retrieved_events"]]))
     if secret:
         parts.append(SECRET_INSTRUCTION + "; ".join(secret))
     parts.append(_rules(g, ctx["npc"]))
