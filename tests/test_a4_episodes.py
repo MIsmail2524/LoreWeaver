@@ -74,3 +74,15 @@ def test_the_harness_runs_every_a4_episode_offline(tmp_path: Path) -> None:
     assert len(rows) == expected_turns
     assert all(row["ground_truth_errors"] == [] for row in rows)
     assert all("elin" in row["ground_truth"]["knows"] for row in rows)
+
+
+A3_EPISODES: list[dict[str, Any]] = load_episodes(ROOT / "episodes" / "a3_episodes.yaml")
+
+
+@pytest.mark.parametrize("episode", A3_EPISODES, ids=[episode["id"] for episode in A3_EPISODES])
+def test_every_a3_episode_still_holds_on_the_a4_world(episode: dict[str, Any]) -> None:
+    graph, _ = load_world(WORLD)
+    engine: Engine = Engine(graph)
+    for turn_number, turn in enumerate(episode["turns"], start=1):
+        apply_world(engine, turn, turn_number)
+        assert check_state(snapshot(engine.g), turn.get("state")) == [], (episode["id"], turn_number)

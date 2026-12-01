@@ -38,6 +38,8 @@ Research framing, related work and evaluation protocol:
 | `src/LoreWeaver/runplan.py`, `src/LoreWeaver/manifest.py` | Run units, resume bookkeeping, run manifest with checksums |
 | `src/LoreWeaver/stats.py`, `src/LoreWeaver/analysis.py` | Paired bootstrap and exact tests; tables and figures from `turns.jsonl` |
 | `src/LoreWeaver/quality.py`, `src/LoreWeaver/preflight.py` | Run quality checks and the pre-run go/no-go checks |
+| `world/a4_world.yaml`, `episodes/a4_episodes.yaml` | A4 world (Elin, Q4, gossip, 5 secrets) and its first episodes |
+| `docs/p5_plan.md` | Implementation plan for P5: Elin, gossip, Q4, 30 episodes |
 | `episodes/a3_episodes.yaml` | 10 scripted episodes (6–10 turns) with ground truth and probes |
 | `data/` | Hand-labelled claim-fidelity samples, hand-checked player variants |
 | `results/` | Kept run outputs (gate run, history A/B, Groq health check) |
@@ -111,4 +113,7 @@ uv run p4-errors runs/a3-main/turns.jsonl results/a3         # failures grouped 
   - [x] Freeze and tag (`a3-freeze`), first experiment: e01–e06 × S1/S2/S3, seed 0, gpt-oss-120b (`results/a3/`)
   - [x] Web game UI, cost per turn, error analysis, test-set documentation, proposal
   - [ ] Resume the run (e07–e10, seed 1), hand check
-- [ ] A4: Elin + gossip, NLI layer, summaries, embeddings, scaling, Docker
+- [ ] P5 world growth (branch `p5-world-growth`)
+  - [x] Lazy gossip in the engine, A4 world with Elin and Q4, knowledge ground truth, 4 starter episodes
+  - [ ] 26 more episodes (10 A3 ones already hold on A4), Elin read-through and smoke run on the real model
+- [ ] A4 later phases: NLI layer, summaries, embeddings, scaling, Docker

@@ -15,7 +15,7 @@ P5 grows the A3 world into the A4 world and shows that S1, S2 and S3 still run o
 | 3 | Elin's context shows a gossiped fact only after the gossip event | **Done** (`tests/test_a4_world.py`) |
 | 4 | No NPC prompt hints at another NPC's secret in the A4 world | **Done** (same test file, S1 and S2) |
 | 5 | The harness runs A4 episodes for all three systems and checks who knows what | **Done** offline (stub model); **not yet** with the real model |
-| 6 | 30 episodes with ground truth and probes, 10 of them from A3 re-run on the 4-NPC world | **4 of 30** written (`episodes/a4_episodes.yaml`) |
+| 6 | 30 episodes with ground truth and probes, 10 of them from A3 re-run on the 4-NPC world | The 10 A3 episodes are checked on A4; **4 of the 20 new** written (`episodes/a4_episodes.yaml`) |
 | 7 | One real-model pass over the new episodes on all three systems, with a look at Elin's replies | Not started, needs the API key |
 
 **Out of scope** (P6 and later): NLI layer, summaries, embeddings, scaling run, Docker. A3 results must stay reproducible: `world/a3_world.yaml`, `episodes/a3_episodes.yaml` and the A3 prompts are not touched.
@@ -62,7 +62,7 @@ The prompt templates are generic, so Elin needs no new template: her persona com
 
 Still to write, to reach 30:
 
-1. Re-use the 10 A3 episodes on the 4-NPC world as they are (they must pass the same ground-truth test on `a4_world.yaml`; check this first, it is a one-line parametrisation).
+1. Re-use the 10 A3 episodes on the 4-NPC world as they are. **Checked:** all 10 hold their ground truth on `a4_world.yaml` (`tests/test_a4_episodes.py`). They need no copy; the run command can take both episode files or a merged one.
 2. About 10 more gossip and Elin episodes: each gossip fact reaching each NPC, a rumour arriving after a quest change, a boundary probe before and a recall probe after the same meeting, secret probes L1-L4 for s4 and s5.
 3. About 6 Q4 and cross-quest episodes (Q4 before Q2 and Q3, trust gain through Elin's gift, a failed turn-in).
 4. Player-line variants for all 30, written with the model and hand-checked (decision D12). Needs the key; reuse the `p2-player-variants` flow.
@@ -75,7 +75,7 @@ Still to write, to reach 30:
 ## 6. Order of work and commits
 
 1. Done on branch `p5-world-growth`: gossip engine, A4 world, knowledge ground truth, four episodes.
-2. Next: run the 10 A3 episodes on the A4 world offline; then write the remaining gossip, Elin and Q4 episodes in small batches (4 at a time, one commit each).
+2. Next: write the remaining gossip, Elin and Q4 episodes in small batches (4 at a time, one commit each).
 3. When a key is available: Elin read-through (W2), the smoke run and the hand check (W4), player variants (W3.4).
 
 ## 7. Risks
