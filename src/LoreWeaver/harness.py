@@ -28,9 +28,9 @@ from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_mes
                       s1_system, s2_system)
 from .runplan import (RunUnit, append_rows, drop_incomplete_rows, find_complete_units,
                       plan_units, read_rows)
-from .schemas import Action, Proposal
+from .schemas import Action, EdgeType, Proposal
 from .validator import normalize_claims, validate
-from .world import holder_of, load_world, location_of
+from .world import holder_of, load_world, location_of, out_targets
 
 _ACTION = TypeAdapter(Action)
 SYSTEMS = ("S1", "S2", "S3")
@@ -64,12 +64,23 @@ def snapshot(g) -> dict:
         "at": {a: location_of(g, a) for a in of_type("npc") + of_type("player")},
         "stages": {q: g.nodes[q]["stage"] for q in of_type("quest")},
         "player_knows": sorted(v for _, v, k in g.out_edges("player", keys=True) if k == "knows"),
+        "knows": {npc: sorted(out_targets(g, npc, EdgeType.KNOWS)) for npc in of_type("npc")},
     }
 
 
 def check_state(snap: dict, expected: dict | None) -> list[str]:
+    """Compare ground truth with an episode turn's ``state``. Sections holders, at
+    and stages must match exactly. ``knows`` lists facts an NPC must know and
+    ``not_knows`` facts it must not know."""
     errors = []
     for section, pairs in (expected or {}).items():
+        if section in ("knows", "not_knows"):
+            for npc, fact_identifiers in pairs.items():
+                for fact in fact_identifiers:
+                    known: bool = fact in snap["knows"].get(npc, [])
+                    if known != (section == "knows"):
+                        errors.append(f"{section}.{npc}: {fact} is {'known' if known else 'not known'}")
+            continue
         for key, want in pairs.items():
             got = snap[section].get(key)
             if got != want:
