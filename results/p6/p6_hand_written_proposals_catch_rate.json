@@ -1,0 +1,33 @@
+{
+  "clean": {
+    "n": 12,
+    "correct": 12,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "contradiction": {
+    "n": 6,
+    "correct": 6,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "illegal_action": {
+    "n": 17,
+    "correct": 17,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "leak": {
+    "n": 7,
+    "correct": 7,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "unknown_fact": {
+    "n": 3,
+    "correct": 3,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "overall_catch_rate": 1.0
+}
