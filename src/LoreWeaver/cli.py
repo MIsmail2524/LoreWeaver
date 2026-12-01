@@ -112,7 +112,7 @@ def run_cmd(args) -> None:
                                     seed=seed, log_path=log, provider=args.provider),
               only=args.only, tag=args.tag, player_lines=lines,
               output_directory=Path(args.out) if args.out else None,
-              resume=args.resume, token_limit=args.stop_after_tokens)
+              resume=args.resume, token_limit=args.stop_after_tokens, memory=args.memory)
     summary = json.loads((out / "summary.json").read_text())
     cfg = json.loads((out / "config.json").read_text())
     if cfg.get("incomplete"):
@@ -170,6 +170,8 @@ def main(argv=None) -> None:
                    help="run directory to write to (needed to resume a run)")
     r.add_argument("--resume", action="store_true",
                    help="continue the run in --out, skipping units that are already complete")
+    r.add_argument("--memory", choices=["graph", "summary", "embedding", "summary+embedding"], default="graph",
+                   help="memory ablation: extra context beyond the graph (S2 and S3 only)")
     r.add_argument("--stop-after-tokens", type=int, default=None,
                    help="stop between units before this many tokens are used in this invocation")
     r.set_defaults(func=run_cmd)

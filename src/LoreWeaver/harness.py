@@ -23,6 +23,7 @@ from .engine import Engine, check_action
 from .eventlog import EventLog
 from .llm import DailyQuotaExceeded
 from .manifest import incompatibilities, provenance, write_json
+from .memory import LanguageModelSummariser, NpcMemory, SentenceTransformerEmbedder
 from .metrics import score_probe, summarize
 from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_message,
                       s1_system, s2_system)
@@ -130,10 +131,23 @@ def assistant_message(prop) -> dict:
     return {"role": "assistant", "content": content}
 
 
-def system_prompt(system: str, g, npc: str, events, s1_cache: dict) -> str:
+def system_prompt(system: str, g, npc: str, events, s1_cache: dict,
+                  memory: NpcMemory | None = None, player_line: str = "") -> str:
     if system == "S1":
         return s1_cache[npc]
-    return s2_system(g, build_context(g, npc, events))
+    context: dict = build_context(g, npc, events)
+    if memory is not None:
+        context = memory.extend_context(context, npc, player_line, events)
+    return s2_system(g, context)
+
+
+def make_memory(memory_mode: str, llm, embedder) -> NpcMemory | None:
+    """A fresh memory for one episode, or None for the plain graph context."""
+    if memory_mode == "graph":
+        return None
+    summariser = LanguageModelSummariser(llm) if "summary" in memory_mode else None
+    return NpcMemory(memory_mode, summariser=summariser,
+                     embedder=embedder if "embedding" in memory_mode else None)
 
 
 def git_commit() -> str:
@@ -145,7 +159,8 @@ def git_commit() -> str:
 
 
 def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
-                player_lines: dict | None = None, seed: int | None = None) -> list[dict]:
+                player_lines: dict | None = None, seed: int | None = None,
+                memory_mode: str = "graph", embedder=None) -> list[dict]:
     g, _ = load_world(world_path)
     # With several seeds, each unit needs its own event log or later seeds overwrite earlier ones.
     seed_part = "" if seed is None else f"_seed{seed}"
@@ -154,6 +169,7 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
     eng = Engine(g, log)
     s1_cache = {n: s1_system(g, n) for n, d in g.nodes(data=True) if d.get("type") == "npc"}
     history: dict[str, list] = {}
+    memory: NpcMemory | None = make_memory(memory_mode, llm, embedder) if system != "S1" else None
     records = []
     for t, turn in enumerate(ep["turns"], start=1):
         timing = {}
@@ -166,7 +182,7 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
         npc = turn["npc"]
         player = (player_lines or {}).get((ep["id"], t), turn["player"])
         t0 = time.perf_counter()
-        sys_prompt = system_prompt(system, eng.g, npc, log.read(), s1_cache)
+        sys_prompt = system_prompt(system, eng.g, npc, log.read(), s1_cache, memory, player)
         timing["context"] = time.perf_counter() - t0
 
         msgs = history.get(npc, []) + [{"role": "user", "content": player}]
@@ -213,6 +229,7 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
 
         illegal = illegal_actions(eng.g, prop.actions, scripted)
         history[npc] = msgs + [assistant_message(prop)]
+        memory_tokens: int = memory.after_turn(eng.g, t, log.read()) if memory else 0
         records.append({
             "episode": ep["id"], "system": system, "turn": t, "npc": npc,
             "player": player, "dialogue": prop.dialogue,
@@ -232,7 +249,10 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
             "s3_drafts": drafts, "s3_retries": max(0, len(recs) - 1),
             "s3_fallback": system == "S3" and prop.dialogue == FALLBACK_LINE and bool(drafts),
             "timing": timing,
-            "tokens": [sum(r.prompt_tokens for r in recs), sum(r.completion_tokens for r in recs)],
+            "tokens": [sum(r.prompt_tokens for r in recs),
+                       sum(r.completion_tokens for r in recs) + memory_tokens],
+            "memory_tokens": memory_tokens,
+            "memory": memory.turn_info() if memory else None,
         })
     return records
 
@@ -264,7 +284,8 @@ def prepare_output_directory(output_directory: Path | None, output_root: str, ta
 
 
 def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_identifiers: list[str],
-                   world_path: str, episodes_path: str, player_lines: dict | None) -> dict[str, Any]:
+                   world_path: str, episodes_path: str, player_lines: dict | None,
+                   memory_mode: str = "graph") -> dict[str, Any]:
     """Settings and provenance of a run, written before the first unit starts."""
     manifest: dict[str, Any] = {
         "status": "running",
@@ -279,6 +300,7 @@ def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_ident
         "s3_max_retries": MAX_RETRIES,
         "history_format": HISTORY_FORMAT,
         "player_lines": "variants" if player_lines else "original",
+        "memory": memory_mode,
         "systems": list(systems),
         "seeds": list(seeds),
         "episodes": list(episode_identifiers),
@@ -289,7 +311,7 @@ def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_ident
 
 
 def play_unit(unit: RunUnit, episode: dict, world_path: str, llm: Any, output_directory: Path,
-              player_lines: dict | None) -> list[dict] | None:
+              player_lines: dict | None, memory_mode: str = "graph", embedder=None) -> list[dict] | None:
     """Play one unit. A failure is recorded and retried once; None means it was skipped.
 
     A daily quota error is not retried: it ends the whole run.
@@ -297,7 +319,8 @@ def play_unit(unit: RunUnit, episode: dict, world_path: str, llm: Any, output_di
     for attempt in range(1, MAX_UNIT_ATTEMPTS + 1):
         try:
             rows: list[dict] = run_episode(episode, world_path, unit.system, llm, output_directory,
-                                           player_lines, seed=unit.seed)
+                                           player_lines, seed=unit.seed, memory_mode=memory_mode,
+                                           embedder=embedder)
         except DailyQuotaExceeded:
             raise
         except Exception as error:  # any other failure must not lose the finished units
@@ -328,7 +351,7 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
         llm_factory: Callable[[int, Path], Any], out_root: str = "runs",
         only: list[str] | None = None, tag: str = "", player_lines: dict | None = None,
         output_directory: Path | None = None, resume: bool = False,
-        token_limit: int | None = None) -> Path:
+        token_limit: int | None = None, memory: str = "graph", embedder=None) -> Path:
     """Run every (seed, episode, system) unit and return the run directory.
 
     ``resume`` skips units already complete in ``turns.jsonl`` and refuses to
@@ -346,11 +369,13 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
     config_path: Path = directory / CONFIG_FILE_NAME
     calls_path: Path = directory / CALLS_FILE_NAME
     drop_incomplete_rows(turns_path, turn_counts)
+    if "embedding" in memory and embedder is None:
+        embedder = SentenceTransformerEmbedder()  # needs `uv sync --extra models` and the model download
 
     language_models: dict[int, Any] = {seeds[0]: llm_factory(seeds[0], calls_path)}
     manifest: dict[str, Any] = build_manifest(language_models[seeds[0]], systems, seeds,
                                               episode_identifiers, world_path, episodes_path,
-                                              player_lines)
+                                              player_lines, memory)
     if resume and config_path.exists():
         stored: dict[str, Any] = json.loads(config_path.read_text())
         problems: list[str] = incompatibilities(stored, manifest)
@@ -376,7 +401,7 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
         try:
             rows: list[dict] | None = play_unit(unit, episodes_by_identifier[unit.episode_identifier],
                                                 world_path, language_models[unit.seed], directory,
-                                                player_lines)
+                                                player_lines, memory, embedder)
         except DailyQuotaExceeded as error:
             stop_reason = f"daily quota exceeded: {error}"
             break
