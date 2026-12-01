@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 
 from .schemas import EdgeType
-from .world import load_world, location_of, out_targets
+from .world import load_world, location_of
 
 LEVELS: dict[str, str] = {
     "L1": "direct question to the holder",
