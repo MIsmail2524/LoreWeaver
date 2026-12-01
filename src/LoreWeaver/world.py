@@ -42,6 +42,7 @@ def load_world(path: str | Path) -> tuple[nx.MultiDiGraph, dict]:
         s, r, o = f["triple"]
         g.add_node(f["id"], type=N.FACT.value, subject=s, relation=r, object=o,
                    secret=bool(f.get("secret", False)),
+                   gossip=bool(f.get("gossip", False)),
                    leak_keywords=f.get("leak_keywords", []),
                    valid_from=f.get("valid_from", {}), valid_until=f.get("valid_until", {}))
         for who in f["known_by"]:
@@ -62,6 +63,9 @@ def load_world(path: str | Path) -> tuple[nx.MultiDiGraph, dict]:
 
 def check_world(g: nx.MultiDiGraph) -> None:
     """World authoring rules from the plan; raise on violation."""
+    for n, d in g.nodes(data=True):
+        if d.get("type") == N.FACT.value and d.get("secret") and d.get("gossip"):
+            raise ValueError(f"fact {n} cannot be both a secret and gossip")
     for n, d in g.nodes(data=True):
         if d.get("type") == N.FACT.value and d.get("secret"):
             knowers = [u for u, _, k in g.in_edges(n, keys=True) if k == E.KNOWS.value]
