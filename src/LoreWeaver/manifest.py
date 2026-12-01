@@ -24,8 +24,9 @@ COMPARED_KEYS: tuple[str, ...] = (
     "provider", "model", "temperature", "reasoning_effort", "prompt_version", "regen_version",
     "s3_max_retries", "history_format", "player_lines", "world_checksum",
     "episodes_checksum", "code_checksums", "systems", "seeds", "episodes", "memory",
+    "context_radius",
 )
-DEFAULTS: dict[str, Any] = {"memory": "graph"}  # for manifests written before the setting existed
+DEFAULTS: dict[str, Any] = {"memory": "graph", "context_radius": 2}  # for manifests written before the setting existed
 
 
 def file_checksum(path: Path) -> str:

@@ -64,3 +64,20 @@ def test_the_default_mode_matches_runs_written_before_memory_existed(tmp_path: P
 
     assert [problem for problem in incompatibilities({}, {"memory": "graph"}) if problem.startswith("memory")] == []
     assert incompatibilities({}, {"memory": "summary"})[-1].startswith("memory")
+
+
+def test_whole_graph_mode_puts_every_edge_in_the_prompt_and_is_recorded(tmp_path: Path) -> None:
+    from LoreWeaver.context import build_context, neighbourhood
+    from LoreWeaver.world import load_world
+
+    graph, _ = load_world(WORLD)
+    bounded: int = len(neighbourhood(graph, "elin", 1))
+    whole: int = len(build_context(graph, "elin", [], radius=None)["neighbourhood"])
+    assert whole > bounded and whole == len(neighbourhood(graph, "elin", 20))
+    directory: Path = tmp_path / "run"
+    run(EPISODES, WORLD, ["S2"], [0], lambda seed, log_path: StubLanguageModel(), only=["g01"],
+        output_directory=directory, context_radius=None)
+    assert json.loads((directory / "config.json").read_text())["context_radius"] is None
+    with pytest.raises(ValueError, match="context_radius"):
+        run(EPISODES, WORLD, ["S2"], [0], lambda seed, log_path: StubLanguageModel(), only=["g01"],
+            output_directory=directory, resume=True, context_radius=2)

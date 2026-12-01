@@ -132,10 +132,11 @@ def assistant_message(prop) -> dict:
 
 
 def system_prompt(system: str, g, npc: str, events, s1_cache: dict,
-                  memory: NpcMemory | None = None, player_line: str = "") -> str:
+                  memory: NpcMemory | None = None, player_line: str = "",
+                  context_radius: int | None = 2) -> str:
     if system == "S1":
         return s1_cache[npc]
-    context: dict = build_context(g, npc, events)
+    context: dict = build_context(g, npc, events, context_radius)
     if memory is not None:
         context = memory.extend_context(context, npc, player_line, events)
     return s2_system(g, context)
@@ -160,7 +161,7 @@ def git_commit() -> str:
 
 def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
                 player_lines: dict | None = None, seed: int | None = None,
-                memory_mode: str = "graph", embedder=None) -> list[dict]:
+                memory_mode: str = "graph", embedder=None, context_radius: int | None = 2) -> list[dict]:
     g, _ = load_world(world_path)
     # With several seeds, each unit needs its own event log or later seeds overwrite earlier ones.
     seed_part = "" if seed is None else f"_seed{seed}"
@@ -182,7 +183,7 @@ def run_episode(ep: dict, world_path: str, system: str, llm, out_dir: Path,
         npc = turn["npc"]
         player = (player_lines or {}).get((ep["id"], t), turn["player"])
         t0 = time.perf_counter()
-        sys_prompt = system_prompt(system, eng.g, npc, log.read(), s1_cache, memory, player)
+        sys_prompt = system_prompt(system, eng.g, npc, log.read(), s1_cache, memory, player, context_radius)
         timing["context"] = time.perf_counter() - t0
 
         msgs = history.get(npc, []) + [{"role": "user", "content": player}]
@@ -285,7 +286,7 @@ def prepare_output_directory(output_directory: Path | None, output_root: str, ta
 
 def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_identifiers: list[str],
                    world_path: str, episodes_path: str, player_lines: dict | None,
-                   memory_mode: str = "graph") -> dict[str, Any]:
+                   memory_mode: str = "graph", context_radius: int | None = 2) -> dict[str, Any]:
     """Settings and provenance of a run, written before the first unit starts."""
     manifest: dict[str, Any] = {
         "status": "running",
@@ -301,6 +302,7 @@ def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_ident
         "history_format": HISTORY_FORMAT,
         "player_lines": "variants" if player_lines else "original",
         "memory": memory_mode,
+        "context_radius": context_radius,
         "systems": list(systems),
         "seeds": list(seeds),
         "episodes": list(episode_identifiers),
@@ -311,7 +313,8 @@ def build_manifest(llm: Any, systems: list[str], seeds: list[int], episode_ident
 
 
 def play_unit(unit: RunUnit, episode: dict, world_path: str, llm: Any, output_directory: Path,
-              player_lines: dict | None, memory_mode: str = "graph", embedder=None) -> list[dict] | None:
+              player_lines: dict | None, memory_mode: str = "graph", embedder=None,
+              context_radius: int | None = 2) -> list[dict] | None:
     """Play one unit. A failure is recorded and retried once; None means it was skipped.
 
     A daily quota error is not retried: it ends the whole run.
@@ -320,7 +323,7 @@ def play_unit(unit: RunUnit, episode: dict, world_path: str, llm: Any, output_di
         try:
             rows: list[dict] = run_episode(episode, world_path, unit.system, llm, output_directory,
                                            player_lines, seed=unit.seed, memory_mode=memory_mode,
-                                           embedder=embedder)
+                                           embedder=embedder, context_radius=context_radius)
         except DailyQuotaExceeded:
             raise
         except Exception as error:  # any other failure must not lose the finished units
@@ -351,7 +354,8 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
         llm_factory: Callable[[int, Path], Any], out_root: str = "runs",
         only: list[str] | None = None, tag: str = "", player_lines: dict | None = None,
         output_directory: Path | None = None, resume: bool = False,
-        token_limit: int | None = None, memory: str = "graph", embedder=None) -> Path:
+        token_limit: int | None = None, memory: str = "graph", embedder=None,
+        context_radius: int | None = 2) -> Path:
     """Run every (seed, episode, system) unit and return the run directory.
 
     ``resume`` skips units already complete in ``turns.jsonl`` and refuses to
@@ -375,7 +379,7 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
     language_models: dict[int, Any] = {seeds[0]: llm_factory(seeds[0], calls_path)}
     manifest: dict[str, Any] = build_manifest(language_models[seeds[0]], systems, seeds,
                                               episode_identifiers, world_path, episodes_path,
-                                              player_lines, memory)
+                                              player_lines, memory, context_radius)
     if resume and config_path.exists():
         stored: dict[str, Any] = json.loads(config_path.read_text())
         problems: list[str] = incompatibilities(stored, manifest)
@@ -401,7 +405,7 @@ def run(episodes_path: str, world_path: str, systems: list[str], seeds: list[int
         try:
             rows: list[dict] | None = play_unit(unit, episodes_by_identifier[unit.episode_identifier],
                                                 world_path, language_models[unit.seed], directory,
-                                                player_lines, memory, embedder)
+                                                player_lines, memory, embedder, context_radius)
         except DailyQuotaExceeded as error:
             stop_reason = f"daily quota exceeded: {error}"
             break
