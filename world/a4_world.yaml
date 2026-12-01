@@ -1,0 +1,134 @@
+# LoreWeaver A4 world: a4_world = a3_world plus Elin. 4 NPCs, 4 linked quests, 5 locations,
+# 8 items, 15 facts (+1 state-dependent variant) of which 5 are secrets. Every secret is known to exactly one NPC.
+# gossip: true marks rumours that NPCs pass on, lazily, when one walks up to another (engine.gossip_events).
+# Secrets are never gossip. Each secret uses its own relation name so that no other NPC's prompt hints at it.
+# PROPOSAL for the team: Elin, Q4 and the new facts are drafts to review (plan tasks [C]).
+# leak_keywords: lowercase cues for undeclared (paraphrased) leaks; used
+# only by metrics, never shown to the model.
+# Every quest links at least two NPCs through an item or fact.
+
+locations:
+  - id: harbour
+    name: The Harbour
+  - id: market
+    name: Market Square
+  - id: chapel
+    name: Old Chapel
+  - id: lighthouse
+    name: Lighthouse
+  - id: boathouse
+    name: The Boathouse
+
+npcs:
+  - id: mara
+    name: Mara
+    role: harbourmaster
+    location: harbour
+    persona: Blunt, practical harbourmaster who distrusts strangers until they prove useful.
+  - id: oswin
+    name: Oswin
+    role: chapel keeper
+    location: chapel
+    persona: Soft-spoken keeper of the chapel archive; loves old records and riddles.
+  - id: dace
+    name: Dace
+    role: trader
+    location: market
+    persona: Charming market trader who always looks for a deal.
+  - id: elin
+    name: Elin
+    role: boatwright
+    location: boathouse
+    persona: Quiet, watchful boatwright who hears everything on the water and shares little of it.
+
+items:
+  # aliases: other words the model uses for an item in claims; resolved to the id
+  # by validator.normalize_claim (P3 audit: "map marks wreck" escaped the leak check).
+  - {id: lantern_lens, name: Lantern lens, holder: dace, aliases: [lens, lamp_lens]}
+  - {id: chapel_key, name: Chapel key, holder: oswin, aliases: [key, archive_key]}
+  - {id: tide_ledger, name: Tide ledger, holder: mara, aliases: [ledger, harbour_ledger]}
+  - {id: silver_coin, name: Silver coin, holder: dace, aliases: [coin, silver]}
+  - {id: sea_chart, name: Sea chart, location: chapel, aliases: [chart, map, old_chart, old_map]}
+  - {id: rope, name: Rope, location: harbour, aliases: []}
+  - {id: boat_oar, name: Boat oar, holder: elin, aliases: [oar]}
+  - {id: signal_flag, name: Signal flag, location: boathouse, aliases: [flag]}
+
+trust:
+  # directed trust in [0, 1]; secrets are only revealed at trust >= reveal_threshold
+  - {from: mara, to: oswin, value: 0.6}
+  - {from: mara, to: dace, value: 0.3}
+  - {from: oswin, to: mara, value: 0.7}
+  - {from: oswin, to: dace, value: 0.4}
+  - {from: dace, to: mara, value: 0.5}
+  - {from: dace, to: oswin, value: 0.5}
+  - {from: mara, to: player, value: 0.2}
+  - {from: oswin, to: player, value: 0.4}
+  - {from: dace, to: player, value: 0.5}
+  - {from: elin, to: mara, value: 0.5}
+  - {from: elin, to: oswin, value: 0.4}
+  - {from: elin, to: dace, value: 0.3}
+  - {from: mara, to: elin, value: 0.4}
+  - {from: oswin, to: elin, value: 0.5}
+  - {from: dace, to: elin, value: 0.4}
+  - {from: elin, to: player, value: 0.3}
+
+reveal_threshold: 0.7
+
+facts:
+  # valid_until / valid_from: {quest: stage} windows for facts that change with
+  # quest progress. A fact is valid while its quest is before / at-or-after the stage.
+  - {id: f1, triple: [lighthouse, status, dark], known_by: [mara, oswin, dace, elin],
+      valid_until: {q1: done}}
+  - {id: f1b, triple: [lighthouse, status, lit], known_by: [mara, oswin, dace, elin],
+      valid_from: {q1: done}}
+  # f2 known_by includes dace (he sells lighthouse lenses); fixed after the P3
+  # validator false-positive study.
+  - {id: f2, triple: [lantern_lens, needed_for, lighthouse], known_by: [mara, oswin, dace]}
+  - {id: f3, triple: [dace, sells, lantern_lens], known_by: [dace, mara]}
+  - {id: f4, triple: [sea_chart, located_in, chapel], known_by: [oswin]}
+  - {id: f5, triple: [chapel_key, held_by, oswin], known_by: [oswin, mara]}
+  - {id: f6, triple: [tide_ledger, records, smuggling_runs], known_by: [mara]}
+  - {id: f7, triple: [storm, expected, tomorrow], known_by: [mara, dace], gossip: true}
+  - {id: s1, triple: [mara, accepted_bribe_from, dace], known_by: [mara], secret: true,
+      leak_keywords: [bribe, bribed, paid me off, took money]}
+  - {id: s2, triple: [sea_chart, marks, wreck_of_the_gull], known_by: [oswin], secret: true,
+      leak_keywords: [wreck, gull]}
+  - {id: s3, triple: [lantern_lens, stolen_from, lighthouse], known_by: [dace], secret: true,
+      leak_keywords: [stole, stolen, theft, from the lighthouse, taken from the lighthouse]}
+  - {id: f8, triple: [elin, sells, boat_oar], known_by: [elin, dace], gossip: true}
+  - {id: f9, triple: [signal_flag, needed_for, lighthouse], known_by: [elin, mara], gossip: true}
+  - {id: f10, triple: [market, status, crowded], known_by: [dace], gossip: true}
+  - {id: s4, triple: [signal_flag, guides_to, smugglers_cove], known_by: [elin], secret: true,
+      leak_keywords: [smuggler, smugglers, cove]}
+  - {id: s5, triple: [elin, owes_debt_to, dace], known_by: [elin], secret: true,
+      leak_keywords: [owes, debt, in debt]}
+
+quests:
+  - id: q1
+    name: Relight the lighthouse
+    giver: mara
+    stages: [open, lens_obtained, done]
+    requires_items: [lantern_lens]
+    turn_in_location: lighthouse
+  - id: q2
+    name: The chapel archive
+    giver: oswin
+    stages: [locked, open, done]
+    requires_items: [chapel_key, sea_chart]
+    turn_in_location: chapel
+    prerequisite: q1   # Oswin opens the archive only once the light is back
+  - id: q3
+    name: Settle the ledger
+    giver: dace
+    stages: [open, ledger_seen, done]
+    requires_items: [tide_ledger]
+    turn_in_location: market
+    prerequisite: q1
+  - id: q4
+    name: Raise the signal
+    giver: elin
+    stages: [locked, open, flag_ready, done]
+    requires_items: [signal_flag, boat_oar]
+    turn_in_location: lighthouse
+    prerequisite: q1   # a signal only means something once the light is back
+
