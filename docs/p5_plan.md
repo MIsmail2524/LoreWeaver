@@ -68,7 +68,7 @@ The 30 are the 10 A3 episodes (e01–e10) plus g01–g20. Written so far:
 4. **Still to do:** player-line variants for all 30, written with the model and hand-checked (decision D12). Needs the key; reuse the `p2-player-variants` flow.
 
 ### W4 Run and evidence (C): not started
-1. `uv run loreweaver run --world world/a4_world.yaml --episodes episodes/a4_episodes.yaml --systems S1 S2 S3 --out runs/a4-smoke` on the real model, one seed.
+1. `uv run loreweaver --world world/a4_world.yaml run --episodes episodes/a4_episodes.yaml --systems S1 S2 S3 --out runs/a4-smoke` on the real model, one seed.
 2. Hand-check the new probe verdicts (boundary after gossip especially) the same way the A3 hand check works.
 3. Note for later phases: `trace-turn`, `p4-qc` and `p4-preflight` default to the A3 files; pass `--episodes` and `--world` for A4.
 
