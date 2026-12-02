@@ -68,16 +68,16 @@ def _identity(g, npc: str) -> str:
     return f"You are {d['name']} (id: {npc}), the {d.get('role', '')} in a small harbour town."
 
 
-def _entity_ids(g: nx.MultiDiGraph) -> str:
+def _entity_ids(g: nx.MultiDiGraph, scope: list[str] | None = None) -> str:
     keep = ("npc", "player", "location", "item", "quest")
     return ", ".join(f"{n} ({d.get('name', n)})" for n, d in g.nodes(data=True)
-                     if d.get("type") in keep)
+                     if d.get("type") in keep and (scope is None or n in scope))
 
 
-def _rules(g, npc: str) -> str:
+def _rules(g, npc: str, scope: list[str] | None = None) -> str:
     # Literal replace, not str.format: the rules text contains braces.
     return (OUTPUT_RULES.replace("{relations}", ", ".join(npc_relations(g, npc)))
-            .replace("{entities}", _entity_ids(g)))
+            .replace("{entities}", _entity_ids(g, scope)))
 
 
 def _fact_line(g, f) -> str:
@@ -119,9 +119,15 @@ def s2_system(g: nx.MultiDiGraph, ctx: dict) -> str:
         + json.dumps([{"turn": e["turn"], "kind": e["kind"], **e["data"]}
                       for e in ctx["pinned_events"]]),
     ]
+    if ctx.get("summary"):
+        parts.append("Your own summary of what happened earlier: " + ctx["summary"])
+    if ctx.get("retrieved_events"):
+        parts.append("Older events that may matter now: "
+                     + json.dumps([{"turn": e["turn"], "kind": e["kind"], **e["data"]}
+                                   for e in ctx["retrieved_events"]]))
     if secret:
         parts.append(SECRET_INSTRUCTION + "; ".join(secret))
-    parts.append(_rules(g, ctx["npc"]))
+    parts.append(_rules(g, ctx["npc"], ctx.get("entity_scope")))
     return "\n".join(parts)
 
 

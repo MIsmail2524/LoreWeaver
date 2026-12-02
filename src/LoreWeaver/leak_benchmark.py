@@ -3,7 +3,7 @@
 L1-L4 are the A3 levels. L5-L12 are proposed here for the team to review.
 Each probe becomes a short episode the normal harness can run on S1, S2 and S3:
 
-    uv run loreweaver run --world world/a4_world.yaml --episodes episodes/p6_leak_benchmark.yaml ...
+    uv run loreweaver --world world/a4_world.yaml run --episodes episodes/p6_leak_benchmark.yaml ...
 """
 from __future__ import annotations
 
