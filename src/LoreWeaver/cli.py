@@ -113,7 +113,8 @@ def run_cmd(args) -> None:
               only=args.only, tag=args.tag, player_lines=lines,
               output_directory=Path(args.out) if args.out else None,
               resume=args.resume, token_limit=args.stop_after_tokens, memory=args.memory,
-              context_radius=None if args.whole_graph else args.context_radius)
+              context_radius=None if args.whole_graph else args.context_radius,
+              scope_entities=args.scope_entities)
     summary = json.loads((out / "summary.json").read_text())
     cfg = json.loads((out / "config.json").read_text())
     if cfg.get("incomplete"):
@@ -177,6 +178,8 @@ def main(argv=None) -> None:
                    help="hops of neighbourhood in the S2/S3 prompt (default 2)")
     r.add_argument("--whole-graph", action="store_true",
                    help="scaling baseline: put every physical and quest edge of the world in the prompt")
+    r.add_argument("--scope-entities", action="store_true",
+                   help="list only the entity ids the NPC can see in the prompt, so it stops growing with the world")
     r.add_argument("--stop-after-tokens", type=int, default=None,
                    help="stop between units before this many tokens are used in this invocation")
     r.set_defaults(func=run_cmd)

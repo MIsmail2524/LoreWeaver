@@ -58,9 +58,24 @@ def pinned_events(events: list[Event], npc: str, n: int = PINNED_PER_NPC) -> lis
     return [keep[s] for s in sorted(keep)]
 
 
-def build_context(g: nx.MultiDiGraph, npc: str, events: list[Event], radius: int | None = 2) -> dict:
+def entity_scope(g: nx.MultiDiGraph, npc: str, edges: list[tuple], knowledge: list[dict]) -> list[str]:
+    """The entity ids an NPC may name: itself, the player, its place, everything in its
+    neighbourhood and everything its known facts mention. Used to keep the prompt's id list
+    from growing with the whole world (scaling study)."""
+    names = {npc, "player"}
+    if location_of(g, npc):
+        names.add(location_of(g, npc))
+    for subject, _, target in edges:
+        names.update((subject, target))
+    for fact in knowledge:
+        names.update(name for name in (fact["subject"], fact["object"]) if name in g.nodes)
+    return sorted(names)
+
+
+def build_context(g: nx.MultiDiGraph, npc: str, events: list[Event], radius: int | None = 2,
+                  scope_entities: bool = False) -> dict:
     node = g.nodes[npc]
-    return {
+    context = {
         "npc": npc,
         "name": node["name"],
         "persona": node.get("persona", ""),
@@ -69,3 +84,6 @@ def build_context(g: nx.MultiDiGraph, npc: str, events: list[Event], radius: int
         "neighbourhood": neighbourhood(g, npc, radius),
         "pinned_events": [e.model_dump() for e in pinned_events(events, npc)],
     }
+    if scope_entities:
+        context["entity_scope"] = entity_scope(g, npc, context["neighbourhood"], context["knowledge"])
+    return context

@@ -59,11 +59,12 @@ def benchmark_size(npc_count: int, seed: int = 0, sample_size: int = 30, commits
         result: dict[str, Any] = {"npcs": npc_count, **holders_and_places(graph),
                                   "load_seconds": load_seconds, "load_peak_megabytes": peak_megabytes}
 
-        for label, radius in (("bounded", 2), ("whole_graph", None)):
+        for label, radius, scoped in (("bounded", 2, False), ("bounded_scoped", 2, True), ("whole_graph", None, False)):
             prompts: list[str] = []
 
-            def build(npc: str, radius: int | None = radius, prompts: list[str] = prompts) -> None:
-                prompts.append(s2_system(graph, build_context(graph, npc, [], radius)))
+            def build(npc: str, radius: int | None = radius, scoped: bool = scoped,
+                      prompts: list[str] = prompts) -> None:
+                prompts.append(s2_system(graph, build_context(graph, npc, [], radius, scoped)))
 
             durations: list[float] = time_each(build, sample)
             result[label] = {
@@ -98,13 +99,14 @@ def benchmark_size(npc_count: int, seed: int = 0, sample_size: int = 30, commits
 
 
 def format_table(results: list[dict[str, Any]]) -> str:
-    header: str = ("| NPCs | edges | load s | bounded ctx ms | whole ctx ms | bounded tokens | whole tokens "
-                   "| commit ms | replay s | sqlite ms | networkx ms |")
-    lines: list[str] = [header, "|" + "---|" * 11]
+    header: str = ("| NPCs | edges | load s | bounded ctx ms | whole ctx ms | bounded tokens | scoped tokens "
+                   "| whole tokens | commit ms | replay s | sqlite ms | networkx ms |")
+    lines: list[str] = [header, "|" + "---|" * 12]
     for row in results:
         lines.append(
             f"| {row['npcs']} | {row['edges']} | {row['load_seconds']:.2f} | {row['bounded']['context_ms']['mean']:.2f} "
             f"| {row['whole_graph']['context_ms']['mean']:.2f} | {row['bounded']['approximate_tokens_mean']:.0f} "
+            f"| {row['bounded_scoped']['approximate_tokens_mean']:.0f} "
             f"| {row['whole_graph']['approximate_tokens_mean']:.0f} | {row['commit_ms']['mean']:.3f} "
             f"| {row['replay_seconds']:.2f} | {row['store_sqlite_ms']['mean']:.3f} | {row['store_networkx_ms']['mean']:.3f} |")
     return "\n".join(lines)

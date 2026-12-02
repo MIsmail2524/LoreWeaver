@@ -81,3 +81,20 @@ def test_whole_graph_mode_puts_every_edge_in_the_prompt_and_is_recorded(tmp_path
     with pytest.raises(ValueError, match="context_radius"):
         run(EPISODES, WORLD, ["S2"], [0], lambda seed, log_path: StubLanguageModel(), only=["g01"],
             output_directory=directory, resume=True, context_radius=2)
+
+
+def test_scoped_entities_shrink_the_prompt_and_leave_the_default_alone(tmp_path: Path) -> None:
+    from LoreWeaver.context import build_context
+    from LoreWeaver.prompts import s2_system
+    from LoreWeaver.world import load_world
+
+    graph, _ = load_world(WORLD)
+    plain: str = s2_system(graph, build_context(graph, "elin", []))
+    scoped: str = s2_system(graph, build_context(graph, "elin", [], scope_entities=True))
+    assert "Entity ids: " in plain and len(scoped) < len(plain)
+    for needed in ("elin", "boathouse", "player", "boat_oar", "signal_flag", "lighthouse"):
+        assert needed in scoped.split("Entity ids: ")[1]
+    directory: Path = tmp_path / "run"
+    run(EPISODES, WORLD, ["S2"], [0], lambda seed, log_path: StubLanguageModel(), only=["g01"],
+        output_directory=directory, scope_entities=True)
+    assert json.loads((directory / "config.json").read_text())["scope_entities"] is True
