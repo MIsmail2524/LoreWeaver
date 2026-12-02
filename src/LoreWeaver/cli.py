@@ -145,7 +145,7 @@ def run_cmd(args) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="loreweaver")
     ap.add_argument("--world", default="world/a3_world.yaml")
-    ap.add_argument("--provider", choices=["groq", "gemini"], default=None,
+    ap.add_argument("--provider", choices=["groq", "gemini", "ollama"], default=None,
                     help="API provider (default: LW_PROVIDER in .env, else groq); "
                          "groq needs GROQ_API_KEY, gemini needs GEMINI_API_KEY")
     ap.add_argument("--model", default=None,

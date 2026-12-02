@@ -34,6 +34,10 @@ class Provider:
     base_url: str | None = None   # None: the SDK's own default
     sends_seed: bool = True       # Gemini's endpoint rejects "seed" (400 "Unknown name")
     model_prefixes: tuple[str, ...] = ()  # model ids this provider serves; empty: any
+    needs_key: bool = True        # a local server needs no key
+    timeout: float = 30.0         # seconds per request; local models on a CPU are slow
+    sends_reasoning_effort: bool = True   # only some models take this option
+    base_url_variable: str | None = None  # environment variable that overrides base_url
 
     def serves(self, model: str) -> bool:
         """Whether a model id belongs to this provider (used to ignore another provider's LW_MODEL)."""
@@ -49,6 +53,9 @@ PROVIDERS: dict[str, Provider] = {
                        "https://generativelanguage.googleapis.com/v1beta/openai/",
                        sends_seed=False, model_prefixes=("gemini", "gemma")),
 }
+PROVIDERS["ollama"] = Provider(
+    "ollama", "OLLAMA_API_KEY", "qwen2.5:7b-instruct", "openai", "http://localhost:11434/v1",
+    needs_key=False, timeout=300.0, sends_reasoning_effort=False, base_url_variable="OLLAMA_BASE_URL")
 DEFAULT_PROVIDER = "groq"
 
 
@@ -187,7 +194,7 @@ class LLM:
                  reasoning_effort: str | None = "low", provider: str | None = None):
         load_env()
         spec = resolve_provider(provider)
-        key = os.environ.get(spec.key_variable)
+        key = os.environ.get(spec.key_variable) or ("local" if not spec.needs_key else None)
         if not key:
             raise RuntimeError(f"{spec.key_variable} is missing; put it in .env "
                                f"(provider {spec.name})")
@@ -196,10 +203,11 @@ class LLM:
         # the groq and openai packages.
         self.errors = importlib.import_module(spec.sdk)
         client_class = self.errors.Groq if spec.sdk == "groq" else self.errors.OpenAI
-        options = {"base_url": spec.base_url} if spec.base_url else {}
+        base_url = (os.environ.get(spec.base_url_variable or "") or spec.base_url)
+        options = {"base_url": base_url} if base_url else {}
         # Retries are handled in propose() so rate-limit waits stay out of latency.
         # timeout: a stalled request must fail and be retried, never hang a run.
-        self.client = client_class(api_key=key, max_retries=0, timeout=30.0, **options)
+        self.client = client_class(api_key=key, max_retries=0, timeout=spec.timeout, **options)
         self.provider = spec.name
         self.rate_waits: list[float] = []   # seconds slept on 429/5xx, for diagnostics
         # LW_MODEL is ignored when it names another provider's model (for example
@@ -215,7 +223,7 @@ class LLM:
         # gpt-oss models spend most latency on hidden reasoning; "low" keeps
         # turns near 1 s. Gemini maps it to a small thinking budget. None
         # leaves the option out, for models without it.
-        self.reasoning_effort = reasoning_effort
+        self.reasoning_effort = reasoning_effort if spec.sends_reasoning_effort else None
 
     def seed_option(self, seed: int | None) -> dict:
         """The seed request field, or nothing for providers that reject it."""
