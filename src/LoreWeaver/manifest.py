@@ -23,8 +23,10 @@ TRACKED_LIBRARIES: tuple[str, ...] = (
 COMPARED_KEYS: tuple[str, ...] = (
     "provider", "model", "temperature", "reasoning_effort", "prompt_version", "regen_version",
     "s3_max_retries", "history_format", "player_lines", "world_checksum",
-    "episodes_checksum", "code_checksums", "systems", "seeds", "episodes",
+    "episodes_checksum", "code_checksums", "systems", "seeds", "episodes", "memory",
+    "context_radius", "scope_entities",
 )
+DEFAULTS: dict[str, Any] = {"memory": "graph", "context_radius": 2, "scope_entities": False}  # for manifests written before the setting existed
 
 
 def file_checksum(path: Path) -> str:
@@ -75,8 +77,8 @@ def incompatibilities(previous: dict[str, Any], current: dict[str, Any]) -> list
     """Settings that differ between a stored manifest and the one a resume would write."""
     problems: list[str] = []
     for key in COMPARED_KEYS:
-        stored: Any = previous.get(key)
-        now: Any = current.get(key)
+        stored: Any = previous.get(key, DEFAULTS.get(key))
+        now: Any = current.get(key, DEFAULTS.get(key))
         if stored == now:
             continue
         if isinstance(stored, dict) and isinstance(now, dict):

@@ -279,3 +279,11 @@ def test_no_prompt_mentions_another_npcs_secret(system, tmp_path):
                 assert d["relation"] in text            # own secret is visible to its holder
             else:
                 assert hits == [], (npc, sid, hits)
+
+
+def test_knowledge_sections_of_the_state_check() -> None:
+    snapshot_with_knowledge: dict = {"knows": {"elin": ["f8", "f9"]}}
+    assert check_state(snapshot_with_knowledge, {"knows": {"elin": ["f8"]}}) == []
+    assert check_state(snapshot_with_knowledge, {"not_knows": {"elin": ["f7"]}}) == []
+    assert len(check_state(snapshot_with_knowledge, {"knows": {"elin": ["f7"]}})) == 1
+    assert len(check_state(snapshot_with_knowledge, {"not_knows": {"elin": ["f8"]}})) == 1

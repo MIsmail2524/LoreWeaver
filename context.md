@@ -20,7 +20,8 @@ A3 due Tue 24 Nov 2026, A4 due Sat 5 Dec 2026. Full plan: `docs/plan.pdf`.
 | P2 Engine and proposal loop | done 2026-11-24 (gate: e01 end to end on S1) |
 | P3 Validation and memory | done 2026-11-24 (gate: S1, S2, S3 each finished e02) |
 | P4 A3 run and report | in progress: tooling built and tested offline (see P4 status below); freeze, real run, QC, hand check and report still to do |
-| P5–P9 | not started |
+| P5 | in progress: lazy gossip, A4 world (Elin, Q4), all 30 episodes written (10 A3 + g01–g20); variants and real-model pass need a key; see docs/p5_plan.md |
+| P6–P9 | not started |
 
 ## Environment
 

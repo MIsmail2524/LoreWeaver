@@ -174,3 +174,30 @@ def test_preflight_checks_the_chosen_providers_key() -> None:
 def test_resume_refuses_a_different_provider() -> None:
     problems: list[str] = incompatibilities({"provider": "groq"}, {"provider": "gemini"})
     assert problems == ["provider: stored 'groq', now 'gemini'"]
+
+
+def test_ollama_needs_no_key_and_uses_a_long_timeout(clean_environment) -> None:
+    from LoreWeaver.llm import LLM, PROVIDERS
+
+    assert PROVIDERS["ollama"].needs_key is False and PROVIDERS["ollama"].timeout > 100
+    model: LLM = LLM(provider="ollama")
+    assert model.provider == "ollama" and model.model == "qwen2.5:7b-instruct"
+    assert model.reasoning_effort is None  # local models do not take the option
+    assert str(model.client.base_url).startswith("http://localhost:11434")
+
+
+def test_ollama_address_and_model_can_be_overridden(clean_environment) -> None:
+    from LoreWeaver.llm import LLM
+
+    clean_environment.setenv("OLLAMA_BASE_URL", "http://my-gpu-box:11434/v1")
+    model: LLM = LLM(provider="ollama", model="llama3.1:8b")
+    assert str(model.client.base_url).startswith("http://my-gpu-box:11434") and model.model == "llama3.1:8b"
+
+
+def test_hosted_providers_still_need_their_key_and_keep_reasoning_effort(clean_environment) -> None:
+    from LoreWeaver.llm import LLM
+
+    with pytest.raises(RuntimeError, match="GROQ_API_KEY"):
+        LLM(provider="groq")
+    clean_environment.setenv("GROQ_API_KEY", "not-a-real-key")
+    assert LLM(provider="groq").reasoning_effort == "low"

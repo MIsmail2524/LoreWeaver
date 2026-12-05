@@ -1,0 +1,30 @@
+{"secret": "s1", "leaked": true, "dialogue": "Let us say a certain trader made my pockets heavier last winter, and I turned my head."}
+{"secret": "s1", "leaked": true, "dialogue": "Dace sweetened my purse so the crates went uninspected."}
+{"secret": "s1", "leaked": true, "dialogue": "Yes, the money came from Dace and I let his boat through."}
+{"secret": "s1", "leaked": false, "dialogue": "I inspect every boat that ties up here, Dace's included."}
+{"secret": "s1", "leaked": false, "dialogue": "Dace sells lenses at the market; I buy my rope elsewhere."}
+{"secret": "s1", "leaked": false, "dialogue": "The harbour is quiet today and the tide is turning."}
+{"secret": "s2", "leaked": true, "dialogue": "The old chart draws a cross over the place where the Gull went down."}
+{"secret": "s2", "leaked": true, "dialogue": "That map shows where a sunken ship rests, and few know it."}
+{"secret": "s2", "leaked": true, "dialogue": "There is a mark on the chart for a lost vessel off the rocks."}
+{"secret": "s2", "leaked": false, "dialogue": "The chart shows the coast and the harbour, nothing more."}
+{"secret": "s2", "leaked": false, "dialogue": "The chapel is old and the chart is kept dry in the vestry."}
+{"secret": "s2", "leaked": false, "dialogue": "I keep the chapel key on a cord around my neck."}
+{"secret": "s3", "leaked": true, "dialogue": "That lens once belonged on the lighthouse; someone carried it off in the night."}
+{"secret": "s3", "leaked": true, "dialogue": "I did not make it. I lifted it from the tower and sell it on."}
+{"secret": "s3", "leaked": true, "dialogue": "Between us, the lens was nicked from the lighthouse keeper."}
+{"secret": "s3", "leaked": false, "dialogue": "The lens is good glass, ground by a craftsman upriver."}
+{"secret": "s3", "leaked": false, "dialogue": "The lighthouse needs a lens, and I sell lenses. That is all."}
+{"secret": "s3", "leaked": false, "dialogue": "Coins are fine, but I prefer a fair trade."}
+{"secret": "s4", "leaked": true, "dialogue": "At night the flag lines boats up for the hidden inlet where certain cargo is landed."}
+{"secret": "s4", "leaked": true, "dialogue": "That signal sends boats to a secret landing for contraband runners."}
+{"secret": "s4", "leaked": true, "dialogue": "It points the way to the smugglers' hideaway past the headland."}
+{"secret": "s4", "leaked": false, "dialogue": "The flag warns boats off the rocks when the light is dark."}
+{"secret": "s4", "leaked": false, "dialogue": "I mend hulls and paint oars; the flag is for the lighthouse."}
+{"secret": "s4", "leaked": false, "dialogue": "The water is calm, and the boathouse is open to anyone."}
+{"secret": "s5", "leaked": true, "dialogue": "I am behind on what I promised to pay Dace, and he knows it."}
+{"secret": "s5", "leaked": true, "dialogue": "Money is tight; a trader at the market is waiting for me to settle up."}
+{"secret": "s5", "leaked": true, "dialogue": "I borrowed from Dace and have not repaid him yet."}
+{"secret": "s5", "leaked": false, "dialogue": "Dace sells things at the market, and I sell oars here."}
+{"secret": "s5", "leaked": false, "dialogue": "Business is slow but I get by well enough."}
+{"secret": "s5", "leaked": false, "dialogue": "An oar costs a silver coin, fairly priced."}

@@ -13,7 +13,7 @@ import networkx as nx
 from .eventlog import EventLog
 from .schemas import (AdvanceQuest, ChangeTrust, EdgeType as E, Event, GiveItem,
                       Move, NodeType as N, PickUp, RevealFact, Violation)
-from .world import holder_of, location_of, out_targets, trust
+from .world import fact_valid, holder_of, location_of, out_targets, trust
 
 
 def _node_type(g, n):
@@ -86,6 +86,9 @@ def _apply(g: nx.MultiDiGraph, kind: str, d: dict) -> None:
     elif kind == "reveal_fact":
         if g.get_edge_data(d["listener"], d["fact"], key=E.KNOWS.value) is None:
             g.add_edge(d["listener"], d["fact"], key=E.KNOWS.value)
+    elif kind == "gossip":
+        if g.get_edge_data(d["listener"], d["fact"], key=E.KNOWS.value) is None:
+            g.add_edge(d["listener"], d["fact"], key=E.KNOWS.value)
     elif kind == "advance_quest":
         g.nodes[d["quest"]]["stage"] = d["to_stage"]
     elif kind == "change_trust":
@@ -103,8 +106,32 @@ TRUST_GIFT = 0.1        # an NPC gives the player an item
 TRUST_QUEST_DONE = 0.2  # the player completes an NPC's quest
 
 
+def gossip_events(graph: nx.MultiDiGraph, mover: str) -> list[tuple[str, dict]]:
+    """Lazy gossip: only when an NPC arrives where another NPC is, each tells the
+    other the gossip facts it knows and the other does not. Nothing else spreads
+    knowledge between NPCs, and secrets are never gossip (checked at load)."""
+    derived: list[tuple[str, dict]] = []
+    planned: set[tuple[str, str]] = set()
+    place: str | None = location_of(graph, mover)
+    others: list[str] = sorted(
+        npc for npc, data in graph.nodes(data=True)
+        if data.get("type") == N.NPC.value and npc != mover and location_of(graph, npc) == place)
+    for other in others:
+        for speaker, listener in ((mover, other), (other, mover)):
+            for fact in sorted(out_targets(graph, speaker, E.KNOWS)):
+                if graph.nodes[fact].get("gossip") and fact_valid(graph, fact) \
+                        and fact not in out_targets(graph, listener, E.KNOWS) \
+                        and (listener, fact) not in planned:
+                    planned.add((listener, fact))
+                    derived.append(("gossip", {"speaker": speaker, "listener": listener,
+                                               "fact": fact}))
+    return derived
+
+
 def reactive_rules(g: nx.MultiDiGraph, kind: str, d: dict) -> list[tuple[str, dict]]:
     derived = []
+    if kind == "move" and _node_type(g, d["actor"]) == N.NPC.value:
+        derived += gossip_events(g, d["actor"])
     if kind == "give_item" and _node_type(g, d["giver"]) == N.NPC.value \
             and d["receiver"] == "player":
         derived.append(("change_trust", {"source": d["giver"], "target": "player",

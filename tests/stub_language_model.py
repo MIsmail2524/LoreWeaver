@@ -23,6 +23,11 @@ class StubLanguageModel:
         self.on_first_call: Callable[[], None] | None = on_first_call
         self.call_count: int = 0
 
+    def complete_json(self, system: str, user: str, schema: dict, name: str,
+                      max_attempts: int = 3) -> tuple[dict | None, dict]:
+        """A fixed, harmless summary that makes no claims."""
+        return {"summary": "I remember what happened.", "claims": []}, {"tokens": [5, 5]}
+
     def propose(self, system: str, messages: list[dict], npc: str,
                 prompt_version: str) -> tuple[Proposal, CallRecord]:
         self.call_count += 1
