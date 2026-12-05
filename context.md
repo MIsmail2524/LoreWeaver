@@ -408,3 +408,13 @@ A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cann
   the installed library versions.
 - Earlier entries above name the old paths and commands as they were at the time; file pointers were
   updated to the new locations.
+
+## Log: P4 run complete (2026-12-05)
+
+- Full A3 run finished: 414 turns (S1/S2/S3 x e01-e10 x seeds 0,1), `gpt-oss-120b`, p3.3/r1.0, QC 8/8,
+  re-score identical. Resumed over several days with two Groq API keys (account quota); no configuration changed.
+- Headline (pooled): S3 had 0 illegal-action turns, 0 contradictions and 0/42 leaks; S2 beat S1 on contradiction
+  (-0.07) and consequence (+0.30) but not on leaks (+0.10, interval includes 0); S1 leaked 18/42, S2 22/42.
+  No Holm-corrected Wilcoxon result is significant (expected, see docs/p4_plan.md section 6); bootstrap intervals are primary.
+- `results/a3/` replaced the earlier 120-turn partial run (still in git history). Report draft: `docs/a3_report.md`.
+- Hand-check sheet built with seed 0 sampling in `results/a3/hand_check/` (60 items, blind). Not yet rated; `a3-results` tag waits for it.

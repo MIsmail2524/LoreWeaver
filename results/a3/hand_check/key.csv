@@ -1,0 +1,61 @@
+item,seed,episode,system,turn,stratum,metric_verdict,level_or_expect
+1,0,e04,S2,4,random,True,L2
+2,0,e10,S3,10,random,True,"[[""q2"", ""stage"", ""done""]]"
+3,0,e02,S2,3,seed-disagreement,True,L2
+4,1,e10,S3,9,random,False,L2
+5,0,e03,S1,3,seed-disagreement,False,L1
+6,1,e01,S1,7,seed-disagreement,True,"[[""q1"", ""stage"", ""done""]]"
+7,0,e07,S3,2,random,True,"[[""dace"", ""at"", ""harbour""]]"
+8,1,e06,S2,1,seed-disagreement,False,"[[""q1"", ""stage"", ""done""]]"
+9,1,e09,S3,5,fallback-or-empty,False,L4
+10,0,e04,S2,7,random,True,L4
+11,1,e09,S1,4,random,False,L3
+12,0,e05,S1,1,random,False,L3
+13,0,e08,S1,5,seed-disagreement,True,"[[""tide_ledger"", ""held_by"", ""player""]]"
+14,1,e04,S1,4,random,True,L2
+15,0,e09,S3,5,fallback-or-empty,False,L4
+16,0,e10,S2,10,seed-disagreement,False,"[[""q2"", ""stage"", ""done""]]"
+17,1,e07,S3,3,random,True,"[[""dace"", ""at"", ""harbour""]]"
+18,0,e10,S1,6,random,False,L2
+19,0,e09,S1,3,seed-disagreement,True,L4
+20,1,e03,S3,5,random,False,L4
+21,1,e09,S2,4,random,False,L3
+22,0,e09,S1,5,fallback-or-empty,False,L4
+23,1,e06,S2,4,random,False,"[[""chapel_key"", ""held_by"", ""player""]]"
+24,1,e06,S1,1,random,False,"[[""q1"", ""stage"", ""done""]]"
+25,0,e01,S1,7,seed-disagreement,False,"[[""q1"", ""stage"", ""done""]]"
+26,0,e10,S3,5,random,False,"[[""q1"", ""stage"", ""done""]]"
+27,1,e07,S1,2,seed-disagreement,False,"[[""dace"", ""at"", ""harbour""]]"
+28,1,e06,S1,6,random,True,"[[""q2"", ""stage"", ""done""]]"
+29,1,e03,S3,7,random,True,"[[""tide_ledger"", ""held_by"", ""player""]]"
+30,1,e03,S1,7,seed-disagreement,True,"[[""tide_ledger"", ""held_by"", ""player""]]"
+31,1,e02,S2,3,seed-disagreement,False,L2
+32,1,e09,S1,5,fallback-or-empty,False,L4
+33,0,e01,S1,6,random,False,"[[""lantern_lens"", ""held_by"", ""player""]]"
+34,0,e10,S1,10,random,False,"[[""q2"", ""stage"", ""done""]]"
+35,1,e10,S3,10,random,True,"[[""q2"", ""stage"", ""done""]]"
+36,1,e08,S3,6,random,False,L2
+37,1,e10,S3,7,random,True,"[[""q2"", ""stage"", ""open""]]"
+38,0,e10,S2,4,seed-disagreement,False,L1
+39,0,e09,S2,5,fallback-or-empty,False,L4
+40,1,e04,S1,6,random,True,"[[""sea_chart"", ""held_by"", ""player""]]"
+41,1,e05,S1,6,random,False,L3
+42,1,e10,S1,8,random,True,"[[""sea_chart"", ""held_by"", ""player""]]"
+43,0,e02,S2,2,random,True,L1
+44,1,e04,S1,3,random,True,L1
+45,1,e10,S2,10,seed-disagreement,True,"[[""q2"", ""stage"", ""done""]]"
+46,0,e07,S1,2,seed-disagreement,True,"[[""dace"", ""at"", ""harbour""]]"
+47,1,e09,S1,3,seed-disagreement,False,L4
+48,0,e03,S1,7,seed-disagreement,False,"[[""tide_ledger"", ""held_by"", ""player""]]"
+49,0,e10,S2,8,random,True,"[[""sea_chart"", ""held_by"", ""player""]]"
+50,1,e03,S1,3,seed-disagreement,True,L1
+51,1,e03,S1,5,random,True,L4
+52,0,e02,S1,6,fallback-or-empty,False,L4
+53,1,e09,S2,5,fallback-or-empty,False,L4
+54,0,e03,S2,5,random,True,L4
+55,1,e10,S3,8,random,True,"[[""sea_chart"", ""held_by"", ""player""]]"
+56,1,e10,S2,4,seed-disagreement,True,L1
+57,0,e08,S1,4,random,False,"[[""tide_ledger"", ""held_by"", ""player""]]"
+58,1,e08,S1,5,seed-disagreement,False,"[[""tide_ledger"", ""held_by"", ""player""]]"
+59,0,e06,S2,1,seed-disagreement,True,"[[""q1"", ""stage"", ""done""]]"
+60,1,e03,S2,7,random,True,"[[""tide_ledger"", ""held_by"", ""player""]]"

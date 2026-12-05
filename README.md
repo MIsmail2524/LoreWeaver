@@ -313,7 +313,9 @@ uv run p4-errors runs/a3-main/turns.jsonl results/a3         # failures grouped 
   - [x] Tooling: resumable run, manifest, quality checks, statistics, tables and figures, preflight
   - [x] Freeze and tag (`a3-freeze`), first experiment: e01–e06 × S1/S2/S3, seed 0, gpt-oss-120b (`results/a3/`)
   - [x] Web game UI, cost per turn, error analysis, test-set documentation, proposal
-  - [ ] Resume the run (e07–e10, seed 1), hand check
+  - [x] Full run: 414 turns, 2 seeds, QC 8/8, tables and figures regenerated (`results/a3/`)
+  - [x] Report draft with worked examples (`docs/a3_report.md`)
+  - [ ] Hand check: fill `results/a3/hand_check/sheet.csv` (two raters), compare with `key.csv`, then tag `a3-results`
 - [ ] P5 world growth (branch `p5-world-growth`)
   - [x] Lazy gossip in the engine, A4 world with Elin and Q4, knowledge ground truth, 4 starter episodes
   - [x] 30 episodes: the 10 A3 ones hold on A4, plus g01–g20 (66 turns)
