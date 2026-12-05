@@ -5,3 +5,7 @@ __pycache__/
 runs/
 *.egg-info/
 .env
+docs/expected_P4/
+docs/supervisor_approval.png
+docs/A3
+submission/
