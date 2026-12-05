@@ -72,3 +72,17 @@ def test_drop_incomplete_rows_also_removes_a_broken_last_line(tmp_path: Path) ->
     drop_incomplete_rows(path, {"e01": 2})
     for line in path.read_text().splitlines():
         json.loads(line)
+
+
+def test_drop_incomplete_rows_keeps_rows_of_other_episodes(tmp_path):
+    """A refused or narrower resume must not delete finished turns of episodes it does not plan."""
+    import json
+    from LoreWeaver.runplan import drop_incomplete_rows
+    path = tmp_path / "turns.jsonl"
+    base = {"seed": 0, "system": "S1"}
+    rows = [{**base, "episode": "a", "turn": 1}, {**base, "episode": "a", "turn": 2},
+            {**base, "episode": "b", "turn": 1}]          # b is unfinished (needs 2), a is finished
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    removed = drop_incomplete_rows(path, {"b": 2, "c": 1})   # a is not planned: keep it
+    kept = [json.loads(line) for line in path.read_text().splitlines()]
+    assert removed == 1 and {r["episode"] for r in kept} == {"a"} and len(kept) == 2

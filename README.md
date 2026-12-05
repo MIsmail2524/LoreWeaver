@@ -157,8 +157,14 @@ uv run p8-rating agree --dir results/a4/rating     # kappa and comparison, write
 
 ### 10. P5 leftovers
 
-Paraphrased player lines (`p2-player-variants`) are hard-wired to the A3 episodes and start calling the model at once, so
-they do not cover g01 to g20 yet; that script needs generalising before it is used on the new episodes.
+Smoke run on the real model (2026-12-05, gpt-oss-120b, seed 0): g03–g20 done (`runs/a4-smoke-b`, 183 turns, QC 7 of 8; the failing
+check is "clean code" because edits were uncommitted at run start). g01 and g02 were rerun in `runs/a4-smoke-a` (15 turns, QC 7 of 8) after a
+resume bug deleted their first rows (fixed in `runplan.drop_incomplete_rows`, tested).
+Note: `--resume` needs the identical episode list, so different `--only` sets need different `--out` directories.
+
+Paraphrased player lines: `p2-player-variants` takes `--episodes`, `--world`, `--out`, `--only`, `--resume`, `--dry-run`; it refuses to
+overwrite and saves finished episodes if the quota stops it. Done: `data/p5_player_variants.yaml`, 270 variants for all 30 episodes, unchecked (`ok: null`). Hand check: `uv run p5-handcheck build runs/a4-smoke-b --out results/a4/handcheck`;
+the 40-item sheet and the model-made first pass are in `results/a4/handcheck/` and need a person.
 
 ```bash
 uv run loreweaver --world world/a4_world.yaml run --episodes episodes/a4_final_episodes.yaml \
@@ -319,6 +325,9 @@ uv run p4-errors runs/a3-main/turns.jsonl results/a3         # failures grouped 
 - [ ] P5 world growth (branch `p5-world-growth`)
   - [x] Lazy gossip in the engine, A4 world with Elin and Q4, knowledge ground truth, 4 starter episodes
   - [x] 30 episodes: the 10 A3 ones hold on A4, plus g01–g20 (66 turns)
-  - [ ] Player-line variants, Elin read-through and smoke run on the real model (need an API key)
+  - [x] Smoke run g03–g20 on the real model (183 turns, QC 7 of 8), Elin read-through, 40-item hand-check sheet with model-made first pass
+  - [x] `p2-player-variants` generalised, resumable, tested offline
+  - [x] g01 + g02 rerun; A4 player variants generated (`data/p5_player_variants.yaml`, unchecked)
+  - [ ] Person confirms the hand check and sets `ok: true/false` on the variants
 - [x] P6 to P9 tooling built and tested offline: safety layers, memory and scale, final set and ablation, Docker, cost projection
 - [ ] Runs that need a key or network: see "Remaining steps" near the top

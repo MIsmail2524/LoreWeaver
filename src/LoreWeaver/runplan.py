@@ -72,11 +72,14 @@ def find_complete_units(rows: list[dict[str, Any]], turn_counts: dict[str, int])
 
 
 def drop_incomplete_rows(path: Path, turn_counts: dict[str, int]) -> int:
-    """Rewrite the file without the turns of unfinished units; returns rows removed."""
+    """Rewrite the file without the turns of unfinished units; returns rows removed.
+    Rows of episodes that are not in ``turn_counts`` are left alone: they belong to
+    another invocation, and a refused resume must not delete them."""
     if not path.exists():
         return 0
     rows: list[dict[str, Any]] = read_rows(path)
     complete: set[RunUnit] = find_complete_units(rows, turn_counts)
-    kept: list[dict[str, Any]] = [row for row in rows if unit_of_row(row) in complete]
+    kept: list[dict[str, Any]] = [row for row in rows
+                                  if unit_of_row(row) in complete or row["episode"] not in turn_counts]
     path.write_text("".join(f"{json.dumps(row)}\n" for row in kept))
     return len(rows) - len(kept)

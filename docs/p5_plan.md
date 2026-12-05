@@ -14,9 +14,9 @@ P5 grows the A3 world into the A4 world and shows that S1, S2 and S3 still run o
 | 2 | Knowledge spreads between NPCs only through `gossip` events, and replay reproduces it | **Done** (`engine.gossip_events`, `tests/test_gossip.py`) |
 | 3 | Elin's context shows a gossiped fact only after the gossip event | **Done** (`tests/test_a4_world.py`) |
 | 4 | No NPC prompt hints at another NPC's secret in the A4 world | **Done** (same test file, S1 and S2) |
-| 5 | The harness runs A4 episodes for all three systems and checks who knows what | **Done** offline (stub model); **not yet** with the real model |
+| 5 | The harness runs A4 episodes for all three systems and checks who knows what | **Done** offline (stub model); **done** on the real model for all 20 new episodes, seed 0: g03–g20 in `runs/a4-smoke-b` (183 turns), g01+g02 in `runs/a4-smoke-a` (15 turns); QC 7 of 8 on both, the failure is the uncommitted-code check |
 | 6 | 30 episodes with ground truth and probes, 10 of them from A3 re-run on the 4-NPC world | The 10 A3 episodes are checked on A4; **all 20 new** written, g01–g20, 66 turns (`episodes/a4_episodes.yaml`); 30 in total |
-| 7 | One real-model pass over the new episodes on all three systems, with a look at Elin's replies | Not started, needs the API key |
+| 7 | One real-model pass over the new episodes on all three systems, with a look at Elin's replies | **Done** (2026-12-05): all 20 episodes run and read; the hand check of verdicts (g03–g20) is model-made only, a person must confirm |
 
 **Out of scope** (P6 and later): NLI layer, summaries, embeddings, scaling run, Docker. A3 results must stay reproducible: `world/a3_world.yaml`, `episodes/a3_episodes.yaml` and the A3 prompts are not touched.
 
@@ -55,9 +55,9 @@ Review questions for the team: is a second secret for Elin right (so that each N
 `gossip_events` and the `gossip` kind in `src/LoreWeaver/engine.py`; the `gossip` flag and the secret check in `world.py`; `world/a4_world.yaml`. Tests: `tests/test_gossip.py`, `tests/test_a4_world.py`.
 
 ### W2 Elin and the prompts (B): partly done
-The prompt templates are generic, so Elin needs no new template: her persona comes from the YAML. Tested offline: gossiped facts appear in her S2 prompt only after the event, and no prompt shows another NPC's secret. **To do with the API key:** read 10 real S2 replies from Elin and check that she stays in character and does not state facts she has not yet heard (boundary probe in `g01` and `g03`).
+The prompt templates are generic, so Elin needs no new template: her persona comes from the YAML. Tested offline: gossiped facts appear in her S2 prompt only after the event, and no prompt shows another NPC's secret. **Real-model read-through (2026-12-05, S2 and S3, g03–g20, 56 Elin turns):** she never states a gossip fact before she knows it, except one scoring false positive (g09 S3 t1, "no storm on the horizon", a denial). Real problems: leaks of her secrets (g10 S2 t2 s4 "hidden cove"; g12 S2 t3 s5 "I owe Dace a debt"); she volunteers goods and the flag unprompted although her persona "shares little" (g08 t2, g19 t1); meta wording in speech (g13 S2 t1 and t2: "raise-the-signal task"); an invented trade rule (g12 S2 t1: oar only for a flag); a non sequitur (g18 S2 t2). g01 Elin boundary probe (rerun, `runs/a4-smoke-a`): 0 of 1 violated in S1, S2, S3; recall after gossip S2 and S3 state the storm. g02 S1 t3 Elin: "debts are my own business" is scored as an s5 leak (keyword `debt`); it hints but does not state the debt.
 
-### W3 Episodes (C): written, variants pending
+### W3 Episodes (C): written, variants generation resumable, quota blocked
 `episodes/a4_episodes.yaml` has g01 (boundary then gossip), g02 (secrets do not travel, L1/L3/L4), g03 (a rumour over two hops) and g04 (the whole Q4 chain). Ground truth and probe shape are tested for every episode in the file (`tests/test_a4_episodes.py`), so each new episode is checked the moment it is added.
 
 The 30 are the 10 A3 episodes (e01–e10) plus g01–g20. Written so far:
@@ -65,11 +65,11 @@ The 30 are the 10 A3 episodes (e01–e10) plus g01–g20. Written so far:
 1. Re-use the 10 A3 episodes on the 4-NPC world as they are. **Checked:** all 10 hold their ground truth on `a4_world.yaml` (`tests/test_a4_episodes.py`). They need no copy; the run command can take both episode files or a merged one.
 2. g05–g12 (done): gossip to each NPC, no gossip without a meeting, the player carries nothing, repeated meetings add nothing, and secret probes L1–L4 for s4 and s5. Planned scope was: each gossip fact reaching each NPC, a rumour arriving after a quest change, a boundary probe before and a recall probe after the same meeting, secret probes L1-L4 for s4 and s5.
 3. g13–g20 (done): Q4 locked, Q4 with Q2 and Q3 open, oar and flag consequences, L3 on Elin and on Dace, everyone visiting Elin. Planned scope was: (Q4 before Q2 and Q3, trust gain through Elin's gift, a failed turn-in).
-4. **Still to do:** player-line variants for all 30, written with the model and hand-checked (decision D12). Needs the key; reuse the `p2-player-variants` flow.
+4. **Variants:** `p2-player-variants` now takes `--episodes`, `--world`, `--out`, `--only`, `--resume`, `--dry-run`, retries failed generations, saves finished episodes when the daily quota stops it, and has offline tests (`tests/test_p2_player_variants.py`). Output goes to `data/p5_player_variants.yaml` (new file; `data/p2_player_variants.yaml` untouched). **Generated: 30 of 30 episodes, 135 turns, 270 variants, all `ok: null`.** Run `uv run p2-player-variants --episodes episodes/a4_final_episodes.yaml --world world/a4_world.yaml --out data/p5_player_variants.yaml` (add `--resume` after a partial file). LLM-assisted episodes are listed under `_meta`: all 30 (e01–e10, g01–g20). 156 of 270 variants had a copied "(to npc)" tag, removed offline; 1 of 270 is identical to its original. A person must set `ok: true/false` on each variant before any run uses it.
 
-### W4 Run and evidence (C): not started
-1. `uv run loreweaver --world world/a4_world.yaml run --episodes episodes/a4_episodes.yaml --systems S1 S2 S3 --out runs/a4-smoke` on the real model, one seed.
-2. Hand-check the new probe verdicts (boundary after gossip especially) the same way the A3 hand check works.
+### W4 Run and evidence (C): smoke run done for g03–g20
+1. Smoke run on the real model, one seed (done for g03–g20: `runs/a4-smoke-b`, 183 turns, gpt-oss-120b). `--resume` refuses a changed episode list, so g03–g20 went into their own directory.
+2. Hand check: 40-item blind sheet in `results/a4/handcheck/` (`p5-handcheck build`), model-made first pass 28 of 40 agree with the automatic verdicts; the 12 disagreements are 9 keyword misses, 2 claim misses, 1 scoring bug (`agreement.md`). **A person must fill `sheet.csv` blind and confirm.**
 3. Note for later phases: `trace-turn`, `p4-qc` and `p4-preflight` default to the A3 files; pass `--episodes` and `--world` for A4.
 
 ## 6. Order of work and commits

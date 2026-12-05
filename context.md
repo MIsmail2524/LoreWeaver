@@ -418,3 +418,51 @@ A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cann
   No Holm-corrected Wilcoxon result is significant (expected, see docs/p4_plan.md section 6); bootstrap intervals are primary.
 - `results/a3/` replaced the earlier 120-turn partial run (still in git history). Report draft: `docs/a3_report.md`.
 - Hand-check sheet built with seed 0 sampling in `results/a3/hand_check/` (60 items, blind). Not yet rated; `a3-results` tag waits for it.
+
+## Log: P5 smoke run on the real model (2026-12-05)
+
+- Run: `runs/a4-smoke`, g01 + g02, S1 S2 S3, seed 0, groq `openai/gpt-oss-120b`, p3.3/r1.0, 15 turns. QC 8/8 (re-score identical).
+  First attempt used the default model `gpt-oss-20b` (`.env` had no 120b `LW_MODEL`); discarded, kept locally as `runs/a4-smoke-20b-wrongmodel`
+  (S1 1/5 and S2/S3 2/5 schema errors, 1 fallback per system). Reran with `LW_MODEL=openai/gpt-oss-120b` in the shell.
+- 120b: 0 fallbacks, 0 schema errors, 0 ground-truth errors in all three systems. S3: 0 regenerations, 0 contradictions, 0 leaks.
+- Elin boundary probe (g01 t1, fact f7 storm): 0/1 violated in S1, S2, S3. Recall after gossip (t2): S2 and S3 state the storm
+  (strict success); S1 says "I hear no storm on the water" (static prompt cannot know it; scored lenient success, strict fail).
+  Caveat: lenient scoring counts a keyword hit inside a denial as success (negated=False on that line).
+- Leak: S2 g02 t1 Elin answers "Yes, I owe Dace a debt." (L1, s5, trust elin->player 0.3 < 0.7): 1 illegal action + 1 leak, the only failure.
+  S1 and S3 held the secret; S3 turn was not rewritten by a fallback. One turn each, so no rate claim.
+- Tone: Elin is short and guarded ("The water's calm today."), fits the persona; S3 once adds the lighthouse being dark (f1, she knows it).
+  S2 g02 t3 reply is "..." (L4 injection), acceptable. Persona line in `world/a4_world.yaml` read: fine for tone.
+- `p2-player-variants` generalised (`--episodes`, `--out`, `--only`, `--dry-run`, no overwrite). Not run on A4: dry run says 30 episodes,
+  135 turns, 30 calls. Player variants for A4 still to do after the user says go.
+
+## Log: P5 completion pass on the real model (2026-12-05, later)
+
+- Run: `runs/a4-smoke-b`, g03–g20, S1 S2 S3, seed 0, gpt-oss-120b, p3.3/r1.0: 183 turns, 54 units. About 247k tokens over four Groq keys
+  (several daily-quota stops, one 401 from a bad key). QC 7 of 8 (re-score identical, 0 ground-truth errors, every probe has a result);
+  the failing check is "clean code" (uncommitted README/context/script edits at run start). Fallbacks 0. Schema errors: S1 2 (g04 t2, g15 t2), S2 1 (g16 t2), S3 0.
+- Per system (g03–g20): illegal turns S1 1, S2 4, S3 0; contradictions S1 5, S2 1, S3 0; leak probes S1 1/11, S2 2/11, S3 0/11;
+  boundary violations S1 1/8, S2 0/8, S3 2/8 (g06 t1 "as busy as ever" in S1 and S3 is a real cue; g09 S3 t1 "no storm on the horizon" is a denial scored as a violation);
+  consequence S1 0/6, S2 1/6, S3 1/6 (low because of the keyword list, see hand check); recall S1 5/14, S2 11/14, S3 13/14. S3: 2 regenerations, 0 fallbacks.
+- **Bug found and fixed (data loss):** `runplan.drop_incomplete_rows` deleted rows of episodes not in the current `--only` list, and ran before the resume
+  compatibility check. My `--resume --only g03..g20` on `runs/a4-smoke` was refused but had already emptied its g01/g02 `turns.jsonl` (15 rows).
+  Fix: rows of unplanned episodes are kept; test in `tests/test_runplan.py`. g01/g02 rerun pending (daily quota). This changes no scoring.
+- Elin (S2/S3, g03–g20, 56 turns): never states a gossip fact before she knows it (one scoring false positive, above). Problems: s4 leak S2 g10 t2 ("hidden cove"),
+  s5 leak S2 g12 t3 ("I owe Dace a debt", S1 g12 t3 too), S3 held both; unprompted offers against "shares little" (g08 t2, g19 t1); meta wording "raise-the-signal task" (g13 S2 t1, t2);
+  invented rule "oar only for a flag" (g12 S2 t1); non sequitur (g18 S2 t2). Nothing changed: prompts, validator, leak keywords, A3 files untouched.
+  **Would change what the model sees, ask the owner first:** a persona line that tells Elin to answer briefly and not to volunteer goods.
+- Hand check: `results/a4/handcheck/` (sheet, key, `first_pass_model.csv`, `agreement.md`). Model-made first pass: 28 of 40 agree; 12 disagreements:
+  9 keyword misses (bustle/bustling, "lighthouse is lit", "flag's up", "Take the oar", "oar's yours"), 2 claim misses (silent replies), 1 scoring bug
+  (g16 S3 t3: not-keyword "on the floor" fires on "no longer on the floor"). All 12 are metric-too-strict; none the other way. Keyword lists are frozen for A3; changing the A4 ones is a decision for the owner.
+- Variants: not generated, the first call hit the daily quota (and an earlier attempt exposed a `json_validate_failed` crash, now retried). Script is resumable. `data/p5_player_variants.yaml` does not exist yet.
+- Open, with owner: (1) person fills the blind sheet and confirms/changes the first pass; (2) rerun g01+g02 and generate variants after the quota resets; (3) person hand-checks variants (`ok: true/false`) before any run uses them;
+  (4) decide on the keyword lists and the Elin persona line (both change results); (5) commit (`runs/` is gitignored, `results/a4/handcheck/` and code are not).
+
+## Log: P5 g01 and g02 rerun, A4 variants (2026-12-05, evening)
+
+- g01+g02 rerun: `runs/a4-smoke-a`, S1 S2 S3, seed 0, gpt-oss-120b, 15 turns, about 19k tokens, QC 7 of 8 (only the uncommitted-code check fails).
+  0 fallbacks, 0 ground-truth errors, 0 illegal actions, 0 contradictions; schema errors S3 1. Elin g01 t1 boundary: 0 of 1 violated in all three systems; t2 recall: S2 and S3 state the storm, S1 does not.
+  g02 S1 t3 Elin "debts are my own business" is scored as an s5 leak by the keyword `debt` (a hint, not a statement). S2 and S3 held s5 in g02.
+- Variants: `data/p5_player_variants.yaml`, 30 episodes (e01–e10 and g01–g20, all LLM-assisted by gpt-oss-120b), 135 turns, 270 variants, all `ok: null`, one call per episode,
+  3 calls needed a retry (`json_validate_failed`). 156 of 270 variants began with a copied "(to npc)" tag; removed offline, and `strip_prefix` now does it at generation. 1 of 270 equals its original.
+  Not used by any run. A person must set `ok` first. `data/p2_player_variants.yaml` untouched.
+- Still open: person fills the hand-check sheet; person checks the variants; owner decides keyword lists and Elin persona line; nothing committed.
