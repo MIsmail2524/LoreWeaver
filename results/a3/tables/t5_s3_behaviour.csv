@@ -1,10 +1,10 @@
 Count,Value
-turns,40
-turns regenerated,11
-retries total,11
+turns,138
+turns regenerated,29
+retries total,29
 fallbacks,0
-first draft illegal action,7
-first draft contradiction,2
-first draft leak,7
+first draft illegal action,21
+first draft contradiction,4
+first draft leak,17
 first draft unknown fact,0
 first draft unknown entity,0

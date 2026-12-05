@@ -1,10 +1,10 @@
 | Stage | S1 median / p95 (ms) | S2 median / p95 (ms) | S3 median / p95 (ms) |
 | --- | --- | --- | --- |
-| Turns | 40 | 40 | 40 |
-| Retrieval (context builder) | -- | 5.53 / 11.2 | 5.21 / 14.9 |
-| Generation (first model call) | 921 / 1467 | 1109 / 2351 | 1088 / 2125 |
-| Validation | -- | -- | 0.87 / 4.78 |
-| Regeneration (regenerated turns only) | -- | -- | 1058 / 2235 |
-| Commit (scripted world actions) | 2.94 / 7.05 | 3.09 / 8.01 | 2.38 / 7.44 |
-| End to end (sum of the stages above) | 924 / 1469 | 1120 / 2357 | 1141 / 3431 |
-| Wall clock (includes rate-limit waits) | 3353 / 10744 | 9449 / 15401 | 10320 / 22581 |
+| Turns | 138 | 138 | 138 |
+| Retrieval (context builder) | -- | 3.90 / 8.85 | 4.05 / 10.5 |
+| Generation (first model call) | 1004 / 2563 | 1037 / 2392 | 1038 / 4926 |
+| Validation | -- | -- | 0.63 / 4.79 |
+| Regeneration (regenerated turns only) | -- | -- | 959 / 1612 |
+| Commit (scripted world actions) | 2.02 / 5.34 | 2.11 / 5.21 | 2.16 / 5.99 |
+| End to end (sum of the stages above) | 1006 / 2565 | 1048 / 2401 | 1101 / 4933 |
+| Wall clock (includes rate-limit waits) | 7154 / 18328 | 9935 / 26142 | 10061 / 26932 |
