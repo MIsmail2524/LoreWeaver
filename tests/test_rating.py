@@ -14,6 +14,7 @@ from LoreWeaver.rating import (
     automatic_labels,
     build_report,
     cohen_kappa,
+    gwet_ac1,
     read_csv,
     read_ratings,
     sample_items,
@@ -129,3 +130,12 @@ def test_agreement_handles_two_identical_raters() -> None:
                                            "t02": {"contradiction": False, "leak": False}}
     result = agreement(ratings, ratings)
     assert result["contradiction"]["kappa"] == 1.0 and result["leak"]["kappa"] is None
+
+
+def test_gwet_ac1_is_stable_when_nearly_all_answers_are_no() -> None:
+    first = [False] * 19 + [False]
+    second = [False] * 19 + [True]
+    assert cohen_kappa(first, second) == pytest.approx(0.0)
+    assert gwet_ac1(first, second) > 0.9
+    assert gwet_ac1([True, False], [True, False]) == pytest.approx(1.0)
+    assert gwet_ac1([True, False], [False, True]) == pytest.approx(-1.0)

@@ -18,7 +18,7 @@ player turn → context builder (knowledge view, 2-hop, pinned events)
 
 ```bash
 docker compose up --build        # web UI at http://localhost:8000, offline stub model, no key
-uv sync && uv run pytest -q      # tests, offline (383 pass, 1 skipped)
+uv sync && uv run pytest -q      # tests, offline (384 pass, 1 skipped)
 ./reproduce.sh                   # regenerates the A4 tables from results/a4/raw, no tokens
 ```
 

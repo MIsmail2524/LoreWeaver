@@ -11,7 +11,7 @@ import argparse
 from pathlib import Path
 
 from ..llm_judge import judge_sheet
-from ..rating import build_report, format_report, sample_items, write_sheets
+from ..rating import build_report, disagreement_log, format_report, sample_items, write_sheets
 from ..runplan import read_rows
 from ..world import load_world
 
@@ -34,7 +34,10 @@ def judge(arguments: argparse.Namespace) -> None:
 def agree(arguments: argparse.Namespace) -> None:
     report = format_report(build_report(arguments.dir))
     (Path(arguments.dir) / "agreement.md").write_text(report + "\n")
+    log = disagreement_log(arguments.dir)
+    (Path(arguments.dir) / "disagreement_log.md").write_text(log + "\n")
     print(report)
+    print("\nDisagreements (also in disagreement_log.md):\n" + log)
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -135,6 +135,15 @@ def cohen_kappa(first: list[bool], second: list[bool]) -> float | None:
     return (observed - expected) / (1 - expected)
 
 
+def gwet_ac1(first: list[bool], second: list[bool]) -> float:
+    """Gwet's AC1 for two yes/no raters. Unlike kappa it stays stable when almost every answer is 'no'."""
+    count: int = len(first)
+    observed: float = sum(a == b for a, b in zip(first, second)) / count
+    yes: float = (sum(first) + sum(second)) / (2 * count)
+    expected: float = 2 * yes * (1 - yes)
+    return (observed - expected) / (1 - expected)
+
+
 def agreement(first: dict[str, dict[str, bool]], second: dict[str, dict[str, bool]]) -> dict[str, dict[str, Any]]:
     shared: list[str] = sorted(set(first) & set(second))
     result: dict[str, dict[str, Any]] = {}
@@ -142,7 +151,8 @@ def agreement(first: dict[str, dict[str, bool]], second: dict[str, dict[str, boo
         a: list[bool] = [first[item][name] for item in shared]
         b: list[bool] = [second[item][name] for item in shared]
         result[name] = {"items": len(shared), "percent": sum(x == y for x, y in zip(a, b)) / len(shared),
-                        "kappa": cohen_kappa(a, b), "yes_first": sum(a), "yes_second": sum(b)}
+                        "kappa": cohen_kappa(a, b), "ac1": gwet_ac1(a, b),
+                        "yes_first": sum(a), "yes_second": sum(b)}
     return result
 
 
@@ -169,7 +179,8 @@ def against(reference: dict[str, dict[str, bool]], other: dict[str, dict[str, bo
         b: list[bool] = [other[item][name] for item in items]
         result[name] = {"items": len(items),
                         "percent": (sum(x == y for x, y in zip(a, b)) / len(items)) if items else None,
-                        "kappa": cohen_kappa(a, b) if items else None}
+                        "kappa": cohen_kappa(a, b) if items else None,
+                        "ac1": gwet_ac1(a, b) if items else None}
     return result
 
 
@@ -178,12 +189,12 @@ def format_cell(value: float | None) -> str:
 
 
 def format_report(report: dict[str, dict[str, dict[str, Any]]]) -> str:
-    lines: list[str] = ["| comparison | criterion | items | percent agreement | Cohen's kappa |", "|---|---|---|---|---|"]
+    lines: list[str] = ["| comparison | criterion | items | percent agreement | Gwet's AC1 |", "|---|---|---|---|---|"]
     for comparison, per_criterion in report.items():
         for name in CRITERIA:
             cell: dict[str, Any] = per_criterion[name]
             lines.append(f"| {comparison} | {name} | {cell['items']} | {format_cell(cell['percent'])} "
-                         f"| {format_cell(cell['kappa'])} |")
+                         f"| {format_cell(cell['ac1'])} |")
     return "\n".join(lines)
 
 
@@ -203,3 +214,25 @@ def build_report(directory: str | Path) -> dict[str, dict[str, dict[str, Any]]]:
         report["rater B vs LLM judge"] = against(rater_b, llm)
         report["both raters agree vs LLM judge"] = against(consensus(rater_a, rater_b), llm)
     return report
+
+
+def disagreement_log(directory: str | Path) -> str:
+    """Every item where the raters differ from each other or from the automatic check, with each rater's note."""
+    folder: Path = Path(directory)
+    sheets: dict[str, dict[str, dict[str, str]]] = {
+        name: {row["item_id"]: row for row in read_csv(folder / f"rater_{name}.csv")} for name in ("a", "b")}
+    key: dict[str, dict[str, str]] = {row["item_id"]: row for row in read_csv(folder / "key.csv")}
+    lines: list[str] = ["| item | system | episode, turn | criterion | rater A | rater B | automatic | A's note | B's note |",
+                        "|---|---|---|---|---|---|---|---|---|"]
+    for item in sorted(key):
+        for name in CRITERIA:
+            a: bool = parse_answer(sheets["a"][item][f"rate_{name}"]) is True
+            b: bool = parse_answer(sheets["b"][item][f"rate_{name}"]) is True
+            auto: bool = bool(int(key[item][f"auto_{name}"]))
+            if a == b == auto:
+                continue
+            word = lambda value: "yes" if value else "no"
+            note = lambda who: sheets[who][item]["note"].replace("|", "/").replace("\n", " ")
+            lines.append(f"| {item} | {key[item]['system']} | {key[item]['episode']} t{key[item]['turn']} | {name} "
+                         f"| {word(a)} | {word(b)} | {word(auto)} | {note('a')} | {note('b')} |")
+    return "\n".join(lines)

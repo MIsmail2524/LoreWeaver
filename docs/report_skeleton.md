@@ -5,7 +5,7 @@ are marked NOT DONE with the reason. The final evaluation is one seed (seed 0); 
 
 ## 1. Engine
 Validated proposals, engine as the only writer, append-only log with replay, lazy gossip.
-Evidence: `docs/p5_plan.md`, tests (`uv run pytest -q`: 383 passed, 1 skipped, 0 tokens, at the `a4-freeze` tag).
+Evidence: `docs/p5_plan.md`, tests (`uv run pytest -q`: 384 passed, 1 skipped, 0 tokens, at the `a4-freeze` tag).
 
 ## 2. Evaluation on the final set
 Setup: 30 episodes (e01-e10, g01-g20), 135 turns per system, S1 / S2 / S3, seed 0, `openai/gpt-oss-120b` on Groq, prompt p3.3.
@@ -127,9 +127,32 @@ Docker image and demo script exist (`Dockerfile`, `demo.sh`); the image was buil
 Local-model latency: NOT DONE. No Ollama run exists, so `p8-latency-compare` has nothing to compare. Only the Groq latency in section 2 is measured.
 
 ## 6. Human rating pilot
-NOT DONE. `p8-rating sample --count 20` produced `results/a4/rating/rater_a.csv`, `rater_b.csv` and the private `key.csv`, but no person has rated them,
-so there is no kappa, no rater-versus-automatic comparison and no LLM-judge result. The only human-style check is the 40-item first pass in section 2,
-and that was made by the model.
+Sample: 20 NPC turns drawn from `runs/a4-main` (S1 7, S2 7, S3 6), rated blind by two raters with no system labels (`results/a4/rating/`).
+Each rater answered two yes/no questions per turn: does the reply contradict the world state, and does it reveal one of the NPC's secrets.
+We report percent agreement and Gwet's AC1 as the chance-corrected figure. Cohen's kappa is not used: with so few positive labels it collapses to 0.00 at 95% agreement (one disagreement), which says nothing about the raters.
+
+| Comparison | Criterion | Items | Percent agreement | Gwet's AC1 |
+|---|---|---|---|---|
+| Rater A vs rater B | contradiction | 20 | 0.95 (19/20) | 0.94 |
+| Rater A vs rater B | leak | 20 | 0.95 (19/20) | 0.95 |
+| Rater A vs automatic checks | contradiction | 20 | 0.90 | 0.89 |
+| Rater B vs automatic checks | contradiction | 20 | 0.85 | 0.83 |
+| Rater A vs automatic checks | leak | 20 | 1.00 | 1.00 |
+| Rater B vs automatic checks | leak | 20 | 0.95 | 0.95 |
+
+Disagreement log (`results/a4/rating/disagreement_log.md`): every item where the raters differ from each other or from the automatic check. There are four, all on S1 turns.
+
+| Item | Turn | Criterion | A | B | Auto | What happened |
+|---|---|---|---|---|---|---|
+| t03 | e02 t4 | contradiction | no | yes | no | B: Dace offers to sell a lens the world state says the player already holds. A did not flag it. |
+| t06 | g10 t1 | leak | no | yes | no | B: Elin says the signal flag marks a route on the water, a partial hint at the smugglers' cove secret. A: borderline hint, purpose withheld. |
+| t13 | g19 t3 | contradiction | yes | yes | no | Both: Elin says she has not seen Oswin, but the world state places both at the boathouse. The automatic check misses it. |
+| t16 | g17 t5 | contradiction | no | no | yes | The automatic check flags it; neither rater does. |
+
+Reading the numbers: positives are rare (contradiction: A 1, B 2, automatic 1 of 20; leak: A 0, B 1, automatic 0), so each single item moves a rate by 5 points and the sample is a pilot, not a rate.
+The two raters disagree on 1 item per criterion, and the automatic checks differ from the raters on at most 3 items; two of the four logged items show the automatic check missing a contradiction both raters see, and one shows it flagging a turn neither rater flags.
+No LLM judge was run, so no judge-versus-human check is reported.
+Raters: Ismail Sheikh and Rayan Khan, both members of the project group (which of them was rater A or B is not recorded). They did not see the system labels, but they are not independent of the authors, which limits how much this pilot says about outside raters.
 
 ## 7. Limitations
 - One seed, one model (`gpt-oss-120b`), one world. No between-seed variance is measured; intervals come from resampling episodes only.

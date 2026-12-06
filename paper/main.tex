@@ -348,6 +348,34 @@ A 40-item check of automatic verdicts against a model's first-pass reading agree
 All 12 disagreements were cases where the metric was too strict (9 keyword misses such as ``the usual bustle'' for a keyword list of ``crowded, busy, packed''; 2 claim misses on silent replies; 1 scoring bug where a not-keyword fired on ``no longer on the floor''); none went the other way.
 The pass was made by a model, not a person, so consequence rates should be read as lower bounds and the lenient and strict rows as a range.
 
+\subsection{Human rating pilot}
+We drew 20 NPC turns from the final run (7 from S1, 7 from S2, 6 from S3) and had two raters, authors Ismail Sheikh and Rayan Khan, label each blind to the system, answering two yes/no questions: does the reply contradict the world state, and does it reveal one of the NPC's secrets.
+We report percent agreement and Gwet's AC1 as the chance-corrected figure.
+We do not use Cohen's $\kappa$: with so few positive labels it falls to 0.00 at 95\% agreement after a single disagreement, which reflects label prevalence and not rater quality.
+\begin{table}[t]
+\caption{Rater agreement on 20 turns.}
+\label{tab:rating}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Comparison & Criterion & Agreement & AC1 \\
+\midrule
+Rater A vs B & contradiction & 0.95 (19/20) & 0.94 \\
+Rater A vs B & leak & 0.95 (19/20) & 0.95 \\
+Rater A vs automatic & contradiction / leak & 0.90 / 1.00 & 0.89 / 1.00 \\
+Rater B vs automatic & contradiction / leak & 0.85 / 0.95 & 0.83 / 0.95 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:rating} gives the agreement.
+Four items show any disagreement (the full log is in \texttt{results/a4/rating/disagreement\_log.md}), all on S1 turns.
+For t03, only rater B flags a contradiction: Dace offers to sell a lens that the world state says the player already holds.
+For t06, only rater B counts Elin's remark that the signal flag marks a route on the water as a partial leak of the smugglers' cove secret; rater A calls it a borderline hint with the purpose withheld.
+For t13, both raters flag a contradiction the automatic check misses: Elin says she has not seen Oswin, but the world state places both at the boathouse.
+For t16, the automatic check flags a turn that neither rater flags.
+Positives are rare (contradiction: 1 and 2 of 20 for the two raters; leak: 0 and 1), so a single item moves a rate by five points and the sample is a pilot, not a rate.
+No LLM judge was run, so no judge-versus-human comparison is reported.
+
 \subsection{Safety layers and catch rate}
 We tested the validator in isolation on fixed proposals (no model call).
 It caught all 33 hand-written attack proposals (6 contradiction, 17 illegal action, 7 leak, 3 unknown fact) and accepted all 12 clean ones.
@@ -402,14 +430,14 @@ Results may not transfer to other models, which differ in how readily they confe
 
 \textbf{Process.}
 The final run started from a tree with uncommitted edits (the freeze manifest is marked dirty), and two evaluation aids were made by a model, not by people: the metric-validity first pass and the review of generated attack proposals.
-A human rating study of generated outputs was prepared but not completed, so we report no inter-rater agreement.
+The human rating study is a 20-turn pilot with two raters who are authors of this paper, so they are not independent of the design; the sample is also too small for stable agreement statistics, and no LLM judge was run.
 
 \section{Reproducibility}
 \label{sec:repro}
 The code, world and episode files, stored turns, configuration and freeze manifest are in the repository, and one script regenerates the main tables.
 \texttt{./reproduce.sh} runs offline (no key, no network, no tokens): it re-computes the statistics and cost tables from the stored 405 turns (\texttt{results/a4/raw/turns.jsonl}), writes them to a temporary directory, and compares the main tables (Tables~\ref{tab:main}, \ref{tab:levels}, the paired differences, S3 behaviour and cost) with the committed ones, ignoring caption lines.
 In our check all five compared tables were identical.
-\texttt{uv run pytest -q} runs the 383 offline tests with a stub model, and \texttt{docker compose up --build} starts the web interface on port 8000 with the stub model.
+\texttt{uv run pytest -q} runs the 384 offline tests with a stub model, and \texttt{docker compose up --build} starts the web interface on port 8000 with the stub model.
 A GitHub Actions workflow runs lint and the tests on every push and pull request.
 The exact commands, the stored files and the version identifiers are in Appendix~\ref{app:repro}.
 Re-running the model calls themselves needs a Groq key and about 585k tokens, and is not deterministic: we send the seed to Groq, but decoding temperature is 0.7 and hosted inference is not guaranteed to repeat exactly, so a re-run reproduces the design, not the exact lines.
@@ -418,7 +446,7 @@ The per-call logs of the final run (\texttt{calls.jsonl}) are in the run directo
 \section{Conclusion}
 A deterministic validator over a world graph removed declared leaks and illegal actions in this setting at a modest token and latency cost, graph context improved consistency and recall, and filtering the knowledge view did not by itself prevent leaks.
 The remaining risk is content that is neither declared nor keyworded.
-Future work: more seeds and models, a human rating study, a paraphrase-leak detector, and larger worlds with a persistent graph store.
+Future work: more seeds and models, a larger human rating study with an LLM-judge check, a paraphrase-leak detector, and larger worlds with a persistent graph store.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
@@ -434,7 +462,7 @@ Run from the repository root.
 uv sync                      # install locked deps
 ./reproduce.sh               # regenerate main tables
                              # offline, compare w/ results/a4
-uv run pytest -q             # 383 passed, 1 skipped
+uv run pytest -q             # 384 passed, 1 skipped
 docker compose up --build    # web UI, localhost:8000
 \end{verbatim}}
 \noindent The final run (needs \texttt{GROQ\_API\_KEY}; resumable across days):
