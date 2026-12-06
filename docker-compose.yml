@@ -14,7 +14,7 @@ services:
       LW_PROVIDER: ${LW_PROVIDER:-}
       LW_MODEL: ${LW_MODEL:-}
     # --offline unless LW_SERVE_ARGS is set to an empty string on the command line
-    command: ["sh", "-c", "loreweaver serve --host 0.0.0.0 --port 8000 ${LW_SERVE_ARGS---offline}"]
+    command: ["sh", "-c", "loreweaver --world ${LW_WORLD:-world/a4_world.yaml} serve --host 0.0.0.0 --port 8000 ${LW_SERVE_ARGS---offline}"]
     volumes:
       - runs:/app/runs
     healthcheck:
