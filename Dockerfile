@@ -15,7 +15,6 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
 
-# Without a key the game runs on the built-in stub model. Pass GROQ_API_KEY or
-# GEMINI_API_KEY with docker run -e to use a real model (remove --offline).
-# Hosts such as Render pass the port in $PORT; the default stays 8000.
-CMD ["sh", "-c", "loreweaver serve --offline --host 0.0.0.0 --port ${PORT:-8000}"]
+# With GEMINI_API_KEY or GROQ_API_KEY set (and LW_PROVIDER / LW_MODEL if wanted) the game uses the real
+# model; without a key it falls back to the built-in stub model. Hosts such as Railway set $PORT.
+CMD ["sh", "-c", "if [ -n \"$GEMINI_API_KEY$GROQ_API_KEY\" ]; then MODE=; else MODE=--offline; fi; exec loreweaver serve $MODE --host 0.0.0.0 --port ${PORT:-8000}"]
