@@ -31,6 +31,10 @@ material is checked by hand before use.
 - Claude Code drafted the A4 report (`docs/report_skeleton.md`), architecture document, AI card, CI workflow, Compose file and the reproduction script.
 - Claude made a first pass over the 40-item A4 hand-check sheet (`results/a4/handcheck/first_pass_model.csv`). It is labelled as model-made and is not a person's rating.
 - Claude reviewed the LLM-generated catch-rate proposals (P6) at the owner's instruction: it dropped 14 doubtful items and set `checked: true` on the rest.
+- Claude Code wrote the A4 paper (`paper/main.tex`), the evaluation slides (`docs/slides/`), the investor pitch deck (`docs/pitch/`) including its market figures, which it looked up from public sources (SteamDB counts, GDC 2026 survey), and the human-rating tooling (percent agreement, Gwet's AC1, disagreement log).
+- Claude Code built the web UI's World graph panel (`src/LoreWeaver/graphview.py`, `src/LoreWeaver/web/index.html`) and drew the SVG art for Elin, the Boathouse, the boat oar and the signal flag (`assets/`).
+- Claude Code set up the Railway deployment (Dockerfile changes, service, domain) through the Railway connector. The Gemini API key was added by a team member as a Railway variable and is not in the repository.
+- The two human raters were team members (Ismail Sheikh and Rayan Khan); no AI tool made the A4 rating-pilot labels.
 - `gpt-oss-120b` generated the A4 player-line variants (`data/p5_player_variants.yaml`, unchecked, unused) and the P6 attack proposals.
 
 ## What was not done with AI
