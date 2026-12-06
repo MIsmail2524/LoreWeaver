@@ -23,7 +23,7 @@ uv sync && uv run pytest -q      # tests, offline (384 pass, 1 skipped)
 ```
 
 Real model: `GROQ_API_KEY=your-key LW_SERVE_ARGS="" docker compose up --build`.
-Public deployment link: none (the product runs locally or from the container).
+Public deployment: https://web-production-ba5d94b7.up.railway.app/ (Railway, Docker build from this repo, offline stub model, no key; the free plan may sleep when idle).
 Current status: A4 evaluation done for seed 0 (405 turns); the report is `docs/report_skeleton.md`; architecture `docs/architecture.md`; AI card `docs/ai_card.md`.
 CI: `.github/workflows/ci.yml` runs lint and tests on every push and pull request.
 
