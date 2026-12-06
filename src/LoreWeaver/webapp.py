@@ -39,6 +39,7 @@ from .prompts import (FALLBACK_LINE, PROMPT_VERSION, REGEN_VERSION, feedback_mes
 from .schemas import (AdvanceQuest, EdgeType as E, Event, GiveItem, Move, NodeType as N,
                       PickUp, Proposal)
 from .validator import normalize_claims, validate
+from .graphview import graph_view
 from .world import PLAYER, facts, holder_of, load_world, location_of, out_targets, trust
 
 WEB_DIR = Path(__file__).parent / "web"
@@ -356,6 +357,7 @@ class GameSession:
                 "items": items,
                 "reveal_threshold": g.graph.get("reveal_threshold"),
             },
+            "graph": graph_view(g, self.scene),
             "events": [self.event_view(e) for e in events[-RECENT_EVENTS:]],
             "n_events": len(events),
             "transcript": self.store.turns(self.id),

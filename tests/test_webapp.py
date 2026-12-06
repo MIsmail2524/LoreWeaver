@@ -355,3 +355,17 @@ def test_without_an_asset_folder_the_page_is_text_only(tmp_path: Path) -> None:
               quiet=True, asset_dir=None)
     assert app.info()["assets"] is False
     assert app.asset("characters/mara.svg") is None
+
+
+def test_state_carries_the_world_graph_and_only_real_changes_move_nodes(tmp_path: Path) -> None:
+    session = make_app(tmp_path, StubLanguageModel()).new_session("S3")
+    before = session.state()["graph"]
+    assert {n["type"] for n in before["nodes"]} == {"location", "npc", "player", "item", "quest", "fact"}
+    assert next(e for e in before["edges"] if e["id"] == "rope|located_in|harbour")
+    session.act({"type": "pick_up", "item": "rope"})
+    after = session.state()["graph"]
+    assert any(e["id"] == "player|holds|rope" for e in after["edges"])
+    assert not any(e["id"] == "rope|located_in|harbour" for e in after["edges"])
+    old = {n["id"]: (n["x"], n["y"]) for n in before["nodes"]}
+    new = {n["id"]: (n["x"], n["y"]) for n in after["nodes"]}
+    assert {i for i in old if old[i] != new[i]} == {"rope"}

@@ -114,6 +114,32 @@ td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
 button.exit { display: flex; flex-direction: column; gap: 3px; padding: 3px 3px 4px; width: 100px; font-size: 13px; }
 button.exit img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; display: block; }
 .npc-line { display: flex; gap: 10px; align-items: flex-start; }
+
+/* world graph panel */
+#graphpanel { grid-column: 1 / -1; }
+#graphpanel .gbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; }
+#graphpanel .gbar label { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.legend button { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; font-size: 12px; border-radius: 10px; }
+.legend button.off { opacity: .4; text-decoration: line-through; }
+.legend .sw { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+#graph-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+svg#graph { display: block; width: 100%; height: auto; min-width: 760px; }
+svg#graph text { fill: var(--ink); font-family: system-ui, sans-serif; }
+svg#graph .nlabel { font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+svg#graph .nsub { font-size: 10px; text-anchor: middle; fill: var(--muted); }
+svg#graph .edge { fill: none; stroke-linecap: round; }
+svg#graph .edge.new { stroke-width: 4px; filter: drop-shadow(0 0 3px var(--accent)); }
+svg#graph .elabel { font-size: 13px; font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; font-family: var(--mono); }
+svg#graph .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5px; margin: 0; padding: 0; }
+svg#graph .node.new .box, svg#graph .node.new circle.ring { stroke: var(--accent); stroke-width: 3px; }
+svg#graph .secret .box { stroke: var(--bad); stroke-dasharray: 5 3; }
+svg#graph .band { fill: var(--chip); opacity: .5; }
+svg#graph .band-title { font-size: 11px; fill: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+svg#graph.focus .node, svg#graph.focus .edge, svg#graph.focus .elabel { opacity: .15; }
+svg#graph.focus .hl { opacity: 1; }
+#graph-changes { font-size: 13px; margin-top: 8px; }
+#graph-changes ul { margin: 4px 0 0 18px; padding: 0; }
 </style>
 </head>
 <body>
@@ -150,6 +176,15 @@ button.exit img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-r
     <h3 id="events-title">Event log (committed by the engine)</h3>
     <div id="events"><p class="empty">No events yet.</p></div>
     <details id="world-details"><summary>World state (ground truth)</summary><div id="world"></div></details>
+  </section>
+  <section id="graphpanel" class="panel">
+    <h2>World graph (the engine's state, redrawn after every turn)</h2>
+    <div class="gbar">
+      <label><input type="checkbox" id="show-facts"> Show facts</label>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="graph-wrap"><svg id="graph" role="img" aria-label="World graph"></svg></div>
+    <div id="graph-changes"></div>
   </section>
 </main>
 <script>
@@ -212,7 +247,7 @@ function banner(text, kind) {
 // ---------- rendering ----------
 
 function render() {
-  renderYou(); renderStory(); renderDetail(); renderEvents(); renderWorld();
+  renderYou(); renderStory(); renderDetail(); renderEvents(); renderWorld(); renderGraph();
 }
 
 function act(body) {
@@ -461,6 +496,198 @@ function renderWorld() {
     el("div", {class: "small-text muted", style: "margin-top:6px"},
       "Secrets are revealed only at trust ≥ " + S.world.reveal_threshold + "."));
 }
+
+
+// ---------- world graph ----------
+// Positions come from the server (a fixed layout), so a node only moves when the world really changed.
+const EDGES = {
+  at:         {color: "#6d7b88", name: "at (stands in)"},
+  holds:      {color: "#b9822a", name: "holds"},
+  located_in: {color: "#a8946a", name: "lies in", dash: "6 4"},
+  knows:      {color: "#4d8fb0", name: "knows", dash: "2 4"},
+  trusts:     {color: "#24734a", name: "trusts (thickness = value)"},
+  gives:      {color: "#8e5ba8", name: "gives quest"},
+  requires:   {color: "#c4572f", name: "requires item"},
+  prereq:     {color: "#2b3a67", name: "prerequisite", dash: "8 4"},
+};
+const NODE_R = {location: 52, npc: 26, player: 26, item: 13, quest: 36, fact: 24};
+const SVGNS = "http://www.w3.org/2000/svg";
+let showFacts = store.get("lw-facts") === "1";
+const hiddenEdges = new Set(JSON.parse(store.get("lw-hidden-edges") || "[]"));
+let lastGraph = null, lastGraphSession = null, recent = {nodes: new Set(), edges: new Set(), notes: []};
+
+function sv(tag, attrs, ...kids) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+  for (const k of kids.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+function graphDiff(prev, cur) {
+  const out = {nodes: new Set(), edges: new Set(), notes: []};
+  if (!prev) return out;
+  const pn = new Map(prev.nodes.map((n) => [n.id, n])), cn = new Map(cur.nodes.map((n) => [n.id, n]));
+  const label = (id) => (cn.get(id) || pn.get(id) || {label: id}).label;
+  const pe = new Map(prev.edges.map((e) => [e.id, e])), ce = new Map(cur.edges.map((e) => [e.id, e]));
+  for (const [id, e] of ce) {
+    const o = pe.get(id);
+    if (!o) { out.edges.add(id); out.nodes.add(e.source); out.nodes.add(e.target);
+      out.notes.push("+ " + label(e.source) + " " + e.type + " " + label(e.target) + (e.value !== undefined ? " " + e.value : "")); }
+    else if (e.value !== o.value) { out.edges.add(id); out.nodes.add(e.source); out.nodes.add(e.target);
+      out.notes.push("trust " + label(e.source) + " → " + label(e.target) + ": " + o.value + " → " + e.value); }
+  }
+  for (const [id, e] of pe) if (!ce.has(id)) {
+    out.notes.push("− " + label(e.source) + " " + e.type + " " + label(e.target)); }
+  for (const [id, n] of cn) {
+    const o = pn.get(id);
+    if (n.type === "quest" && o && o.stage !== n.stage) { out.nodes.add(id); out.notes.push("quest " + n.label + ": " + o.stage + " → " + n.stage); }
+    if (n.type === "fact" && !pn.has(id)) { out.nodes.add(id); out.notes.push("fact now valid: " + n.label); }
+  }
+  for (const [id, o] of pn) if (o.type === "fact" && !cn.has(id)) out.notes.push("fact no longer valid: " + o.label);
+  return out;
+}
+
+function edgePath(e, byId) {
+  const a = byId.get(e.source), b = byId.get(e.target);
+  let dx = b.x - a.x, dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  const ra = NODE_R[a.type] + 2, rb = NODE_R[b.type] + 5;
+  const x1 = a.x + ux * ra, y1 = a.y + uy * ra, x2 = b.x - ux * rb, y2 = b.y - uy * rb;
+  if (e.type !== "trusts") return {d: `M${x1},${y1} L${x2},${y2}`, mx: (x1 + x2) / 2, my: (y1 + y2) / 2};
+  // trust edges curve to their own side, so a pair of opposite edges does not overlap
+  const bend = Math.min(60, len * 0.22) * (e.source < e.target ? 1 : -1);
+  const cx = (a.x + b.x) / 2 - uy * bend * 2, cy = (a.y + b.y) / 2 + ux * bend * 2;
+  const sx = a.x + (cx - a.x) / Math.hypot(cx - a.x, cy - a.y) * ra, sy = a.y + (cy - a.y) / Math.hypot(cx - a.x, cy - a.y) * ra;
+  const ex = b.x + (cx - b.x) / Math.hypot(cx - b.x, cy - b.y) * rb, ey = b.y + (cy - b.y) / Math.hypot(cx - b.x, cy - b.y) * rb;
+  return {d: `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`, mx: 0.25 * sx + 0.5 * cx + 0.25 * ex, my: 0.25 * sy + 0.5 * cy + 0.25 * ey};
+}
+
+function wrapText(text, max) {
+  const lines = []; let cur = "";
+  for (const w of text.split(" ")) {
+    if ((cur + " " + w).trim().length > max && cur) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 3);
+}
+
+// An <image> that falls back to the node's first letter when the art file does not exist
+// (for example Elin, the boathouse or the signal flag, which have no picture yet).
+function pic(g, attrs, letter, size) {
+  const img = sv("image", attrs);
+  img.addEventListener("error", () => {
+    img.remove();
+    g.append(sv("text", {class: "nlabel", style: `font-size:${size}px;font-weight:700;stroke:none;fill:var(--muted)`,
+      x: Number(attrs.x) + Number(attrs.width) / 2, y: Number(attrs.y) + Number(attrs.height) / 2 + size / 3}, letter));
+  });
+  return img;
+}
+
+function drawNode(n) {
+  const cls = "node " + n.type + (recent.nodes.has(n.id) ? " new" : "") + (n.secret ? " secret" : "");
+  const g = sv("g", {class: cls, "data-id": n.id, transform: `translate(${n.x},${n.y})`});
+  const picture = INFO && INFO.assets && n.art;
+  if (n.type === "location") {
+    g.append(sv("rect", {class: "box", x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 8}));
+    if (picture) g.append(pic(g, {href: "/assets/" + n.art, x: -n.w / 2 + 2, y: -n.h / 2 + 2, width: n.w - 4, height: n.h - 4, preserveAspectRatio: "xMidYMid slice"}, n.label.replace(/^The /, "")[0], 26));
+    g.append(sv("text", {class: "nlabel", y: n.h / 2 + 15}, n.label));
+  } else if (n.type === "npc" || n.type === "player") {
+    const r = n.w / 2, clip = "clip-" + n.id;
+    g.append(sv("clipPath", {id: clip}, sv("circle", {r})));
+    g.append(sv("circle", {class: "box ring", r: r + 2, style: n.type === "player" ? "stroke:var(--accent);stroke-width:2.5px" : null}));
+    if (picture) g.append(pic(g, {href: "/assets/" + n.art, x: -r, y: -r, width: n.w, height: n.h, "clip-path": `url(#${clip})`}, n.label[0], 22));
+    g.append(sv("text", {class: "nlabel", y: r + 15}, n.label));
+  } else if (n.type === "item") {
+    g.append(sv("circle", {class: "box", r: n.w / 2}));
+    if (picture) g.append(pic(g, {href: "/assets/" + n.art, x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h}, n.label[0], 12));
+    g.append(sv("title", {}, n.label));
+  } else if (n.type === "quest") {
+    g.append(sv("rect", {class: "box", x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 8}));
+    g.append(sv("text", {class: "nlabel", y: -n.h / 2 + 18, style: "font-weight:600;stroke:none"}, n.label));
+    const dots = n.stages.length, gap = 14;
+    n.stages.forEach((st, i) => g.append(sv("circle", {cx: (i - (dots - 1) / 2) * gap, cy: 2, r: 4.5,
+      fill: i < n.progress ? "var(--ok)" : i === n.progress ? "var(--accent)" : "var(--chip)", stroke: "var(--line)"})));
+    g.append(sv("text", {class: "nsub", y: n.h / 2 - 8}, "stage: " + n.stage));
+  } else if (n.type === "fact") {
+    g.append(sv("rect", {class: "box", x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 6}));
+    wrapText(n.label, 28).forEach((line, i, all) => g.append(sv("text", {class: "nsub", style: "fill:var(--ink)", y: (i - (all.length - 1) / 2) * 12 + 3}, line)));
+    if (n.secret) g.append(sv("text", {class: "nsub", style: "fill:var(--bad)", y: -n.h / 2 - 3}, "secret"));
+  }
+  return g;
+}
+
+function renderGraph() {
+  const svg = $("graph");
+  svg.replaceChildren();
+  svg.classList.remove("focus");
+  if (!S || !S.graph) { $("graph-changes").replaceChildren(); return; }
+  const G = S.graph;
+  const sig = JSON.stringify(G);
+  if (lastGraphSession !== S.id) { recent = {nodes: new Set(), edges: new Set(), notes: []}; lastGraph = null; }
+  if (!lastGraph || JSON.stringify(lastGraph) !== sig) { recent = graphDiff(lastGraph, G); lastGraph = G; }
+  lastGraphSession = S.id;
+  const nodes = G.nodes.filter((n) => showFacts || n.type !== "fact");
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const height = showFacts ? G.height_facts : G.height;
+  svg.setAttribute("viewBox", `0 0 ${G.width} ${height}`);
+  const defs = sv("defs");
+  for (const [type, st] of Object.entries(EDGES))
+    defs.append(sv("marker", {id: "arrow-" + type, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse"},
+      sv("path", {d: "M0,0 L10,5 L0,10 z", fill: st.color})));
+  svg.append(defs);
+  if (showFacts) {
+    svg.append(sv("rect", {class: "band", x: 8, y: G.height - 10, width: G.width - 16, height: height - G.height + 4, rx: 8}));
+    svg.append(sv("text", {class: "band-title", x: 18, y: G.height + 6}, "Facts (dashed red border = secret)"));
+  }
+  const edgeLayer = sv("g"), nodeLayer = sv("g"), labelLayer = sv("g");
+  for (const e of G.edges) {
+    if (hiddenEdges.has(e.type) || !byId.has(e.source) || !byId.has(e.target)) continue;
+    const st = EDGES[e.type], p = edgePath(e, byId);
+    const width = e.type === "trusts" ? 1 + 5 * e.value : e.type === "knows" ? 1 : 2;
+    edgeLayer.append(sv("path", {class: "edge " + e.type + (recent.edges.has(e.id) ? " new" : ""), d: p.d, stroke: st.color, "stroke-width": width,
+      "stroke-dasharray": st.dash || null, "marker-end": e.type === "knows" ? null : `url(#arrow-${e.type})`,
+      opacity: e.type === "knows" ? .55 : .9, "data-s": e.source, "data-t": e.target}));
+    if (e.type === "trusts") labelLayer.append(sv("text", {class: "elabel", x: p.mx, y: p.my - 3, fill: st.color, style: "fill:" + st.color,
+      "data-s": e.source, "data-t": e.target}, e.value.toFixed(2)));
+  }
+  for (const n of nodes) {
+    const g = drawNode(n);
+    g.addEventListener("mouseenter", () => focusNode(n.id));
+    g.addEventListener("mouseleave", () => focusNode(null));
+    nodeLayer.append(g);
+  }
+  svg.append(edgeLayer, nodeLayer, labelLayer);
+  const box = $("graph-changes");
+  box.replaceChildren();
+  if (recent.notes.length) box.append(el("div", {}, el("strong", {}, "Changed by the last step:"),
+    el("ul", {}, recent.notes.map((t) => el("li", {class: "mono"}, t)))));
+  else box.append(el("div", {class: "muted small-text"},
+    "Hover a node to see only its edges. Click a legend entry to hide that edge type. Nodes keep their place; only real changes move them."));
+}
+
+function focusNode(id) {
+  const svg = $("graph");
+  svg.classList.toggle("focus", !!id);
+  const related = new Set([id]);
+  svg.querySelectorAll("[data-s]").forEach((x) => {
+    const on = !!id && (x.dataset.s === id || x.dataset.t === id);
+    x.classList.toggle("hl", on);
+    if (on) { related.add(x.dataset.s); related.add(x.dataset.t); }
+  });
+  svg.querySelectorAll("g.node").forEach((x) => x.classList.toggle("hl", !!id && related.has(x.dataset.id)));
+}
+
+function renderLegend() {
+  $("legend").replaceChildren(...Object.entries(EDGES).map(([type, st]) =>
+    el("button", {class: "small" + (hiddenEdges.has(type) ? " off" : ""), type: "button", title: "show or hide " + st.name,
+      onclick: () => { hiddenEdges.has(type) ? hiddenEdges.delete(type) : hiddenEdges.add(type);
+        store.set("lw-hidden-edges", JSON.stringify([...hiddenEdges])); renderLegend(); renderGraph(); }},
+      el("span", {class: "sw", style: `border-top-color:${st.color};border-top-style:${st.dash ? "dashed" : "solid"}`}), st.name)));
+}
+$("show-facts").checked = showFacts;
+$("show-facts").addEventListener("change", (ev) => { showFacts = ev.target.checked; store.set("lw-facts", showFacts ? "1" : "0"); renderGraph(); });
+renderLegend();
 
 // ---------- sessions ----------
 
