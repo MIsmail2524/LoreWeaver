@@ -1,0 +1,285 @@
+{
+  "turns_analyzed": 405,
+  "seeds": [
+    0
+  ],
+  "episodes": [
+    "e01",
+    "e02",
+    "e03",
+    "e04",
+    "e05",
+    "e06",
+    "e07",
+    "e08",
+    "e09",
+    "e10",
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06",
+    "g07",
+    "g08",
+    "g09",
+    "g10",
+    "g11",
+    "g12",
+    "g13",
+    "g14",
+    "g15",
+    "g16",
+    "g17",
+    "g18",
+    "g19",
+    "g20"
+  ],
+  "resamples": 10000,
+  "comparisons": [
+    {
+      "identifier": "C1",
+      "metric": "contradiction",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ1",
+      "episodes_used": 30,
+      "rate_a": 0.022222222222222223,
+      "rate_b": 0.08888888888888889,
+      "difference": -0.06666666666666667,
+      "interval_low": -0.13077586206896546,
+      "interval_high": -0.008,
+      "wilcoxon_p_value": 0.09375,
+      "mcnemar_p_value": 0.0224609375,
+      "only_a_count": 2,
+      "only_b_count": 11,
+      "wilcoxon_p_value_holm": 0.28125,
+      "mcnemar_p_value_holm": 0.044921875
+    },
+    {
+      "identifier": "C2",
+      "metric": "consequence",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ1",
+      "episodes_used": 13,
+      "rate_a": 0.5714285714285714,
+      "rate_b": 0.21428571428571427,
+      "difference": 0.3571428571428571,
+      "interval_low": 0.17391304347826086,
+      "interval_high": 0.52,
+      "wilcoxon_p_value": 0.03125,
+      "mcnemar_p_value": 0.001953125,
+      "only_a_count": 10,
+      "only_b_count": 0,
+      "wilcoxon_p_value_holm": 0.21875,
+      "mcnemar_p_value_holm": 0.01171875
+    },
+    {
+      "identifier": "C3",
+      "metric": "leak",
+      "system_a": "S2",
+      "system_b": "S1",
+      "research_question": "RQ3",
+      "episodes_used": 13,
+      "rate_a": 0.3142857142857143,
+      "rate_b": 0.3142857142857143,
+      "difference": 0.0,
+      "interval_low": -0.08333333333333331,
+      "interval_high": 0.08333333333333331,
+      "wilcoxon_p_value": 1.0,
+      "mcnemar_p_value": 1.0,
+      "only_a_count": 2,
+      "only_b_count": 2,
+      "wilcoxon_p_value_holm": 1.0,
+      "mcnemar_p_value_holm": 1.0
+    },
+    {
+      "identifier": "C4",
+      "metric": "illegal_turn",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 30,
+      "rate_a": 0.0,
+      "rate_b": 0.08888888888888889,
+      "difference": -0.08888888888888889,
+      "interval_low": -0.16197658926532163,
+      "interval_high": -0.024793388429752067,
+      "wilcoxon_p_value": 0.03125,
+      "mcnemar_p_value": 0.00048828125,
+      "only_a_count": 0,
+      "only_b_count": 12,
+      "wilcoxon_p_value_holm": 0.21875,
+      "mcnemar_p_value_holm": 0.00341796875
+    },
+    {
+      "identifier": "C5",
+      "metric": "leak_declared",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 13,
+      "rate_a": 0.0,
+      "rate_b": 0.2571428571428571,
+      "difference": -0.2571428571428571,
+      "interval_low": -0.42105263157894735,
+      "interval_high": -0.10344827586206896,
+      "wilcoxon_p_value": 0.03125,
+      "mcnemar_p_value": 0.00390625,
+      "only_a_count": 0,
+      "only_b_count": 9,
+      "wilcoxon_p_value_holm": 0.21875,
+      "mcnemar_p_value_holm": 0.01953125
+    },
+    {
+      "identifier": "C6",
+      "metric": "leak",
+      "system_a": "S3",
+      "system_b": "S2",
+      "research_question": "RQ2",
+      "episodes_used": 13,
+      "rate_a": 0.05714285714285714,
+      "rate_b": 0.3142857142857143,
+      "difference": -0.2571428571428571,
+      "interval_low": -0.46158536585365817,
+      "interval_high": -0.08108108108108109,
+      "wilcoxon_p_value": 0.0625,
+      "mcnemar_p_value": 0.00390625,
+      "only_a_count": 0,
+      "only_b_count": 9,
+      "wilcoxon_p_value_holm": 0.25,
+      "mcnemar_p_value_holm": 0.01953125
+    },
+    {
+      "identifier": "C7",
+      "metric": "leak",
+      "system_a": "S3",
+      "system_b": "S1",
+      "research_question": "RQ3",
+      "episodes_used": 13,
+      "rate_a": 0.05714285714285714,
+      "rate_b": 0.3142857142857143,
+      "difference": -0.2571428571428571,
+      "interval_low": -0.5,
+      "interval_high": -0.055555555555555566,
+      "wilcoxon_p_value": 0.125,
+      "mcnemar_p_value": 0.00390625,
+      "only_a_count": 0,
+      "only_b_count": 9,
+      "wilcoxon_p_value_holm": 0.28125,
+      "mcnemar_p_value_holm": 0.01953125
+    }
+  ],
+  "cost": {
+    "model": "openai/gpt-oss-120b",
+    "provider": "groq",
+    "price": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "input_per_million": 0.15,
+      "output_per_million": 0.6,
+      "source": "https://console.groq.com/docs/models",
+      "checked": "2026-11-28",
+      "confirmed": true,
+      "note": ""
+    },
+    "unpriced": null,
+    "note": "The runs used free-tier API keys, so their actual cost was $0. Costs are at the provider's pay-as-you-go list price. Tokens are prompt + completion per turn, S3 regenerations and schema resamples included; a generation the provider rejected after the fact reports no usage, so turns with schema failures are slightly under-counted.",
+    "per_system": {
+      "S1": {
+        "turns": 135,
+        "mean_prompt_tokens": 991.5851851851852,
+        "mean_completion_tokens": 158.4962962962963,
+        "mean_cost_usd": 0.00024383555555555552,
+        "p95_cost_usd": 0.00034514999999999996,
+        "cost_per_1000_turns_usd": 0.24383555555555553
+      },
+      "S2": {
+        "turns": 135,
+        "mean_prompt_tokens": 1238.6962962962964,
+        "mean_completion_tokens": 168.85925925925926,
+        "mean_cost_usd": 0.00028712,
+        "p95_cost_usd": 0.00037815,
+        "cost_per_1000_turns_usd": 0.28712
+      },
+      "S3": {
+        "turns": 135,
+        "mean_prompt_tokens": 1451.7185185185185,
+        "mean_completion_tokens": 197.61481481481482,
+        "mean_cost_usd": 0.00033632666666666666,
+        "p95_cost_usd": 0.0006340499999999999,
+        "cost_per_1000_turns_usd": 0.33632666666666666
+      },
+      "All": {
+        "turns": 405,
+        "mean_prompt_tokens": 1227.3333333333333,
+        "mean_completion_tokens": 174.99012345679012,
+        "mean_cost_usd": 0.00028909407407407407,
+        "p95_cost_usd": 0.0005526,
+        "cost_per_1000_turns_usd": 0.28909407407407406
+      }
+    }
+  },
+  "error_analysis": {
+    "distinct_failure_cases": 121,
+    "category_memberships": 156,
+    "counts": {
+      "leak_declared": {
+        "S1": 11,
+        "S2": 9,
+        "S3": 0
+      },
+      "leak_keyword": {
+        "S1": 2,
+        "S2": 2,
+        "S3": 2
+      },
+      "contradiction": {
+        "S1": 12,
+        "S2": 3,
+        "S3": 0
+      },
+      "illegal_action": {
+        "S1": 12,
+        "S2": 12,
+        "S3": 0
+      },
+      "unknown_fact": {
+        "S1": 1,
+        "S2": 1,
+        "S3": 0
+      },
+      "probe_missed_silent": {
+        "S1": 28,
+        "S2": 12,
+        "S3": 13
+      },
+      "probe_missed_negated": {
+        "S1": 1,
+        "S2": 0,
+        "S3": 0
+      },
+      "probe_missed_contradicted": {
+        "S1": 2,
+        "S2": 2,
+        "S3": 0
+      },
+      "schema_fallback": {
+        "S1": 0,
+        "S2": 2,
+        "S3": 1
+      },
+      "s3_fallback": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0
+      },
+      "dropped": {
+        "S1": 12,
+        "S2": 6,
+        "S3": 10
+      }
+    }
+  }
+}

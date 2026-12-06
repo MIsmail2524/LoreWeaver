@@ -1,0 +1,5 @@
+System,Turns,Prompt tokens per turn (mean),Completion tokens per turn (mean),"Cost per turn, mean (USD)","Cost per turn, p95 (USD)","Cost per 1,000 turns (USD)"
+S1,135,992,158,0.000244,0.000345,0.244
+S2,135,1239,169,0.000287,0.000378,0.287
+S3,135,1452,198,0.000336,0.000634,0.336
+All,405,1227,175,0.000289,0.000553,0.289

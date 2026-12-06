@@ -488,3 +488,12 @@ A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cann
 - Tokens: bounded 46,127 (44,631 prompt + 1,496 completion; needed a --resume), scoped 17,821, whole graph 0 counted (all requests rejected with 413 over the 8000 TPM limit). Total about 64k of the 100k budget. No quota exhaustion.
 - Prompt tokens/turn: bounded 3719, scoped 1349. Probe correct 11/12 vs 12/12, ground-truth errors 0/0. Results: `results/p7/scaling_live.md`.
 - Whole-graph prompt size predicted offline (0 tokens): 7907 tokens/turn from a chars-to-tokens fit on the 24 live turns (max error 14). Script: `results/p7/whole_graph_prompt_estimate.py`. Correctness of whole graph not measured.
+
+## P8 final run, a4-main (2026-12-06)
+- Preflight GO after local tag `a4-freeze` (383 tests pass, 1 skipped).
+- Invocation 1: `loreweaver --provider groq --model openai/gpt-oss-120b --world world/a4_world.yaml run --episodes episodes/a4_final_episodes.yaml --systems S1 S2 S3 --seeds 0 --out runs/a4-main --stop-after-tokens 180000`.
+  Result: 0 tokens used, 0 of 90 units done. All 90 units failed with 401 invalid_api_key (see `runs/a4-main/errors.jsonl`, log `runs/logs/a4-main-inv1.log`). Needs a valid GROQ_API_KEY, then rerun with `--resume` and identical settings.
+- Invocation 2 (`--resume`, same settings, after key fix): stopped on Groq 429 daily quota (TPD limit 200000, used 199151 per Groq, org-wide). Run-logged tokens (`calls.jsonl`, 101 calls): 138,840. Units done: 12 of 90 (e01 to e04 x S1 S2 S3), 84 turns in `turns.jsonl`. Units left: 78. `config.json` status incomplete. Resume tomorrow after the TPD window resets, same command plus `--resume`. Log `runs/logs/a4-main-inv2.log`.
+- Invocation 3 (`--resume`, same settings): stopped on Groq 429 TPD (limit 200000, used 198267). Run-logged tokens this invocation 149,859 (cumulative 288,699 over 215 calls). Units done 28 of 90, 187 turns; units left 62. Note: the 429 names a different org id than invocation 2 (key changed between them). Log `runs/logs/a4-main-inv3.log`.
+- Invocation 4 (`--resume`, same settings): stopped by own guard, 165,106 of 180,000 tokens used. Cumulative 453,805 over 340 calls. Units done 63 of 90 (309 turns), left 27. Log `runs/logs/a4-main-inv4.log`.
+- Invocation 5 (`--resume`, same settings): run complete. 131,228 tokens this invocation; cumulative 585,033 over 438 calls (about 25k over the 560k budget). Units 90 of 90, 405 turns. Log `runs/logs/a4-main-inv5.log`.
