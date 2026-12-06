@@ -123,7 +123,7 @@ Cost (`results/a4/cost_projection.md`, re-run on `runs/a4-main`, measured tokens
 The runs themselves used free-tier keys, so the actual cost was $0. `results/p9_cost.md` is an earlier projection from the A3 runs and is superseded by the table above.
 Other models in the same file (for example `gemini-2.5-pro`, 2.82 to 3.80 USD per 1000 turns) are list-price projections from the same token counts, not runs.
 
-Docker image and demo script exist (`Dockerfile`, `demo.sh`). The image is deployed on Railway at https://web-production-ba5d94b7.up.railway.app/ with the offline stub model (no key); the build succeeded and `/`, `/api/info` and the art assets respond. It was not load tested.
+Docker image and demo script exist (`Dockerfile`, `demo.sh`). The image is deployed on Railway at https://loreweaver.up.railway.app/ with the live `gemini-2.5-flash` model (the key is a Railway variable, not in the repo); the build succeeded, `/api/info` reports the live model and one real turn passed the validator with no regeneration. It was not load tested, and the free Gemini quota limits how many players it can serve.
 Local-model latency: NOT DONE. No Ollama run exists, so `p8-latency-compare` has nothing to compare. Only the Groq latency in section 2 is measured.
 
 ## 6. Human rating pilot
