@@ -14,7 +14,6 @@ RUN uv sync --frozen --no-dev
 
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-VOLUME /app/runs
 
 # Without a key the game runs on the built-in stub model. Pass GROQ_API_KEY or
 # GEMINI_API_KEY with docker run -e to use a real model (remove --offline).
