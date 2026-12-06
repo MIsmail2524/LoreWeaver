@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Signal flag">
+  <title>Signal flag</title>
+  <defs>
+    <clipPath id="sf-cloth"><path d="M86 40 H222 L196 82 L222 124 H86Z"/></clipPath>
+  </defs>
+  <ellipse cx="128" cy="244" rx="70" ry="8" fill="#1f3a4d" opacity=".18"/>
+  <!-- pole -->
+  <rect x="68" y="22" width="14" height="214" rx="6" fill="#8a6341"/>
+  <path d="M73 30 V228" stroke="#b58352" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <circle cx="75" cy="20" r="9" fill="#d9a441"/>
+  <path d="M71 18 H79" stroke="#a87c24" stroke-width="2" stroke-linecap="round"/>
+  <!-- flag cloth, swallow-tailed, red and cream squares -->
+  <path d="M86 40 H222 L196 82 L222 124 H86Z" fill="#f4ead0"/>
+  <g clip-path="url(#sf-cloth)">
+    <rect x="86" y="40" width="68" height="42" fill="#a8261c"/>
+    <rect x="154" y="82" width="68" height="42" fill="#a8261c"/>
+    <path d="M86 82 H222" stroke="#d9a441" stroke-width="3" opacity=".7"/>
+    <path d="M154 40 V124" stroke="#d9a441" stroke-width="3" opacity=".7"/>
+  </g>
+  <path d="M86 40 H222 L196 82 L222 124 H86Z" fill="none" stroke="#6b3a2c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M96 52 Q150 46 200 56" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+  <!-- ties on the pole -->
+  <rect x="64" y="42" width="22" height="8" rx="3" fill="#d2b27a"/>
+  <rect x="64" y="112" width="22" height="8" rx="3" fill="#d2b27a"/>
+  <!-- base cleat -->
+  <rect x="52" y="226" width="46" height="10" rx="4" fill="#6b4a30"/>
+</svg>
