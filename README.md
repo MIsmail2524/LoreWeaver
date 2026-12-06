@@ -14,6 +14,19 @@ player turn → context builder (knowledge view, 2-hop, pinned events)
             → engine commit → event log
 ```
 
+## Quick start
+
+```bash
+docker compose up --build        # web UI at http://localhost:8000, offline stub model, no key
+uv sync && uv run pytest -q      # tests, offline (383 pass, 1 skipped)
+./reproduce.sh                   # regenerates the A4 tables from results/a4/raw, no tokens
+```
+
+Real model: `GROQ_API_KEY=your-key LW_SERVE_ARGS="" docker compose up --build`.
+Public deployment link: none (the product runs locally or from the container).
+Current status: A4 evaluation done for seed 0 (405 turns); the report is `docs/report_skeleton.md`; architecture `docs/architecture.md`; AI card `docs/ai_card.md`.
+CI: `.github/workflows/ci.yml` runs lint and tests on every push and pull request.
+
 Research framing, related work and evaluation protocol:
 [docs/research_overview.md](docs/research_overview.md). Full team plan:
 [docs/plan.pdf](docs/plan.pdf).

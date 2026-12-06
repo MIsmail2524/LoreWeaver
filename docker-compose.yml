@@ -1,0 +1,27 @@
+# One command starts the whole system: docker compose up --build
+# Default is the offline stub model (no key, no network). For a real model:
+#   GROQ_API_KEY=your-key LW_SERVE_ARGS="" docker compose up --build
+# Keys come from the environment or a local .env file (never committed).
+services:
+  web:
+    build: .
+    image: loreweaver
+    ports:
+      - "8000:8000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LW_PROVIDER: ${LW_PROVIDER:-}
+      LW_MODEL: ${LW_MODEL:-}
+    # --offline unless LW_SERVE_ARGS is set to an empty string on the command line
+    command: ["sh", "-c", "loreweaver serve --host 0.0.0.0 --port 8000 ${LW_SERVE_ARGS---offline}"]
+    volumes:
+      - runs:/app/runs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  runs:

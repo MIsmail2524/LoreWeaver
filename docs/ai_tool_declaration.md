@@ -26,9 +26,16 @@ material is checked by hand before use.
 - **Google Gemini**: an optional second provider for the NPC model (`LW_PROVIDER=gemini`), checked
   against the live API. It was not used to write code or text.
 
+## Assignment 4 additions
+
+- Claude Code drafted the A4 report (`docs/report_skeleton.md`), architecture document, AI card, CI workflow, Compose file and the reproduction script.
+- Claude made a first pass over the 40-item A4 hand-check sheet (`results/a4/handcheck/first_pass_model.csv`). It is labelled as model-made and is not a person's rating.
+- Claude reviewed the LLM-generated catch-rate proposals (P6) at the owner's instruction: it dropped 14 doubtful items and set `checked: true` on the rest.
+- `gpt-oss-120b` generated the A4 player-line variants (`data/p5_player_variants.yaml`, unchecked, unused) and the P6 attack proposals.
+
 ## What was not done with AI
 
-All evaluation labels (claim-fidelity labels and the hand checks of metric verdicts) were made by
-team members, not by an AI tool. No AI tool decides whether an NPC turn is accepted: the validator is
-deterministic code.
+The A3 claim-fidelity labels and the A3 hand checks of metric verdicts were made by team members. For A4, the
+hand-check first pass and the review of the P6 proposals were made by an AI model, as listed above, and are
+reported as such. No AI tool decides whether an NPC turn is accepted: the validator is deterministic code.
 

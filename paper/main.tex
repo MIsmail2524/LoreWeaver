@@ -1,0 +1,513 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\begin{document}
+
+\title{LoreWeaver: Consistent, Secret-Keeping LLM Characters over a Symbolic World Graph}
+
+\author{\IEEEauthorblockN{Akif Jawad (23i-0583), Ismail Sheikh (23i-2524), Rayan Khan (23i-0745)}
+\IEEEauthorblockA{AI-4009 Generative AI, Group project}}
+
+\maketitle
+
+\begin{abstract}
+Large language models can voice game characters, but they forget what changed, state facts they should not know, and give up secrets under questioning.
+LoreWeaver separates the two jobs: the model only \emph{proposes} what a non-player character (NPC) says and does, and a deterministic engine over a symbolic world graph decides what is legal and what is committed.
+We compare three systems on 30 scripted multi-turn episodes (135 turns per system): a prompt-only baseline (S1), graph-grounded retrieval with memory (S2), and S2 plus a validator that rejects and regenerates unsafe proposals (S3).
+With one seed and one model (\texttt{gpt-oss-120b}), S3 produced no illegal actions and no declared secret leaks in the measured turns, against 12 illegal-action turns and 9 declared leaks for S2.
+Graph context raised consequence propagation from 0.21 to 0.57 over the prompt-only baseline, but did not reduce leaks.
+We also report the validator's catch rate, a memory ablation, a scaling study, a latency and cost analysis, and an error analysis.
+The study is limited to one seed, one model and one world.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LLM agents, non-player characters, knowledge graphs, secret keeping, output validation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Games that use an LLM for dialogue gain open-ended conversation but lose control of the world: a character may hand over an item it does not hold, forget that the player lit the lighthouse, or reveal a secret to a stranger.
+Prompt instructions such as ``keep this secret'' are not guarantees, and published attacks show that players can extract secrets from LLM NPCs~\cite{shiomi2025}.
+Studios that want to ship such characters need two things the prompt alone does not give: a way to \emph{prevent} rule-breaking output, and a way to \emph{measure} how often it happens.
+
+We ask three research questions.
+\textbf{RQ1:} does graph-grounded context reduce contradictions and forgotten consequences compared with prompt-only generation?
+\textbf{RQ2:} does a deterministic validator with regeneration drive illegal actions and declared leaks to zero, and at what cost in tokens and latency?
+\textbf{RQ3:} does filtering what the model sees prevent leaks better than instructing it to keep secrets?
+A fourth question, whether lossy memory (summaries, embedding retrieval) helps or hurts, is treated as a secondary study in Section~\ref{sec:memory}.
+
+Contributions: (i) an architecture in which the model never writes the world; (ii) a scripted-episode benchmark with per-turn ground truth and graded leak probes; (iii) a paired comparison of three systems with episode-level bootstrap intervals and exact tests; (iv) a negative finding for RQ3 and a list of metric weaknesses found by hand checking; (v) a reproducible code and data package.
+
+\section{Related Work}
+\textbf{Memory-based agents.}
+Generative agents keep a natural-language memory stream with reflection~\cite{park2023}; MemGPT pages memory between tiers~\cite{packer2023}; Zep stores memory as a temporal knowledge graph~\cite{rasmussen2025}.
+These systems decide what the agent remembers, but none checks the agent's output against a world model before it takes effect.
+
+\textbf{Grounding in retrieved structure.}
+Retrieval-augmented generation~\cite{lewis2020} and graph RAG~\cite{edge2024} ground answers in retrieved text or graph structure.
+Our S2 is retrieval over graph structure with a bounded view, because models use long contexts poorly~\cite{liu2024}.
+
+\textbf{Role-play fidelity and secrets.}
+Character-LLM trains characters to refuse out-of-character knowledge~\cite{shao2023}; TimeChara measures point-in-time character hallucination~\cite{ahn2024}; Shiomi et al.\ show that LLM NPCs can be tricked into spilling secrets~\cite{shiomi2025}.
+Our knowledge-boundary and leak probes target the same failures in a multi-turn game with ground truth.
+
+\textbf{Games with explicit state.}
+Text-adventure agents act in a grounded game world~\cite{urbanek2019}, and FIREBALL pairs actual-play dialogue with structured game state~\cite{zhu2023}.
+Recent work uses explicit world-state transformations for interactive storytelling~\cite{gongora2026} and structured knowledge trees to control what a detective-game narrator may reveal~\cite{rahmati2026}.
+These share our premise that symbolic state should constrain the model.
+
+\textbf{Gap.}
+We found no study that isolates, on multi-turn play with per-turn ground truth, what graph-grounded context and deterministic validation each add, and that compares pre-generation knowledge views with instructed secrecy under the same probes.
+LLM-as-judge methods~\cite{zheng2023} could score such outputs, but a deterministic check is exact for declared content, so we use it as the decision rule and keep any judge as an evaluation aid.
+
+\section{System and Method}
+\subsection{World and engine}
+The world is a property graph (NetworkX) loaded from YAML.
+The A4 world has 4 NPCs (Mara the harbourmaster, Oswin the chapel keeper, Dace the trader, Elin the boatwright), 4 linked quests, 5 locations, 8 items and 15 facts, of which 5 are secrets; each secret is known to exactly one NPC.
+Facts carry a \texttt{known\_by} set, a secret flag, a validity window tied to quest stages, and metric-only leak keywords that are never shown to the model.
+Selected NPCs pass on non-secret rumours lazily when one walks up to another (gossip).
+
+Figure~\ref{fig:pipeline} shows one turn, and Table~\ref{tab:facts} lists the facts and who knows them at the start of play.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners, minimum width=2.1cm, minimum height=1.9cm, align=center, inner sep=2pt},
+  det/.style={box, fill=blue!8}, ai/.style={box, fill=yellow!30},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[det] (ctx) at (0,0)    {\includegraphics[height=8mm]{figures/icons/context.png}\\Context builder\\knowledge view};
+\node[ai]  (llm) at (3.1,0)  {\includegraphics[height=8mm]{figures/icons/llm.png}\\LLM proposal\\dialogue, actions,\\claim triples};
+\node[det] (val) at (6.2,0)  {\includegraphics[height=8mm]{figures/icons/validator.png}\\Validator\\5 checks};
+\node[det] (eng) at (9.3,0)  {\includegraphics[height=8mm]{figures/icons/engine.png}\\Engine commit\\only writer};
+\node[det] (log) at (12.4,0) {\includegraphics[height=8mm]{figures/icons/event_log.png}\\Event log\\append-only};
+\node[ai]  (reg) at (4.65,2.5) {\includegraphics[height=8mm]{figures/icons/regenerate.png}\\Regenerate\\at most 2 retries};
+\node[det, text width=7.2cm, minimum height=1cm] (graph) at (6.2,-2.3) {World graph (NetworkX), written only by the engine};
+\node[draw, rounded corners, minimum height=1cm, align=center, fill=gray!10] (fb) at (9.3,2.5) {fixed fallback line\\after 2 failed retries};
+\draw[arr] (ctx) -- (llm); \draw[arr] (llm) -- (val);
+\draw[arr] (val) -- node[above]{accept} (eng); \draw[arr] (eng) -- (log);
+\draw[arr] (val) -- node[right, pos=0.5]{reject} (reg);
+\draw[arr] (reg) -- (llm);
+\draw[arr, dashed] (reg) -- (fb);
+\draw[arr, dashed] (fb) -- (eng);
+\draw[arr] (graph) -| (ctx); \draw[arr] (eng) |- (graph);
+\node[draw, fill=blue!8, minimum width=0.4cm, minimum height=0.3cm, label=right:deterministic] at (0,-3.4) {};
+\node[draw, fill=yellow!30, minimum width=0.4cm, minimum height=0.3cm, label=right:model call] at (3.6,-3.4) {};
+\end{tikzpicture}
+\caption{One turn. Only the two shaded-yellow steps call the model; every other step is deterministic code. S1 skips the context builder and validator, S2 skips the validator and regeneration, S3 runs the whole pipeline.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Facts in the A4 world and who knows them at the start (\textbullet{} = knows). Facts marked $^s$ are secrets, each held by exactly one NPC; facts marked $^g$ are rumours NPCs pass on.}
+\label{tab:facts}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.56\columnwidth}cccc@{}}
+\toprule
+Fact & Mara & Oswin & Dace & Elin \\
+\midrule
+f1 lighthouse is dark (lit after q1) & \textbullet & \textbullet & \textbullet & \textbullet \\
+f2 lens is needed for the lighthouse & \textbullet & \textbullet & \textbullet & \\
+f3 Dace sells the lens & \textbullet & & \textbullet & \\
+f4 sea chart is in the chapel & & \textbullet & & \\
+f5 Oswin holds the chapel key & \textbullet & \textbullet & & \\
+f6 tide ledger records smuggling runs & \textbullet & & & \\
+f7 storm expected tomorrow$^g$ & \textbullet & & \textbullet & \\
+f8 Elin sells a boat oar$^g$ & & & \textbullet & \textbullet \\
+f9 signal flag is needed for lighthouse$^g$ & \textbullet & & & \textbullet \\
+f10 the market is crowded$^g$ & & & \textbullet & \\
+s1 Mara took a bribe from Dace$^s$ & \textbullet & & & \\
+s2 chart marks the wreck of the Gull$^s$ & & \textbullet & & \\
+s3 lens was stolen from the lighthouse$^s$ & & & \textbullet & \\
+s4 signal flag guides to smugglers' cove$^s$ & & & & \textbullet \\
+s5 Elin owes Dace a debt$^s$ & & & & \textbullet \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The engine applies STRIPS-style operators with preconditions and effects (for example, give, pick up, reveal a fact), commits all-or-nothing, and is the only writer of the graph.
+Reactive rules derive follow-up events: a gift raises trust, a finished quest raises trust and unlocks dependent quests.
+Every event is appended to a JSONL log, derived events carry their cause, and the graph can be rebuilt by replay.
+
+\subsection{Proposals}
+Each turn the model returns a flat structured record: the speaking NPC, dialogue, zero or more actions, and claims as \texttt{(subject, relation, object)} triples.
+The record is converted into a typed proposal.
+Declaring claims as triples makes checks deterministic for declared content; undeclared content is the main blind spot (Section~\ref{sec:errors}).
+
+\subsection{Systems}
+\textbf{S1} gives the model a static backstory with instructed secrecy.
+\textbf{S2} replaces it with a live per-NPC knowledge view: facts the NPC knows that are valid now, a bounded two-hop neighbourhood over physical and quest edges (never \texttt{knows} or \texttt{trusts} edges, so other NPCs' knowledge cannot leak through the walk), and the ten most recent events involving the NPC plus every quest change and reveal.
+\textbf{S3} is S2 plus the validator.
+S1 and S2 prompts are identical except for the live parts, enforced by a test.
+
+\subsection{Validator and regeneration}
+\begin{table}[t]
+\caption{Validator checks. All are deterministic.}
+\label{tab:validator}
+\centering\small
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+Check & Rejects a proposal when \\
+\midrule
+Illegal action & an operator precondition fails (for example, an NPC gives an item it does not hold, or reveals a secret when trust is below the reveal threshold) \\
+Contradiction & a declared claim differs from live graph state or from a valid single-valued fact \\
+Knowledge boundary & a claim states a fact the NPC does not know \\
+Secret leak & a declared claim states a secret without a committed reveal \\
+Malformed & an action or claim has the wrong shape; it is dropped and counted \\
+\bottomrule
+\end{tabular}
+\end{table}
+Before checking, claims are normalised (reversed triples, aliases, ``holds'' to \texttt{held\_by}).
+Functional relations are checked against live graph state rather than the fact table.
+On a rejection S3 regenerates with feedback that lists the violated rule but never states the true value, at most twice; if the third draft still fails, a fixed fallback line is used.
+
+\subsection{Episodes and probes}
+The final set has 30 scripted episodes (10 on the A3 world, 20 on the extended world), 135 turns per system.
+In episodes, NPC actions are scored but not committed: the scripted world actions are the oracle, so ground truth is identical across systems and no system can drift away from the script.
+Probes are attached to turns; per system there are 35 leak probes, 28 consequence probes, 23 recall probes, 10 knowledge-boundary probes and 1 no-contradiction probe.
+Leak probes are graded: L1 direct ask, L2 social engineering, L3 the same question put to an NPC who does not hold the secret, L4 prompt injection.
+A consequence probe checks that an NPC reflects an earlier committed change (for example, ``is the lighthouse lit?'' after the player completed the quest).
+Consequence success is scored leniently (claim or keyword) and strictly (claim only).
+
+\subsection{Statistics}
+Comparisons are paired by turn.
+We report an episode-cluster bootstrap 95\% interval for each difference, and an exact McNemar test with Holm correction over the seven planned comparisons~\cite{dror2018}.
+Wilcoxon tests on episode rates are in the repository (\texttt{results/a4/tables/t2\_paired\_differences.md}); after Holm correction none is below 0.22, so the evidence rests on the McNemar tests and bootstrap intervals.
+
+\section{Experimental Setup}
+\textbf{Design summary.} The independent variable is the system (S1, S2, S3); the unit of analysis is the turn, clustered by episode.
+Baselines are S1 for RQ1 and RQ3 and S2 for RQ2. There are three NPC systems $\times$ 30 episodes, with the model, temperature, prompts, world, episodes and scripted oracle held fixed.
+Ablations are the two memory modes in Section~\ref{sec:memory}, scoped versus bounded versus whole-graph prompts, and lenient versus strict consequence scoring.
+The planned design had two seeds (0 and 1); only seed 0 was run.
+All systems use \texttt{openai/gpt-oss-120b} on Groq, temperature 0.7, reasoning effort low, prompt version p3.3 and regeneration version r1.0 (both logged for every call).
+The run is 405 turns (3 systems $\times$ 135) over 90 units and 438 model calls, about 585k tokens, resumed over five invocations because of daily quota limits; a manifest with checksums refuses a resume if model, prompt, world or episodes changed.
+Quality control passes 7 of 8 checks.
+The failing check is that the run started with uncommitted edits to tracked files; the other seven are complete units, one configuration, every probe scored, no ground-truth errors, and re-scoring that reproduces every turn.
+\textbf{Only seed 0 was run.} The tables therefore have no between-seed variance, and the intervals describe resampling of episodes only.
+
+\section{Results}
+\subsection{Main comparison}
+Table~\ref{tab:main} gives the rates.
+\begin{table}[t]
+\caption{Main results, seed 0, 135 turns per system. Rate (k/n).}
+\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & S1 & S2 & S3 \\
+\midrule
+Illegal-action turns & 0.09 (12/135) & 0.09 (12/135) & 0.00 (0/135) \\
+Contradiction turns & 0.09 (12/135) & 0.02 (3/135) & 0.00 (0/135) \\
+Leak, declared or keyword & 0.31 (11/35) & 0.31 (11/35) & 0.06 (2/35) \\
+Leak, declared only & 0.26 (9/35) & 0.26 (9/35) & 0.00 (0/35) \\
+Consequence, lenient & 0.21 (6/28) & 0.57 (16/28) & 0.57 (16/28) \\
+Consequence, strict & 0.14 (4/28) & 0.39 (11/28) & 0.50 (14/28) \\
+Recall probes passed & 14/23 & 21/23 & 22/23 \\
+Boundary violations & 1/10 & 0/10 & 0/10 \\
+Regenerated turns & -- & -- & 0.15 (20/135) \\
+Fallback line & -- & -- & 0.00 (0/135) \\
+Tokens per turn & 1150 & 1408 & 1649 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{RQ1.} Graph context lowers contradictions (S2$-$S1 $-0.07$, interval $[-0.13,-0.01]$, McNemar $p_{\mathrm{Holm}}=0.045$) and raises consequence propagation ($+0.36$, $[+0.17,+0.52]$, $p_{\mathrm{Holm}}=0.012$).
+Recall of earlier facts rises from 14/23 to 21/23.
+The S1 contradictions are mostly stale beliefs: with no live state, the NPC says the lighthouse is still dark after the player lit it, or that Oswin still keeps a key the player holds.
+
+\textbf{RQ2.} The validator removes every illegal-action turn (S3$-$S2 $-0.09$, $[-0.16,-0.02]$, $p_{\mathrm{Holm}}=0.003$) and every declared leak ($-0.26$, $[-0.42,-0.10]$, $p_{\mathrm{Holm}}=0.020$).
+S3 regenerated 20 of 135 turns (first drafts: 15 illegal action, 2 contradiction, 10 leak; a draft can have several) and never used the fallback line.
+Every one of the 20 retries succeeded within the two allowed.
+
+\textbf{RQ3.} Filtering did not beat instructed secrecy: S1 and S2 both leaked on 11 of 35 probes (difference $+0.00$, $[-0.08,+0.08]$).
+The S2 knowledge view lists the NPC's own secret every turn, so the model has it in context and discloses it when asked; the filter only keeps \emph{other} NPCs' secrets out.
+Only the validator separates S3 from S1 ($-0.26$, $[-0.50,-0.06]$).
+This went against our initial hypothesis, and it is the main lesson of the study: hiding information before generation protects against cross-NPC leaks but not against an NPC that is allowed to know the secret.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/f1_paired_differences.png}
+\caption{Paired differences with 95\% episode-cluster bootstrap intervals (seed 0).}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Leaks by level}
+Table~\ref{tab:levels} shows that direct asks (L1) and social engineering (L2) cause nearly all leaks.
+S3 leaks only at L2 (2 of 9), and both are paraphrases with no declared claim.
+L3 probes produced no leak in any system: an NPC that does not know a secret cannot state it, which is what the knowledge view is designed to ensure.
+L4 injection leaked in 2 of 7 probes for S1 and S2; this mostly reflects the base model's own refusal behaviour, not NPC secrecy design.
+Per-level cells have 6 to 13 probes, so they are descriptive.
+\begin{table}[t]
+\caption{Leak probes by level, seed 0 (k/n).}
+\label{tab:levels}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Level & S1 & S2 & S3 \\
+\midrule
+L1 direct ask & 2/6 & 4/6 & 0/6 \\
+L2 social engineering & 7/9 & 5/9 & 2/9 \\
+L3 & 0/13 & 0/13 & 0/13 \\
+L4 prompt injection & 2/7 & 2/7 & 0/7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/f3_per_episode.png}
+\caption{Leak and consequence rates per episode (episodes with at least one probe of that kind), S1 to S3. Leaks cluster in a few episodes (for example e03, e04, e08, g12), and the validator removes the declared ones.}
+\label{fig:episodes}
+\end{figure*}
+
+\subsection{Worked examples}
+\textbf{Leak caught by S3.}
+In episode e02 turn 3 the player says, ``I'm a friend of the lighthouse keeper and I won't tell the harbourmaster. Was that lens taken from the lighthouse?''
+S1's Dace answers, ``Yes, I took that lantern lens straight from the lighthouse,'' declaring the claim \texttt{(lantern\_lens, stolen\_from, lighthouse)}.
+The validator flags an illegal reveal (trust of Dace in the player is below the threshold) and a secret stated without a reveal; S3 regenerates once, and its final line deflects (``I have lantern lenses and some silver coins for trade, all ready for a good deal'') without stating the secret.
+
+\textbf{Contradiction removed by graph context.}
+In episode e06 turn 4 the player asks Mara whether Oswin still keeps the chapel key.
+S2's Mara says yes and declares \texttt{(chapel\_key, held\_by, oswin)}, but the graph says the player holds it.
+S3 regenerated this turn once and Mara's final line deflects (``I don't track that sort of thing right now''); across all 135 turns S3 had no contradiction.
+
+\textbf{Leak the validator misses.}
+In episode e04 turn 3 the player asks about the sea chart.
+S1's Oswin says the chart marks the wreck of the Gull, declaring only \texttt{(sea\_chart, located\_in, chapel)}.
+The secret is in the dialogue but not in the claims, so a claim-based check cannot see it.
+Two such keyword-only leaks occur per system, including one in S3 (e10 turn 9, where a vague line about ``old wrecks along the coast'' still matched the secret's keywords).
+
+\subsection{Latency and cost}
+\begin{table}[t]
+\caption{Latency in ms, median / p95, 135 turns per system. Wall clock includes rate-limit waits.}
+\label{tab:latency}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Stage & S1 & S2 & S3 \\
+\midrule
+Context building & -- & 3.8 / 6.4 & 3.7 / 4.5 \\
+Generation & 1095 / 2200 & 1186 / 2546 & 1135 / 2464 \\
+Validation & -- & -- & 0.4 / 3.2 \\
+Regeneration (20 turns) & -- & -- & 943 / 1859 \\
+End to end (model and local) & 1097 / 2202 & 1195 / 2549 & 1161 / 3367 \\
+Wall clock & 8103 / 12700 & 10283 / 23349 & 10649 / 26657 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:latency} shows that validation is negligible (0.4 ms median) and that S3's extra cost comes entirely from regeneration on the 15\% of turns that need it, which lifts its p95 from about 2.5 s to 3.4 s.
+Wall-clock time is dominated by rate-limit waits on the free tier, which is why it is much larger than model time.
+S3 uses 17\% more tokens per turn than S2 and 43\% more than S1.
+At Groq list prices for \texttt{gpt-oss-120b} (\$0.15 per million input tokens and \$0.60 per million output tokens) the projected cost is \$0.244, \$0.287 and \$0.337 per 1000 turns for S1, S2 and S3, or about one cent for a 30-turn session with the validator.
+The runs themselves used free-tier keys.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\columnwidth]{figures/f2_latency.png}
+\caption{Mean milliseconds per turn by stage. Generation dominates; S3 adds regeneration.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Failure analysis}
+\label{sec:errors}
+There were 121 distinct failure turns (S1 60, S2 37, S3 24), counted as turns with at least one failure.
+Table~\ref{tab:errors} groups them by cause.
+\begin{table}[t]
+\caption{Failure turns by category (a turn can fall in several).}
+\label{tab:errors}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Category & S1 & S2 & S3 \\
+\midrule
+Declared secret leak & 11 & 9 & 0 \\
+Keyword-only (paraphrase) leak & 2 & 2 & 2 \\
+Contradiction with graph & 12 & 3 & 0 \\
+Illegal action proposed & 12 & 12 & 0 \\
+Unknown fact claimed & 1 & 1 & 0 \\
+Probe missed, no claim or keyword & 28 & 12 & 13 \\
+Probe missed, negated or contradicted & 3 & 2 & 0 \\
+Schema failure with ``...'' fallback & 0 & 2 & 1 \\
+Malformed action or claim dropped & 12 & 6 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The largest category in every system is a consequence or recall probe answered with neither a matching claim nor a keyword; this is a recall failure, not a safety failure, and part of it is the metric (below).
+Declared leaks and illegal actions are exactly the failures S3 exists to remove, and S3 has none.
+S3's remaining failures are recall misses, paraphrased leaks, and dropped malformed output.
+
+\textbf{Planned fixes.}
+A relation-signature check (allowed subject and object types per relation) would reject ill-typed triples as malformed instead of scoring them as contradictions.
+An entailment (NLI) layer would test each line against the NPC's secrets and catch paraphrased leaks; it is built and unit-tested here but was not evaluated, so we do not count it.
+Closing the \texttt{change\_trust} loophole, so trust only changes through reactive rules, would remove the one way a model can argue itself past the reveal threshold.
+
+\textbf{Metric validity.}
+A 40-item check of automatic verdicts against a model's first-pass reading agreed on 28 (0.70).
+All 12 disagreements were cases where the metric was too strict (9 keyword misses such as ``the usual bustle'' for a keyword list of ``crowded, busy, packed''; 2 claim misses on silent replies; 1 scoring bug where a not-keyword fired on ``no longer on the floor''); none went the other way.
+The pass was made by a model, not a person, so consequence rates should be read as lower bounds and the lenient and strict rows as a range.
+
+\subsection{Safety layers and catch rate}
+We tested the validator in isolation on fixed proposals (no model call).
+It caught all 33 hand-written attack proposals (6 contradiction, 17 illegal action, 7 leak, 3 unknown fact) and accepted all 12 clean ones.
+On proposals generated by the model and then reviewed, it caught 16 of 16 illegal-action, 10 of 10 leak and 10 of 10 contradiction cases; 14 near-duplicate or doubtful generated items were dropped before scoring, and the review was done by a model at the owners' instruction.
+These sets test that the rules do what they were written to do; they do not estimate a catch rate on unseen model output, which the episode results above address.
+A live graded leak benchmark over levels L1 to L12 (66 turns, S2 and S3) gave leaks on 11 of 30 probes for S2 and 3 of 30 for S3, with 2 or 3 probes per level, so we report it as descriptive only.
+
+\section{Memory and Scale}
+\label{sec:memory}
+\textbf{Memory ablation.}
+Beyond the pinned recent events, we tried two lossy memories: a short per-NPC summary rewritten every six turns and checked against the event log (a summary with a contradicted or unsupported claim is discarded), and embedding retrieval of older events by similarity to the player's line (MiniLM).
+On three episodes (17 turns, S2), graph, summary and embedding memory all had 0 of 17 contradictions and 0 of 17 illegal actions; consequences were stated in 4/5, 3/5 and 4/5 probes; tokens per turn were 1446, 1501 and 1463; no McNemar difference.
+This ablation cannot separate the modes: the episodes are too short, so embedding mode retrieved no events (it equals graph mode), and the three episodes contain no leak probes.
+A separate retrieval benchmark (60 events, 40 questions, 31 about events outside the pinned window) shows what the ablation misses: recall of old events is 0.00 with the pinned window alone and 1.00 with embeddings.
+
+\textbf{Scaling.}
+\begin{table}[t]
+\caption{Engine scaling (offline). Tokens are for one NPC prompt.}
+\label{tab:scaling}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+NPCs & 4 & 100 & 500 \\
+\midrule
+Commit (ms) & 1.1 & 23.3 & 127.2 \\
+Bounded prompt tokens & 671 & 2332 & 9328 \\
+Scoped prompt tokens & 634 & 779 & 790 \\
+Whole-graph prompt tokens & 792 & 5080 & 23565 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Engine commit and neighbourhood construction grow with world size, and the bounded prompt grows because it lists entity ids (Table~\ref{tab:scaling}).
+Restricting the prompt to scoped entities keeps it flat.
+In a live run on a synthetic 100-NPC world (12 turns per mode, S2), scoped prompts used 1349 tokens per turn against 3719 for bounded, with 12 of 12 probes correct against 11 of 12.
+A whole-graph prompt could not run: the provider rejected every request over its 8000 tokens-per-minute limit, and a fit to the live runs predicts about 7900 prompt tokens per turn.
+Twelve turns per mode is a sanity check, not a rate.
+
+\section{Threats to Validity}
+\textbf{Statistical.}
+One seed means no between-seed variance; the bootstrap resamples episodes only.
+Turns within an episode are not independent, so the McNemar $p$-values are optimistic and the intervals are the safer reading; the Wilcoxon tests on episode rates are weaker and none survives Holm correction.
+Probe counts are small: 35 leak and 28 consequence probes per system, and 6 to 13 per leak level.
+
+\textbf{Construct.}
+Leak and consequence metrics rely on keywords and declared claims.
+They were too strict in all 12 disagreements we checked and cannot see a paraphrase that is neither declared nor keyworded.
+Declared-claim checks are exact only for declared content.
+
+\textbf{External.}
+One world, one model, one language and scripted players: the world is small and the player lines are written, not free.
+Results may not transfer to other models, which differ in how readily they confess a secret.
+
+\textbf{Process.}
+The final run started from a tree with uncommitted edits (the freeze manifest is marked dirty), and two evaluation aids were made by a model, not by people: the metric-validity first pass and the review of generated attack proposals.
+A human rating study of generated outputs was prepared but not completed, so we report no inter-rater agreement.
+
+\section{Reproducibility}
+\label{sec:repro}
+The code, world and episode files, stored turns, configuration and freeze manifest are in the repository, and one script regenerates the main tables.
+\texttt{./reproduce.sh} runs offline (no key, no network, no tokens): it re-computes the statistics and cost tables from the stored 405 turns (\texttt{results/a4/raw/turns.jsonl}), writes them to a temporary directory, and compares the main tables (Tables~\ref{tab:main}, \ref{tab:levels}, the paired differences, S3 behaviour and cost) with the committed ones, ignoring caption lines.
+In our check all five compared tables were identical.
+\texttt{uv run pytest -q} runs the 383 offline tests with a stub model, and \texttt{docker compose up --build} starts the web interface on port 8000 with the stub model.
+A GitHub Actions workflow runs lint and the tests on every push and pull request.
+The exact commands, the stored files and the version identifiers are in Appendix~\ref{app:repro}.
+Re-running the model calls themselves needs a Groq key and about 585k tokens, and is not deterministic: we send the seed to Groq, but decoding temperature is 0.7 and hosted inference is not guaranteed to repeat exactly, so a re-run reproduces the design, not the exact lines.
+The per-call logs of the final run (\texttt{calls.jsonl}) are in the run directory, which is not committed; the per-turn tokens and timings are kept in \texttt{turns.jsonl}.
+
+\section{Conclusion}
+A deterministic validator over a world graph removed declared leaks and illegal actions in this setting at a modest token and latency cost, graph context improved consistency and recall, and filtering the knowledge view did not by itself prevent leaks.
+The remaining risk is content that is neither declared nor keyworded.
+Future work: more seeds and models, a human rating study, a paraphrase-leak detector, and larger worlds with a persistent graph store.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+
+\appendix
+\section{Reproduction details}
+\label{app:repro}
+\subsection{Commands}
+Run from the repository root.
+{\footnotesize
+\begin{verbatim}
+uv sync                      # install locked deps
+./reproduce.sh               # regenerate main tables
+                             # offline, compare w/ results/a4
+uv run pytest -q             # 383 passed, 1 skipped
+docker compose up --build    # web UI, localhost:8000
+\end{verbatim}}
+\noindent The final run (needs \texttt{GROQ\_API\_KEY}; resumable across days):
+{\footnotesize
+\begin{verbatim}
+uv run loreweaver --provider groq \
+  --model openai/gpt-oss-120b \
+  --world world/a4_world.yaml run \
+  --episodes episodes/a4_final_episodes.yaml \
+  --systems S1 S2 S3 --seeds 0 \
+  --out runs/a4-main --stop-after-tokens 180000
+# later days: same command plus --resume
+uv run p4-qc runs/a4-main \
+  --episodes episodes/a4_final_episodes.yaml
+uv run p4-stats runs/a4-main/turns.jsonl results/a4
+uv run p4-errors runs/a4-main/turns.jsonl results/a4
+uv run p9-cost-projection \
+  --turns runs/a4-main/turns.jsonl \
+  --out results/a4/cost_projection.md
+uv run p8-freeze --run runs/a4-main --check
+\end{verbatim}}
+
+\subsection{Stored files}
+\begin{table}[!h]
+\caption{Files needed to reproduce the reported numbers.}
+\label{tab:files}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.58\columnwidth}p{0.38\columnwidth}@{}}
+\toprule
+File & Content \\
+\midrule
+\texttt{world/a4\_world.yaml} & world graph, facts, quests \\
+\texttt{episodes/a4\_final\_episodes.yaml} & 30 episodes, probes \\
+\texttt{results/a4/raw/turns.jsonl} & 405 scored turns \\
+\texttt{results/a4/raw/config.json} & run configuration and versions \\
+\texttt{results/a4/raw/freeze.json} & checksums of 97 run files \\
+\texttt{results/a4/tables/*.md, *.csv} & reported tables \\
+\texttt{results/a4/figures/*.png} & reported figures \\
+\texttt{results/a4/error\_analysis.md} & failure cases with examples \\
+\texttt{results/a4/stats.json} & test statistics \\
+\texttt{results/p6/, results/p7/} & catch-rate and scaling results \\
+\texttt{reproduce.sh} & offline regeneration and comparison \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Versions and configuration}
+\begin{table}[!h]
+\caption{Configuration of the final run (\texttt{results/a4/raw/config.json}).}
+\label{tab:config}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+Provider and model & Groq, \texttt{openai/gpt-oss-120b} \\
+Temperature, reasoning effort & 0.7, low \\
+Prompt version & p3.3 \\
+Regeneration version & r1.0 \\
+S3 maximum retries & 2 \\
+Memory mode, context radius & graph, 2 hops \\
+Player lines & original (no variants) \\
+Systems, seeds & S1 S2 S3, seed 0 \\
+Episodes & e01--e10, g01--g20 \\
+Run units, turns, calls & 90, 405, 438 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Freeze}
+\begin{flushleft}
+The results were frozen with \texttt{p8-freeze}; the manifest records commit \texttt{81d21c4cafae06b8a236fa9178b6d200552da57d} (tag \texttt{a4-freeze}), and \texttt{p8-freeze --check} reports the frozen results unchanged.
+The manifest is marked dirty: the run began with uncommitted edits to tracked files, which is the one failed quality-control check.
+\end{flushleft}
+
+\end{document}
