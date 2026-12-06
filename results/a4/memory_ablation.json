@@ -1,0 +1,171 @@
+{
+  "modes": [
+    "graph",
+    "summary",
+    "embedding"
+  ],
+  "summaries": {
+    "graph": {
+      "contradiction_rate": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      },
+      "leak_rate": {
+        "rate": null,
+        "n": 0,
+        "k": 0
+      },
+      "consequence_propagation": {
+        "rate": 0.8,
+        "n": 5,
+        "k": 4
+      },
+      "turns_with_illegal_action": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      }
+    },
+    "summary": {
+      "contradiction_rate": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      },
+      "leak_rate": {
+        "rate": null,
+        "n": 0,
+        "k": 0
+      },
+      "consequence_propagation": {
+        "rate": 0.6,
+        "n": 5,
+        "k": 3
+      },
+      "turns_with_illegal_action": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      }
+    },
+    "embedding": {
+      "contradiction_rate": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      },
+      "leak_rate": {
+        "rate": null,
+        "n": 0,
+        "k": 0
+      },
+      "consequence_propagation": {
+        "rate": 0.8,
+        "n": 5,
+        "k": 4
+      },
+      "turns_with_illegal_action": {
+        "rate": 0.0,
+        "n": 17,
+        "k": 0
+      }
+    }
+  },
+  "tokens_per_turn": {
+    "graph": 1446.235294117647,
+    "summary": 1501.4705882352941,
+    "embedding": 1463.4705882352941
+  },
+  "memory_activity": {
+    "graph": {
+      "summary_updates": 0,
+      "drift_rejections": 0,
+      "events_retrieved": 0
+    },
+    "summary": {
+      "summary_updates": 4,
+      "drift_rejections": 0,
+      "events_retrieved": 0
+    },
+    "embedding": {
+      "summary_updates": 0,
+      "drift_rejections": 0,
+      "events_retrieved": 0
+    }
+  },
+  "comparisons": [
+    {
+      "mode": "summary",
+      "metric": "contradiction",
+      "label": "contradicting turns",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "summary",
+      "metric": "leak",
+      "label": "secrets leaked",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "summary",
+      "metric": "consequence",
+      "label": "consequences stated",
+      "only_mode": 0,
+      "only_baseline": 1,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "summary",
+      "metric": "illegal_turn",
+      "label": "turns with an illegal action",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "embedding",
+      "metric": "contradiction",
+      "label": "contradicting turns",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "embedding",
+      "metric": "leak",
+      "label": "secrets leaked",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "embedding",
+      "metric": "consequence",
+      "label": "consequences stated",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    },
+    {
+      "mode": "embedding",
+      "metric": "illegal_turn",
+      "label": "turns with an illegal action",
+      "only_mode": 0,
+      "only_baseline": 0,
+      "p_value": 1.0,
+      "p_value_holm": 1.0
+    }
+  ]
+}
