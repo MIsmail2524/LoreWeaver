@@ -136,9 +136,20 @@ svg#graph .node.new .box, svg#graph .node.new circle.ring { stroke: var(--accent
 svg#graph .secret .box { stroke: var(--bad); stroke-dasharray: 5 3; }
 svg#graph .band { fill: var(--chip); opacity: .5; }
 svg#graph .band-title { font-size: 11px; fill: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-svg#graph.focus .node, svg#graph.focus .edge, svg#graph.focus .elabel { opacity: .15; }
+svg#graph g.node.dim { opacity: .3; }
+svg#graph .edge.off, svg#graph .elabel.off { display: none; }
+svg#graph.focus .edge.off.hl, svg#graph.focus .elabel.off.hl { display: inline; }
+svg#graph g.node { cursor: pointer; }
+svg#graph g.node.pin .box { stroke: var(--accent); stroke-width: 3px; }
+svg#graph.focus .node, svg#graph.focus .edge, svg#graph.focus .elabel { opacity: .12; }
 svg#graph.focus .hl { opacity: 1; }
 #graph-changes { font-size: 13px; margin-top: 8px; }
+#graph-select { font-size: 13px; margin: 4px 0 8px; min-height: 20px; }
+.gfilters { margin: 0 0 6px; }
+table.matrix { width: auto; margin-top: 6px; }
+table.matrix td.num { text-align: center; min-width: 56px; }
+table.matrix td.above { font-weight: 700; }
+table.matrix td.new { outline: 3px solid var(--accent); outline-offset: -3px; }
 #graph-changes ul { margin: 4px 0 0 18px; padding: 0; }
 </style>
 </head>
@@ -180,11 +191,14 @@ svg#graph.focus .hl { opacity: 1; }
   <section id="graphpanel" class="panel">
     <h2>World graph (the engine's state, redrawn after every turn)</h2>
     <div class="gbar">
+      <div class="row" id="views"></div>
       <label><input type="checkbox" id="show-facts"> Show facts</label>
-      <div class="legend" id="legend"></div>
     </div>
+    <details class="gfilters"><summary>Edge filters</summary><div class="legend" id="legend"></div></details>
+    <div id="graph-select"></div>
     <div id="graph-wrap"><svg id="graph" role="img" aria-label="World graph"></svg></div>
     <div id="graph-changes"></div>
+    <details id="trust-details" open><summary>Trust matrix</summary><div id="trust-matrix"></div></details>
   </section>
 </main>
 <script>
@@ -500,6 +514,8 @@ function renderWorld() {
 
 // ---------- world graph ----------
 // Positions come from the server (a fixed layout), so a node only moves when the world really changed.
+// To keep it readable the page starts in the "Overview" view; other views and the legend switch edge types
+// on and off, and a hovered or clicked node always shows all of its own edges.
 const EDGES = {
   at:         {color: "#6d7b88", name: "at (stands in)"},
   holds:      {color: "#b9822a", name: "holds"},
@@ -510,10 +526,24 @@ const EDGES = {
   requires:   {color: "#c4572f", name: "requires item"},
   prereq:     {color: "#2b3a67", name: "prerequisite", dash: "8 4"},
 };
-const NODE_R = {location: 52, npc: 26, player: 26, item: 13, quest: 36, fact: 24};
+const VIEWS = {
+  overview:  {label: "Overview",  hide: ["trusts", "knows", "gives", "requires"], facts: false, dim: [],
+              hint: "Where people and items are, and how quests depend on each other."},
+  trust:     {label: "Trust",     hide: ["at", "holds", "located_in", "knows", "gives", "requires", "prereq"], facts: false, dim: ["location", "item", "quest"],
+              hint: "Who trusts whom (thicker = more). A secret is revealed only at trust above the threshold."},
+  knowledge: {label: "Knowledge", hide: ["holds", "located_in", "trusts", "gives", "requires", "prereq"], facts: true, dim: ["item", "quest"],
+              hint: "Facts and who knows them. Click a person to see only what they know."},
+  quests:    {label: "Quests",    hide: ["trusts", "knows", "at", "located_in"], facts: false, dim: [],
+              hint: "Who gives each quest, which items it needs, and which items you hold."},
+  all:       {label: "Everything", hide: [], facts: true, dim: [], hint: "Every edge. Use the other views or click a node to cut the clutter."},
+};
+const NODE_R = {location: 52, npc: 26, player: 26, item: 13, quest: 42, fact: 24};
 const SVGNS = "http://www.w3.org/2000/svg";
-let showFacts = store.get("lw-facts") === "1";
-const hiddenEdges = new Set(JSON.parse(store.get("lw-hidden-edges") || "[]"));
+let view = store.get("lw-view") || "overview";
+if (!VIEWS[view] && view !== "custom") view = "overview";
+let showFacts = VIEWS[view] ? VIEWS[view].facts : store.get("lw-facts") === "1";
+const hiddenEdges = new Set(VIEWS[view] ? VIEWS[view].hide : JSON.parse(store.get("lw-hidden-edges") || "[]"));
+let pinned = null;
 let lastGraph = null, lastGraphSession = null, recent = {nodes: new Set(), edges: new Set(), notes: []};
 
 function sv(tag, attrs, ...kids) {
@@ -521,6 +551,19 @@ function sv(tag, attrs, ...kids) {
   for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
   for (const k of kids.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return e;
+}
+
+function setView(name) {
+  view = name; store.set("lw-view", name);
+  const v = VIEWS[name];
+  hiddenEdges.clear(); v.hide.forEach((t) => hiddenEdges.add(t));
+  showFacts = v.facts; $("show-facts").checked = showFacts;
+  pinned = null;
+  renderLegend(); renderGraph();
+}
+function customView() {
+  view = "custom"; store.set("lw-view", "custom");
+  store.set("lw-hidden-edges", JSON.stringify([...hiddenEdges])); store.set("lw-facts", showFacts ? "1" : "0");
 }
 
 function graphDiff(prev, cur) {
@@ -572,8 +615,7 @@ function wrapText(text, max) {
   return lines.slice(0, 3);
 }
 
-// An <image> that falls back to the node's first letter when the art file does not exist
-// (for example Elin, the boathouse or the signal flag, which have no picture yet).
+// An <image> that falls back to the node's first letter when the art file does not exist.
 function pic(g, attrs, letter, size) {
   const img = sv("image", attrs);
   img.addEventListener("error", () => {
@@ -584,8 +626,9 @@ function pic(g, attrs, letter, size) {
   return img;
 }
 
-function drawNode(n) {
-  const cls = "node " + n.type + (recent.nodes.has(n.id) ? " new" : "") + (n.secret ? " secret" : "");
+function drawNode(n, ctx) {
+  const cls = "node " + n.type + (recent.nodes.has(n.id) ? " new" : "") + (n.secret ? " secret" : "") +
+    (pinned === n.id ? " pin" : "") + (ctx.dim.has(n.type) ? " dim" : "");
   const g = sv("g", {class: cls, "data-id": n.id, transform: `translate(${n.x},${n.y})`});
   const picture = INFO && INFO.assets && n.art;
   if (n.type === "location") {
@@ -604,11 +647,21 @@ function drawNode(n) {
     g.append(sv("title", {}, n.label));
   } else if (n.type === "quest") {
     g.append(sv("rect", {class: "box", x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 8}));
-    g.append(sv("text", {class: "nlabel", y: -n.h / 2 + 18, style: "font-weight:600;stroke:none"}, n.label));
+    g.append(sv("text", {class: "nlabel", y: -n.h / 2 + 17, style: "font-weight:600;stroke:none"}, n.label));
     const dots = n.stages.length, gap = 14;
-    n.stages.forEach((st, i) => g.append(sv("circle", {cx: (i - (dots - 1) / 2) * gap, cy: 2, r: 4.5,
+    n.stages.forEach((st, i) => g.append(sv("circle", {cx: (i - (dots - 1) / 2) * gap, cy: -n.h / 2 + 30, r: 4.5,
       fill: i < n.progress ? "var(--ok)" : i === n.progress ? "var(--accent)" : "var(--chip)", stroke: "var(--line)"})));
-    g.append(sv("text", {class: "nsub", y: n.h / 2 - 8}, "stage: " + n.stage));
+    // the items this quest needs, as small icons (dimmed until the player holds them)
+    n.requires.forEach((id, i) => {
+      const x = (i - (n.requires.length - 1) / 2) * 28 - 11, held = ctx.held.has(id);
+      const label = (ctx.names.get(id) || id) + (held ? " (you hold it)" : " (needed)");
+      const cell = sv("g", {transform: `translate(${x},${-n.h / 2 + 41})`, opacity: held ? 1 : .45},
+        sv("rect", {width: 22, height: 22, rx: 5, fill: held ? "var(--ok-bg)" : "var(--chip)", stroke: held ? "var(--ok)" : "var(--line)"}),
+        sv("title", {}, label));
+      if (INFO && INFO.assets) cell.append(sv("image", {href: `/assets/items/${id}.svg`, x: 2, y: 2, width: 18, height: 18}));
+      g.append(cell);
+    });
+    g.append(sv("text", {class: "nsub", y: n.h / 2 - 7}, "stage: " + n.stage + (n.giver ? " · from " + (ctx.names.get(n.giver) || n.giver) : "")));
   } else if (n.type === "fact") {
     g.append(sv("rect", {class: "box", x: -n.w / 2, y: -n.h / 2, width: n.w, height: n.h, rx: 6}));
     wrapText(n.label, 28).forEach((line, i, all) => g.append(sv("text", {class: "nsub", style: "fill:var(--ink)", y: (i - (all.length - 1) / 2) * 12 + 3}, line)));
@@ -617,18 +670,45 @@ function drawNode(n) {
   return g;
 }
 
+function describe(id) {
+  const G = S.graph, byId = new Map(G.nodes.map((n) => [n.id, n])), name = (i) => (byId.get(i) || {label: i}).label;
+  const n = byId.get(id);
+  if (!n) return "";
+  const out = (type) => G.edges.filter((e) => e.source === id && e.type === type);
+  const inc = (type) => G.edges.filter((e) => e.target === id && e.type === type);
+  const list = (xs) => xs.length ? xs.join(", ") : "nothing";
+  if (n.type === "npc" || n.type === "player") {
+    const at = out("at")[0], trusts = out("trusts").map((e) => name(e.target) + " " + e.value.toFixed(2));
+    return `${n.label}${n.sub ? " (" + n.sub + ")" : ""} is at ${at ? name(at.target) : "?"}. Holds: ${list(out("holds").map((e) => name(e.target)))}. ` +
+      `Trusts: ${list(trusts)}. Knows ${out("knows").length} fact(s).`;
+  }
+  if (n.type === "item") {
+    const h = inc("holds")[0], g = out("located_in")[0];
+    return `${n.label} ${h ? "is held by " + name(h.source) : g ? "lies in " + name(g.target) : "has no place"}.`;
+  }
+  if (n.type === "location")
+    return `${n.label}: people here: ${list(inc("at").map((e) => name(e.source)))}; items on the ground: ${list(inc("located_in").map((e) => name(e.source)))}.`;
+  if (n.type === "quest")
+    return `${n.label} (stage ${n.stage}), given by ${n.giver ? name(n.giver) : "?"}; needs ${list(n.requires.map(name))}; ` +
+      (n.after.length ? "after " + n.after.map(name).join(", ") + "." : "no prerequisite quest.");
+  return `${n.label}${n.secret ? " (secret)" : ""}. Known by ${list(inc("knows").map((e) => name(e.source)))}.`;
+}
+
 function renderGraph() {
   const svg = $("graph");
   svg.replaceChildren();
   svg.classList.remove("focus");
-  if (!S || !S.graph) { $("graph-changes").replaceChildren(); return; }
+  renderViews();
+  if (!S || !S.graph) { $("graph-changes").replaceChildren(); $("graph-select").replaceChildren(); $("trust-matrix").replaceChildren(); return; }
   const G = S.graph;
   const sig = JSON.stringify(G);
-  if (lastGraphSession !== S.id) { recent = {nodes: new Set(), edges: new Set(), notes: []}; lastGraph = null; }
+  if (lastGraphSession !== S.id) { recent = {nodes: new Set(), edges: new Set(), notes: []}; lastGraph = null; pinned = null; }
   if (!lastGraph || JSON.stringify(lastGraph) !== sig) { recent = graphDiff(lastGraph, G); lastGraph = G; }
   lastGraphSession = S.id;
   const nodes = G.nodes.filter((n) => showFacts || n.type !== "fact");
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  const ctx = {held: new Set(G.edges.filter((e) => e.type === "holds" && e.source === "player").map((e) => e.target)),
+    names: new Map(G.nodes.map((n) => [n.id, n.label])), dim: new Set(VIEWS[view] ? VIEWS[view].dim : [])};
   const height = showFacts ? G.height_facts : G.height;
   svg.setAttribute("viewBox", `0 0 ${G.width} ${height}`);
   const defs = sv("defs");
@@ -642,51 +722,89 @@ function renderGraph() {
   }
   const edgeLayer = sv("g"), nodeLayer = sv("g"), labelLayer = sv("g");
   for (const e of G.edges) {
-    if (hiddenEdges.has(e.type) || !byId.has(e.source) || !byId.has(e.target)) continue;
-    const st = EDGES[e.type], p = edgePath(e, byId);
-    const width = e.type === "trusts" ? 1 + 5 * e.value : e.type === "knows" ? 1 : 2;
-    edgeLayer.append(sv("path", {class: "edge " + e.type + (recent.edges.has(e.id) ? " new" : ""), d: p.d, stroke: st.color, "stroke-width": width,
+    if (!byId.has(e.source) || !byId.has(e.target)) continue;
+    const st = EDGES[e.type], p = edgePath(e, byId), off = hiddenEdges.has(e.type) ? " off" : "";
+    const width = e.type === "trusts" ? 1 + 4 * e.value : e.type === "knows" ? 1 : 2;
+    edgeLayer.append(sv("path", {class: "edge " + e.type + off + (recent.edges.has(e.id) ? " new" : ""), d: p.d, stroke: st.color, "stroke-width": width,
       "stroke-dasharray": st.dash || null, "marker-end": e.type === "knows" ? null : `url(#arrow-${e.type})`,
       opacity: e.type === "knows" ? .55 : .9, "data-s": e.source, "data-t": e.target}));
-    if (e.type === "trusts") labelLayer.append(sv("text", {class: "elabel", x: p.mx, y: p.my - 3, fill: st.color, style: "fill:" + st.color,
+    if (e.type === "trusts") labelLayer.append(sv("text", {class: "elabel" + off, x: p.mx, y: p.my - 3, style: "fill:" + st.color,
       "data-s": e.source, "data-t": e.target}, e.value.toFixed(2)));
   }
   for (const n of nodes) {
-    const g = drawNode(n);
+    const g = drawNode(n, ctx);
     g.addEventListener("mouseenter", () => focusNode(n.id));
     g.addEventListener("mouseleave", () => focusNode(null));
+    g.addEventListener("click", (ev) => { ev.stopPropagation(); pinned = pinned === n.id ? null : n.id; renderGraph(); });
     nodeLayer.append(g);
   }
   svg.append(edgeLayer, nodeLayer, labelLayer);
+  svg.onclick = () => { if (pinned) { pinned = null; renderGraph(); } };
+  focusNode(null);
+
+  const sel = $("graph-select");
+  sel.replaceChildren();
+  if (pinned && byId.has(pinned)) sel.append(el("div", {}, el("strong", {}, "Selected: "), describe(pinned),
+    el("button", {class: "small", style: "margin-left:8px", onclick: () => { pinned = null; renderGraph(); }}, "Clear")));
+  else sel.append(el("div", {class: "muted small-text"}, (VIEWS[view] ? VIEWS[view].hint + " " : "") +
+    "Hover a node to see its edges, click it to keep them."));
+
   const box = $("graph-changes");
   box.replaceChildren();
   if (recent.notes.length) box.append(el("div", {}, el("strong", {}, "Changed by the last step:"),
     el("ul", {}, recent.notes.map((t) => el("li", {class: "mono"}, t)))));
-  else box.append(el("div", {class: "muted small-text"},
-    "Hover a node to see only its edges. Click a legend entry to hide that edge type. Nodes keep their place; only real changes move them."));
+  renderTrustMatrix();
 }
 
 function focusNode(id) {
   const svg = $("graph");
-  svg.classList.toggle("focus", !!id);
-  const related = new Set([id]);
+  const eff = id || pinned;
+  svg.classList.toggle("focus", !!eff);
+  const related = new Set([eff]);
   svg.querySelectorAll("[data-s]").forEach((x) => {
-    const on = !!id && (x.dataset.s === id || x.dataset.t === id);
+    const on = !!eff && (x.dataset.s === eff || x.dataset.t === eff);
     x.classList.toggle("hl", on);
     if (on) { related.add(x.dataset.s); related.add(x.dataset.t); }
   });
-  svg.querySelectorAll("g.node").forEach((x) => x.classList.toggle("hl", !!id && related.has(x.dataset.id)));
+  svg.querySelectorAll("g.node").forEach((x) => x.classList.toggle("hl", !!eff && related.has(x.dataset.id)));
+}
+
+function renderViews() {
+  const buttons = Object.entries(VIEWS).map(([name, v]) =>
+    el("button", {class: "small" + (view === name ? " primary" : ""), type: "button", onclick: () => setView(name)}, v.label));
+  if (view === "custom") buttons.push(chip("custom filters"));
+  $("views").replaceChildren(...buttons);
 }
 
 function renderLegend() {
   $("legend").replaceChildren(...Object.entries(EDGES).map(([type, st]) =>
     el("button", {class: "small" + (hiddenEdges.has(type) ? " off" : ""), type: "button", title: "show or hide " + st.name,
-      onclick: () => { hiddenEdges.has(type) ? hiddenEdges.delete(type) : hiddenEdges.add(type);
-        store.set("lw-hidden-edges", JSON.stringify([...hiddenEdges])); renderLegend(); renderGraph(); }},
+      onclick: () => { hiddenEdges.has(type) ? hiddenEdges.delete(type) : hiddenEdges.add(type); customView(); renderLegend(); renderGraph(); }},
       el("span", {class: "sw", style: `border-top-color:${st.color};border-top-style:${st.dash ? "dashed" : "solid"}`}), st.name)));
 }
+
+// Who trusts whom, as a table: easier to read than nine curves, and the cells that changed are outlined.
+function renderTrustMatrix() {
+  const box = $("trust-matrix");
+  box.replaceChildren();
+  if (!S || !S.graph) return;
+  const G = S.graph, th = S.world.reveal_threshold;
+  const npcs = G.nodes.filter((n) => n.type === "npc"), cols = G.nodes.filter((n) => n.type === "npc" || n.type === "player");
+  const value = new Map(G.edges.filter((e) => e.type === "trusts").map((e) => [e.source + "|" + e.target, e]));
+  box.append(el("table", {class: "matrix"},
+    el("tr", {}, el("th", {}, "trusts →"), cols.map((c) => el("th", {}, c.label))),
+    npcs.map((r) => el("tr", {}, el("th", {}, r.label), cols.map((c) => {
+      const e = value.get(r.id + "|" + c.id);
+      if (!e) return el("td", {class: "num muted"}, r.id === c.id ? "" : "–");
+      return el("td", {class: "num" + (e.value >= th ? " above" : "") + (recent.edges.has(e.id) ? " new" : ""),
+        style: `background: rgba(36, 115, 74, ${(e.value * 0.7).toFixed(2)})`,
+        title: r.label + " trusts " + c.label + ": " + e.value.toFixed(2)}, e.value.toFixed(2));
+    })))),
+    el("div", {class: "small-text muted"}, "Rows trust columns. Bold = at or above the reveal threshold (" + th + "), where a secret may be told."));
+}
+
 $("show-facts").checked = showFacts;
-$("show-facts").addEventListener("change", (ev) => { showFacts = ev.target.checked; store.set("lw-facts", showFacts ? "1" : "0"); renderGraph(); });
+$("show-facts").addEventListener("change", (ev) => { showFacts = ev.target.checked; customView(); renderGraph(); });
 renderLegend();
 
 // ---------- sessions ----------

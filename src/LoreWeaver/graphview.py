@@ -32,7 +32,7 @@ LOC_CY = 45                       # centre of the location picture inside its ce
 PERSON_R = 24
 PERSON_DX, PERSON_DY0, PERSON_DY1 = 104, 120, 205
 ITEM = 22
-QUEST_W, QUEST_H, QUEST_GAP = 190, 64, 130
+QUEST_W, QUEST_H, QUEST_GAP = 190, 84, 130
 FACT_W, FACT_H, FACT_COLS = 160, 44, 6
 FACT_GAP_X, FACT_GAP_Y = 170, 56
 
@@ -133,9 +133,13 @@ def graph_view(g: nx.MultiDiGraph, scene_of: Callable[[str], str | None] | None 
         data = g.nodes[quest]
         stages = data.get("stages", [])
         stage = data.get("stage", "")
-        add(quest, "quest", quest_x + QUEST_W / 2, MARGIN + 36 + i * QUEST_GAP, QUEST_W, QUEST_H,
+        needs = [t for _, t, k in g.out_edges(quest, keys=True) if k == E.REQUIRES.value]
+        giver = next((s for s, _, k in g.in_edges(quest, keys=True) if k == E.GIVES.value), None)
+        after = [t for _, t, k in g.out_edges(quest, keys=True) if k == E.PREREQ.value]
+        add(quest, "quest", quest_x + QUEST_W / 2, MARGIN + 46 + i * QUEST_GAP, QUEST_W, QUEST_H,
             label=data.get("name", quest), stage=stage, stages=stages,
-            progress=stages.index(stage) if stage in stages else 0)
+            progress=stages.index(stage) if stage in stages else 0,
+            requires=needs, giver=giver, after=after)
 
     valid_facts = [f for f in fact_ids if fact_valid(g, f)]
     for i, fact in enumerate(fact_ids):

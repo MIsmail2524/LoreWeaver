@@ -121,3 +121,11 @@ def test_lit_lighthouse_uses_its_own_picture() -> None:
     view = graph_view(g, lambda loc: "lighthouse_lit" if loc == "lighthouse" else loc)
     node = next(n for n in view["nodes"] if n["id"] == "lighthouse")
     assert node["art"] == "locations/lighthouse_lit.svg"
+
+
+def test_quest_nodes_list_what_they_need_and_who_gives_them() -> None:
+    g, _ = load_world(WORLDS[0])
+    quest = next(n for n in graph_view(g)["nodes"] if n["id"] == "q1")
+    assert quest["giver"] == "mara" and "lantern_lens" in quest["requires"] and quest["after"] == []
+    later = next(n for n in graph_view(g)["nodes"] if n["id"] == "q2")
+    assert later["after"] == ["q1"]
