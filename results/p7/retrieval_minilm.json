@@ -1,0 +1,21 @@
+{
+  "events": 60,
+  "queries": 40,
+  "top_k": 3,
+  "old_queries": 31,
+  "recall": {
+    "pinned": 0.225,
+    "embedding": 0.775,
+    "both": 1.0
+  },
+  "recall_on_old_events": {
+    "pinned": 0.0,
+    "embedding": 1.0,
+    "both": 1.0
+  },
+  "items_retrieved_per_turn": {
+    "pinned": 10,
+    "embedding": 3,
+    "both": 13
+  }
+}

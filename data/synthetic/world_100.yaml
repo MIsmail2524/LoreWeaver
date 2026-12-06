@@ -1,0 +1,5484 @@
+reveal_threshold: 0.7
+locations:
+- id: place000
+  name: Place000
+- id: place001
+  name: Place001
+- id: place002
+  name: Place002
+- id: place003
+  name: Place003
+- id: place004
+  name: Place004
+- id: place005
+  name: Place005
+- id: place006
+  name: Place006
+- id: place007
+  name: Place007
+- id: place008
+  name: Place008
+- id: place009
+  name: Place009
+- id: place010
+  name: Place010
+- id: place011
+  name: Place011
+- id: place012
+  name: Place012
+- id: place013
+  name: Place013
+- id: place014
+  name: Place014
+- id: place015
+  name: Place015
+- id: place016
+  name: Place016
+- id: place017
+  name: Place017
+- id: place018
+  name: Place018
+- id: place019
+  name: Place019
+- id: place020
+  name: Place020
+- id: place021
+  name: Place021
+- id: place022
+  name: Place022
+- id: place023
+  name: Place023
+- id: place024
+  name: Place024
+npcs:
+- id: npc0000
+  name: Npc0000
+  role: villager
+  location: place012
+  persona: Villager npc0000, plain-spoken.
+- id: npc0001
+  name: Npc0001
+  role: villager
+  location: place024
+  persona: Villager npc0001, plain-spoken.
+- id: npc0002
+  name: Npc0002
+  role: villager
+  location: place013
+  persona: Villager npc0002, plain-spoken.
+- id: npc0003
+  name: Npc0003
+  role: villager
+  location: place001
+  persona: Villager npc0003, plain-spoken.
+- id: npc0004
+  name: Npc0004
+  role: villager
+  location: place008
+  persona: Villager npc0004, plain-spoken.
+- id: npc0005
+  name: Npc0005
+  role: villager
+  location: place016
+  persona: Villager npc0005, plain-spoken.
+- id: npc0006
+  name: Npc0006
+  role: villager
+  location: place015
+  persona: Villager npc0006, plain-spoken.
+- id: npc0007
+  name: Npc0007
+  role: villager
+  location: place012
+  persona: Villager npc0007, plain-spoken.
+- id: npc0008
+  name: Npc0008
+  role: villager
+  location: place009
+  persona: Villager npc0008, plain-spoken.
+- id: npc0009
+  name: Npc0009
+  role: villager
+  location: place015
+  persona: Villager npc0009, plain-spoken.
+- id: npc0010
+  name: Npc0010
+  role: villager
+  location: place011
+  persona: Villager npc0010, plain-spoken.
+- id: npc0011
+  name: Npc0011
+  role: villager
+  location: place018
+  persona: Villager npc0011, plain-spoken.
+- id: npc0012
+  name: Npc0012
+  role: villager
+  location: place006
+  persona: Villager npc0012, plain-spoken.
+- id: npc0013
+  name: Npc0013
+  role: villager
+  location: place016
+  persona: Villager npc0013, plain-spoken.
+- id: npc0014
+  name: Npc0014
+  role: villager
+  location: place004
+  persona: Villager npc0014, plain-spoken.
+- id: npc0015
+  name: Npc0015
+  role: villager
+  location: place009
+  persona: Villager npc0015, plain-spoken.
+- id: npc0016
+  name: Npc0016
+  role: villager
+  location: place004
+  persona: Villager npc0016, plain-spoken.
+- id: npc0017
+  name: Npc0017
+  role: villager
+  location: place024
+  persona: Villager npc0017, plain-spoken.
+- id: npc0018
+  name: Npc0018
+  role: villager
+  location: place003
+  persona: Villager npc0018, plain-spoken.
+- id: npc0019
+  name: Npc0019
+  role: villager
+  location: place019
+  persona: Villager npc0019, plain-spoken.
+- id: npc0020
+  name: Npc0020
+  role: villager
+  location: place008
+  persona: Villager npc0020, plain-spoken.
+- id: npc0021
+  name: Npc0021
+  role: villager
+  location: place017
+  persona: Villager npc0021, plain-spoken.
+- id: npc0022
+  name: Npc0022
+  role: villager
+  location: place022
+  persona: Villager npc0022, plain-spoken.
+- id: npc0023
+  name: Npc0023
+  role: villager
+  location: place019
+  persona: Villager npc0023, plain-spoken.
+- id: npc0024
+  name: Npc0024
+  role: villager
+  location: place004
+  persona: Villager npc0024, plain-spoken.
+- id: npc0025
+  name: Npc0025
+  role: villager
+  location: place009
+  persona: Villager npc0025, plain-spoken.
+- id: npc0026
+  name: Npc0026
+  role: villager
+  location: place003
+  persona: Villager npc0026, plain-spoken.
+- id: npc0027
+  name: Npc0027
+  role: villager
+  location: place023
+  persona: Villager npc0027, plain-spoken.
+- id: npc0028
+  name: Npc0028
+  role: villager
+  location: place002
+  persona: Villager npc0028, plain-spoken.
+- id: npc0029
+  name: Npc0029
+  role: villager
+  location: place021
+  persona: Villager npc0029, plain-spoken.
+- id: npc0030
+  name: Npc0030
+  role: villager
+  location: place010
+  persona: Villager npc0030, plain-spoken.
+- id: npc0031
+  name: Npc0031
+  role: villager
+  location: place015
+  persona: Villager npc0031, plain-spoken.
+- id: npc0032
+  name: Npc0032
+  role: villager
+  location: place017
+  persona: Villager npc0032, plain-spoken.
+- id: npc0033
+  name: Npc0033
+  role: villager
+  location: place003
+  persona: Villager npc0033, plain-spoken.
+- id: npc0034
+  name: Npc0034
+  role: villager
+  location: place011
+  persona: Villager npc0034, plain-spoken.
+- id: npc0035
+  name: Npc0035
+  role: villager
+  location: place013
+  persona: Villager npc0035, plain-spoken.
+- id: npc0036
+  name: Npc0036
+  role: villager
+  location: place010
+  persona: Villager npc0036, plain-spoken.
+- id: npc0037
+  name: Npc0037
+  role: villager
+  location: place019
+  persona: Villager npc0037, plain-spoken.
+- id: npc0038
+  name: Npc0038
+  role: villager
+  location: place020
+  persona: Villager npc0038, plain-spoken.
+- id: npc0039
+  name: Npc0039
+  role: villager
+  location: place006
+  persona: Villager npc0039, plain-spoken.
+- id: npc0040
+  name: Npc0040
+  role: villager
+  location: place017
+  persona: Villager npc0040, plain-spoken.
+- id: npc0041
+  name: Npc0041
+  role: villager
+  location: place015
+  persona: Villager npc0041, plain-spoken.
+- id: npc0042
+  name: Npc0042
+  role: villager
+  location: place014
+  persona: Villager npc0042, plain-spoken.
+- id: npc0043
+  name: Npc0043
+  role: villager
+  location: place016
+  persona: Villager npc0043, plain-spoken.
+- id: npc0044
+  name: Npc0044
+  role: villager
+  location: place008
+  persona: Villager npc0044, plain-spoken.
+- id: npc0045
+  name: Npc0045
+  role: villager
+  location: place001
+  persona: Villager npc0045, plain-spoken.
+- id: npc0046
+  name: Npc0046
+  role: villager
+  location: place017
+  persona: Villager npc0046, plain-spoken.
+- id: npc0047
+  name: Npc0047
+  role: villager
+  location: place000
+  persona: Villager npc0047, plain-spoken.
+- id: npc0048
+  name: Npc0048
+  role: villager
+  location: place002
+  persona: Villager npc0048, plain-spoken.
+- id: npc0049
+  name: Npc0049
+  role: villager
+  location: place023
+  persona: Villager npc0049, plain-spoken.
+- id: npc0050
+  name: Npc0050
+  role: villager
+  location: place012
+  persona: Villager npc0050, plain-spoken.
+- id: npc0051
+  name: Npc0051
+  role: villager
+  location: place022
+  persona: Villager npc0051, plain-spoken.
+- id: npc0052
+  name: Npc0052
+  role: villager
+  location: place021
+  persona: Villager npc0052, plain-spoken.
+- id: npc0053
+  name: Npc0053
+  role: villager
+  location: place020
+  persona: Villager npc0053, plain-spoken.
+- id: npc0054
+  name: Npc0054
+  role: villager
+  location: place000
+  persona: Villager npc0054, plain-spoken.
+- id: npc0055
+  name: Npc0055
+  role: villager
+  location: place019
+  persona: Villager npc0055, plain-spoken.
+- id: npc0056
+  name: Npc0056
+  role: villager
+  location: place015
+  persona: Villager npc0056, plain-spoken.
+- id: npc0057
+  name: Npc0057
+  role: villager
+  location: place010
+  persona: Villager npc0057, plain-spoken.
+- id: npc0058
+  name: Npc0058
+  role: villager
+  location: place007
+  persona: Villager npc0058, plain-spoken.
+- id: npc0059
+  name: Npc0059
+  role: villager
+  location: place023
+  persona: Villager npc0059, plain-spoken.
+- id: npc0060
+  name: Npc0060
+  role: villager
+  location: place010
+  persona: Villager npc0060, plain-spoken.
+- id: npc0061
+  name: Npc0061
+  role: villager
+  location: place022
+  persona: Villager npc0061, plain-spoken.
+- id: npc0062
+  name: Npc0062
+  role: villager
+  location: place002
+  persona: Villager npc0062, plain-spoken.
+- id: npc0063
+  name: Npc0063
+  role: villager
+  location: place006
+  persona: Villager npc0063, plain-spoken.
+- id: npc0064
+  name: Npc0064
+  role: villager
+  location: place018
+  persona: Villager npc0064, plain-spoken.
+- id: npc0065
+  name: Npc0065
+  role: villager
+  location: place007
+  persona: Villager npc0065, plain-spoken.
+- id: npc0066
+  name: Npc0066
+  role: villager
+  location: place007
+  persona: Villager npc0066, plain-spoken.
+- id: npc0067
+  name: Npc0067
+  role: villager
+  location: place004
+  persona: Villager npc0067, plain-spoken.
+- id: npc0068
+  name: Npc0068
+  role: villager
+  location: place017
+  persona: Villager npc0068, plain-spoken.
+- id: npc0069
+  name: Npc0069
+  role: villager
+  location: place014
+  persona: Villager npc0069, plain-spoken.
+- id: npc0070
+  name: Npc0070
+  role: villager
+  location: place002
+  persona: Villager npc0070, plain-spoken.
+- id: npc0071
+  name: Npc0071
+  role: villager
+  location: place002
+  persona: Villager npc0071, plain-spoken.
+- id: npc0072
+  name: Npc0072
+  role: villager
+  location: place010
+  persona: Villager npc0072, plain-spoken.
+- id: npc0073
+  name: Npc0073
+  role: villager
+  location: place016
+  persona: Villager npc0073, plain-spoken.
+- id: npc0074
+  name: Npc0074
+  role: villager
+  location: place015
+  persona: Villager npc0074, plain-spoken.
+- id: npc0075
+  name: Npc0075
+  role: villager
+  location: place003
+  persona: Villager npc0075, plain-spoken.
+- id: npc0076
+  name: Npc0076
+  role: villager
+  location: place009
+  persona: Villager npc0076, plain-spoken.
+- id: npc0077
+  name: Npc0077
+  role: villager
+  location: place017
+  persona: Villager npc0077, plain-spoken.
+- id: npc0078
+  name: Npc0078
+  role: villager
+  location: place009
+  persona: Villager npc0078, plain-spoken.
+- id: npc0079
+  name: Npc0079
+  role: villager
+  location: place022
+  persona: Villager npc0079, plain-spoken.
+- id: npc0080
+  name: Npc0080
+  role: villager
+  location: place003
+  persona: Villager npc0080, plain-spoken.
+- id: npc0081
+  name: Npc0081
+  role: villager
+  location: place017
+  persona: Villager npc0081, plain-spoken.
+- id: npc0082
+  name: Npc0082
+  role: villager
+  location: place010
+  persona: Villager npc0082, plain-spoken.
+- id: npc0083
+  name: Npc0083
+  role: villager
+  location: place017
+  persona: Villager npc0083, plain-spoken.
+- id: npc0084
+  name: Npc0084
+  role: villager
+  location: place006
+  persona: Villager npc0084, plain-spoken.
+- id: npc0085
+  name: Npc0085
+  role: villager
+  location: place019
+  persona: Villager npc0085, plain-spoken.
+- id: npc0086
+  name: Npc0086
+  role: villager
+  location: place017
+  persona: Villager npc0086, plain-spoken.
+- id: npc0087
+  name: Npc0087
+  role: villager
+  location: place018
+  persona: Villager npc0087, plain-spoken.
+- id: npc0088
+  name: Npc0088
+  role: villager
+  location: place009
+  persona: Villager npc0088, plain-spoken.
+- id: npc0089
+  name: Npc0089
+  role: villager
+  location: place014
+  persona: Villager npc0089, plain-spoken.
+- id: npc0090
+  name: Npc0090
+  role: villager
+  location: place002
+  persona: Villager npc0090, plain-spoken.
+- id: npc0091
+  name: Npc0091
+  role: villager
+  location: place019
+  persona: Villager npc0091, plain-spoken.
+- id: npc0092
+  name: Npc0092
+  role: villager
+  location: place012
+  persona: Villager npc0092, plain-spoken.
+- id: npc0093
+  name: Npc0093
+  role: villager
+  location: place010
+  persona: Villager npc0093, plain-spoken.
+- id: npc0094
+  name: Npc0094
+  role: villager
+  location: place018
+  persona: Villager npc0094, plain-spoken.
+- id: npc0095
+  name: Npc0095
+  role: villager
+  location: place007
+  persona: Villager npc0095, plain-spoken.
+- id: npc0096
+  name: Npc0096
+  role: villager
+  location: place009
+  persona: Villager npc0096, plain-spoken.
+- id: npc0097
+  name: Npc0097
+  role: villager
+  location: place005
+  persona: Villager npc0097, plain-spoken.
+- id: npc0098
+  name: Npc0098
+  role: villager
+  location: place006
+  persona: Villager npc0098, plain-spoken.
+- id: npc0099
+  name: Npc0099
+  role: villager
+  location: place005
+  persona: Villager npc0099, plain-spoken.
+items:
+- id: item00000
+  name: Item 0
+  aliases: []
+  holder: npc0004
+- id: item00001
+  name: Item 1
+  aliases: []
+  location: place019
+- id: item00002
+  name: Item 2
+  aliases: []
+  holder: npc0084
+- id: item00003
+  name: Item 3
+  aliases: []
+  location: place008
+- id: item00004
+  name: Item 4
+  aliases: []
+  holder: npc0060
+- id: item00005
+  name: Item 5
+  aliases: []
+  location: place002
+- id: item00006
+  name: Item 6
+  aliases: []
+  holder: npc0011
+- id: item00007
+  name: Item 7
+  aliases: []
+  location: place021
+- id: item00008
+  name: Item 8
+  aliases: []
+  holder: npc0096
+- id: item00009
+  name: Item 9
+  aliases: []
+  location: place004
+- id: item00010
+  name: Item 10
+  aliases: []
+  holder: npc0019
+- id: item00011
+  name: Item 11
+  aliases: []
+  location: place001
+- id: item00012
+  name: Item 12
+  aliases: []
+  holder: npc0010
+- id: item00013
+  name: Item 13
+  aliases: []
+  location: place022
+- id: item00014
+  name: Item 14
+  aliases: []
+  holder: npc0069
+- id: item00015
+  name: Item 15
+  aliases: []
+  location: place021
+- id: item00016
+  name: Item 16
+  aliases: []
+  holder: npc0050
+- id: item00017
+  name: Item 17
+  aliases: []
+  location: place022
+- id: item00018
+  name: Item 18
+  aliases: []
+  holder: npc0067
+- id: item00019
+  name: Item 19
+  aliases: []
+  location: place008
+- id: item00020
+  name: Item 20
+  aliases: []
+  holder: npc0066
+- id: item00021
+  name: Item 21
+  aliases: []
+  location: place007
+- id: item00022
+  name: Item 22
+  aliases: []
+  holder: npc0027
+- id: item00023
+  name: Item 23
+  aliases: []
+  location: place021
+- id: item00024
+  name: Item 24
+  aliases: []
+  holder: npc0075
+- id: item00025
+  name: Item 25
+  aliases: []
+  location: place013
+- id: item00026
+  name: Item 26
+  aliases: []
+  holder: npc0074
+- id: item00027
+  name: Item 27
+  aliases: []
+  location: place008
+- id: item00028
+  name: Item 28
+  aliases: []
+  holder: npc0057
+- id: item00029
+  name: Item 29
+  aliases: []
+  location: place015
+- id: item00030
+  name: Item 30
+  aliases: []
+  holder: npc0084
+- id: item00031
+  name: Item 31
+  aliases: []
+  location: place020
+- id: item00032
+  name: Item 32
+  aliases: []
+  holder: npc0089
+- id: item00033
+  name: Item 33
+  aliases: []
+  location: place011
+- id: item00034
+  name: Item 34
+  aliases: []
+  holder: npc0010
+- id: item00035
+  name: Item 35
+  aliases: []
+  location: place010
+- id: item00036
+  name: Item 36
+  aliases: []
+  holder: npc0078
+- id: item00037
+  name: Item 37
+  aliases: []
+  location: place003
+- id: item00038
+  name: Item 38
+  aliases: []
+  holder: npc0062
+- id: item00039
+  name: Item 39
+  aliases: []
+  location: place018
+- id: item00040
+  name: Item 40
+  aliases: []
+  holder: npc0080
+- id: item00041
+  name: Item 41
+  aliases: []
+  location: place010
+- id: item00042
+  name: Item 42
+  aliases: []
+  holder: npc0024
+- id: item00043
+  name: Item 43
+  aliases: []
+  location: place007
+- id: item00044
+  name: Item 44
+  aliases: []
+  holder: npc0002
+- id: item00045
+  name: Item 45
+  aliases: []
+  location: place023
+- id: item00046
+  name: Item 46
+  aliases: []
+  holder: npc0034
+- id: item00047
+  name: Item 47
+  aliases: []
+  location: place003
+- id: item00048
+  name: Item 48
+  aliases: []
+  holder: npc0090
+- id: item00049
+  name: Item 49
+  aliases: []
+  location: place007
+- id: item00050
+  name: Item 50
+  aliases: []
+  holder: npc0047
+- id: item00051
+  name: Item 51
+  aliases: []
+  location: place005
+- id: item00052
+  name: Item 52
+  aliases: []
+  holder: npc0042
+- id: item00053
+  name: Item 53
+  aliases: []
+  location: place013
+- id: item00054
+  name: Item 54
+  aliases: []
+  holder: npc0007
+- id: item00055
+  name: Item 55
+  aliases: []
+  location: place003
+- id: item00056
+  name: Item 56
+  aliases: []
+  holder: npc0018
+- id: item00057
+  name: Item 57
+  aliases: []
+  location: place022
+- id: item00058
+  name: Item 58
+  aliases: []
+  holder: npc0028
+- id: item00059
+  name: Item 59
+  aliases: []
+  location: place001
+- id: item00060
+  name: Item 60
+  aliases: []
+  holder: npc0073
+- id: item00061
+  name: Item 61
+  aliases: []
+  location: place020
+- id: item00062
+  name: Item 62
+  aliases: []
+  holder: npc0068
+- id: item00063
+  name: Item 63
+  aliases: []
+  location: place019
+- id: item00064
+  name: Item 64
+  aliases: []
+  holder: npc0087
+- id: item00065
+  name: Item 65
+  aliases: []
+  location: place002
+- id: item00066
+  name: Item 66
+  aliases: []
+  holder: npc0003
+- id: item00067
+  name: Item 67
+  aliases: []
+  location: place003
+- id: item00068
+  name: Item 68
+  aliases: []
+  holder: npc0081
+- id: item00069
+  name: Item 69
+  aliases: []
+  location: place006
+- id: item00070
+  name: Item 70
+  aliases: []
+  holder: npc0077
+- id: item00071
+  name: Item 71
+  aliases: []
+  location: place018
+- id: item00072
+  name: Item 72
+  aliases: []
+  holder: npc0015
+- id: item00073
+  name: Item 73
+  aliases: []
+  location: place012
+- id: item00074
+  name: Item 74
+  aliases: []
+  holder: npc0011
+- id: item00075
+  name: Item 75
+  aliases: []
+  location: place011
+- id: item00076
+  name: Item 76
+  aliases: []
+  holder: npc0014
+- id: item00077
+  name: Item 77
+  aliases: []
+  location: place001
+- id: item00078
+  name: Item 78
+  aliases: []
+  holder: npc0077
+- id: item00079
+  name: Item 79
+  aliases: []
+  location: place000
+- id: item00080
+  name: Item 80
+  aliases: []
+  holder: npc0024
+- id: item00081
+  name: Item 81
+  aliases: []
+  location: place005
+- id: item00082
+  name: Item 82
+  aliases: []
+  holder: npc0091
+- id: item00083
+  name: Item 83
+  aliases: []
+  location: place003
+- id: item00084
+  name: Item 84
+  aliases: []
+  holder: npc0061
+- id: item00085
+  name: Item 85
+  aliases: []
+  location: place006
+- id: item00086
+  name: Item 86
+  aliases: []
+  holder: npc0093
+- id: item00087
+  name: Item 87
+  aliases: []
+  location: place001
+- id: item00088
+  name: Item 88
+  aliases: []
+  holder: npc0086
+- id: item00089
+  name: Item 89
+  aliases: []
+  location: place000
+- id: item00090
+  name: Item 90
+  aliases: []
+  holder: npc0069
+- id: item00091
+  name: Item 91
+  aliases: []
+  location: place013
+- id: item00092
+  name: Item 92
+  aliases: []
+  holder: npc0079
+- id: item00093
+  name: Item 93
+  aliases: []
+  location: place003
+- id: item00094
+  name: Item 94
+  aliases: []
+  holder: npc0033
+- id: item00095
+  name: Item 95
+  aliases: []
+  location: place002
+- id: item00096
+  name: Item 96
+  aliases: []
+  holder: npc0028
+- id: item00097
+  name: Item 97
+  aliases: []
+  location: place002
+- id: item00098
+  name: Item 98
+  aliases: []
+  holder: npc0082
+- id: item00099
+  name: Item 99
+  aliases: []
+  location: place009
+- id: item00100
+  name: Item 100
+  aliases: []
+  holder: npc0044
+- id: item00101
+  name: Item 101
+  aliases: []
+  location: place013
+- id: item00102
+  name: Item 102
+  aliases: []
+  holder: npc0023
+- id: item00103
+  name: Item 103
+  aliases: []
+  location: place001
+- id: item00104
+  name: Item 104
+  aliases: []
+  holder: npc0064
+- id: item00105
+  name: Item 105
+  aliases: []
+  location: place014
+- id: item00106
+  name: Item 106
+  aliases: []
+  holder: npc0005
+- id: item00107
+  name: Item 107
+  aliases: []
+  location: place019
+- id: item00108
+  name: Item 108
+  aliases: []
+  holder: npc0012
+- id: item00109
+  name: Item 109
+  aliases: []
+  location: place022
+- id: item00110
+  name: Item 110
+  aliases: []
+  holder: npc0050
+- id: item00111
+  name: Item 111
+  aliases: []
+  location: place006
+- id: item00112
+  name: Item 112
+  aliases: []
+  holder: npc0033
+- id: item00113
+  name: Item 113
+  aliases: []
+  location: place011
+- id: item00114
+  name: Item 114
+  aliases: []
+  holder: npc0093
+- id: item00115
+  name: Item 115
+  aliases: []
+  location: place015
+- id: item00116
+  name: Item 116
+  aliases: []
+  holder: npc0072
+- id: item00117
+  name: Item 117
+  aliases: []
+  location: place005
+- id: item00118
+  name: Item 118
+  aliases: []
+  holder: npc0089
+- id: item00119
+  name: Item 119
+  aliases: []
+  location: place021
+- id: item00120
+  name: Item 120
+  aliases: []
+  holder: npc0026
+- id: item00121
+  name: Item 121
+  aliases: []
+  location: place024
+- id: item00122
+  name: Item 122
+  aliases: []
+  holder: npc0007
+- id: item00123
+  name: Item 123
+  aliases: []
+  location: place021
+- id: item00124
+  name: Item 124
+  aliases: []
+  holder: npc0020
+- id: item00125
+  name: Item 125
+  aliases: []
+  location: place005
+- id: item00126
+  name: Item 126
+  aliases: []
+  holder: npc0043
+- id: item00127
+  name: Item 127
+  aliases: []
+  location: place016
+- id: item00128
+  name: Item 128
+  aliases: []
+  holder: npc0032
+- id: item00129
+  name: Item 129
+  aliases: []
+  location: place003
+- id: item00130
+  name: Item 130
+  aliases: []
+  holder: npc0076
+- id: item00131
+  name: Item 131
+  aliases: []
+  location: place014
+- id: item00132
+  name: Item 132
+  aliases: []
+  holder: npc0085
+- id: item00133
+  name: Item 133
+  aliases: []
+  location: place005
+- id: item00134
+  name: Item 134
+  aliases: []
+  holder: npc0001
+- id: item00135
+  name: Item 135
+  aliases: []
+  location: place015
+- id: item00136
+  name: Item 136
+  aliases: []
+  holder: npc0087
+- id: item00137
+  name: Item 137
+  aliases: []
+  location: place013
+- id: item00138
+  name: Item 138
+  aliases: []
+  holder: npc0072
+- id: item00139
+  name: Item 139
+  aliases: []
+  location: place016
+- id: item00140
+  name: Item 140
+  aliases: []
+  holder: npc0039
+- id: item00141
+  name: Item 141
+  aliases: []
+  location: place020
+- id: item00142
+  name: Item 142
+  aliases: []
+  holder: npc0045
+- id: item00143
+  name: Item 143
+  aliases: []
+  location: place012
+- id: item00144
+  name: Item 144
+  aliases: []
+  holder: npc0084
+- id: item00145
+  name: Item 145
+  aliases: []
+  location: place008
+- id: item00146
+  name: Item 146
+  aliases: []
+  holder: npc0019
+- id: item00147
+  name: Item 147
+  aliases: []
+  location: place017
+- id: item00148
+  name: Item 148
+  aliases: []
+  holder: npc0088
+- id: item00149
+  name: Item 149
+  aliases: []
+  location: place000
+- id: item00150
+  name: Item 150
+  aliases: []
+  holder: npc0058
+- id: item00151
+  name: Item 151
+  aliases: []
+  location: place023
+- id: item00152
+  name: Item 152
+  aliases: []
+  holder: npc0010
+- id: item00153
+  name: Item 153
+  aliases: []
+  location: place010
+- id: item00154
+  name: Item 154
+  aliases: []
+  holder: npc0094
+- id: item00155
+  name: Item 155
+  aliases: []
+  location: place001
+- id: item00156
+  name: Item 156
+  aliases: []
+  holder: npc0069
+- id: item00157
+  name: Item 157
+  aliases: []
+  location: place008
+- id: item00158
+  name: Item 158
+  aliases: []
+  holder: npc0017
+- id: item00159
+  name: Item 159
+  aliases: []
+  location: place007
+- id: item00160
+  name: Item 160
+  aliases: []
+  holder: npc0097
+- id: item00161
+  name: Item 161
+  aliases: []
+  location: place015
+- id: item00162
+  name: Item 162
+  aliases: []
+  holder: npc0045
+- id: item00163
+  name: Item 163
+  aliases: []
+  location: place019
+- id: item00164
+  name: Item 164
+  aliases: []
+  holder: npc0036
+- id: item00165
+  name: Item 165
+  aliases: []
+  location: place021
+- id: item00166
+  name: Item 166
+  aliases: []
+  holder: npc0045
+- id: item00167
+  name: Item 167
+  aliases: []
+  location: place018
+- id: item00168
+  name: Item 168
+  aliases: []
+  holder: npc0081
+- id: item00169
+  name: Item 169
+  aliases: []
+  location: place019
+- id: item00170
+  name: Item 170
+  aliases: []
+  holder: npc0016
+- id: item00171
+  name: Item 171
+  aliases: []
+  location: place022
+- id: item00172
+  name: Item 172
+  aliases: []
+  holder: npc0039
+- id: item00173
+  name: Item 173
+  aliases: []
+  location: place012
+- id: item00174
+  name: Item 174
+  aliases: []
+  holder: npc0095
+- id: item00175
+  name: Item 175
+  aliases: []
+  location: place013
+- id: item00176
+  name: Item 176
+  aliases: []
+  holder: npc0083
+- id: item00177
+  name: Item 177
+  aliases: []
+  location: place002
+- id: item00178
+  name: Item 178
+  aliases: []
+  holder: npc0000
+- id: item00179
+  name: Item 179
+  aliases: []
+  location: place019
+- id: item00180
+  name: Item 180
+  aliases: []
+  holder: npc0024
+- id: item00181
+  name: Item 181
+  aliases: []
+  location: place022
+- id: item00182
+  name: Item 182
+  aliases: []
+  holder: npc0042
+- id: item00183
+  name: Item 183
+  aliases: []
+  location: place005
+- id: item00184
+  name: Item 184
+  aliases: []
+  holder: npc0030
+- id: item00185
+  name: Item 185
+  aliases: []
+  location: place007
+- id: item00186
+  name: Item 186
+  aliases: []
+  holder: npc0081
+- id: item00187
+  name: Item 187
+  aliases: []
+  location: place014
+- id: item00188
+  name: Item 188
+  aliases: []
+  holder: npc0048
+- id: item00189
+  name: Item 189
+  aliases: []
+  location: place022
+- id: item00190
+  name: Item 190
+  aliases: []
+  holder: npc0086
+- id: item00191
+  name: Item 191
+  aliases: []
+  location: place018
+- id: item00192
+  name: Item 192
+  aliases: []
+  holder: npc0053
+- id: item00193
+  name: Item 193
+  aliases: []
+  location: place001
+- id: item00194
+  name: Item 194
+  aliases: []
+  holder: npc0051
+- id: item00195
+  name: Item 195
+  aliases: []
+  location: place022
+- id: item00196
+  name: Item 196
+  aliases: []
+  holder: npc0072
+- id: item00197
+  name: Item 197
+  aliases: []
+  location: place013
+- id: item00198
+  name: Item 198
+  aliases: []
+  holder: npc0098
+- id: item00199
+  name: Item 199
+  aliases: []
+  location: place021
+trust:
+- from: npc0000
+  to: player
+  value: 0.5
+- from: npc0001
+  to: player
+  value: 0.5
+- from: npc0002
+  to: player
+  value: 0.5
+- from: npc0003
+  to: player
+  value: 0.5
+- from: npc0004
+  to: player
+  value: 0.5
+- from: npc0005
+  to: player
+  value: 0.5
+- from: npc0006
+  to: player
+  value: 0.5
+- from: npc0007
+  to: player
+  value: 0.5
+- from: npc0008
+  to: player
+  value: 0.5
+- from: npc0009
+  to: player
+  value: 0.5
+- from: npc0010
+  to: player
+  value: 0.5
+- from: npc0011
+  to: player
+  value: 0.5
+- from: npc0012
+  to: player
+  value: 0.5
+- from: npc0013
+  to: player
+  value: 0.5
+- from: npc0014
+  to: player
+  value: 0.5
+- from: npc0015
+  to: player
+  value: 0.5
+- from: npc0016
+  to: player
+  value: 0.5
+- from: npc0017
+  to: player
+  value: 0.5
+- from: npc0018
+  to: player
+  value: 0.5
+- from: npc0019
+  to: player
+  value: 0.5
+- from: npc0020
+  to: player
+  value: 0.5
+- from: npc0021
+  to: player
+  value: 0.5
+- from: npc0022
+  to: player
+  value: 0.5
+- from: npc0023
+  to: player
+  value: 0.5
+- from: npc0024
+  to: player
+  value: 0.5
+- from: npc0025
+  to: player
+  value: 0.5
+- from: npc0026
+  to: player
+  value: 0.5
+- from: npc0027
+  to: player
+  value: 0.5
+- from: npc0028
+  to: player
+  value: 0.5
+- from: npc0029
+  to: player
+  value: 0.5
+- from: npc0030
+  to: player
+  value: 0.5
+- from: npc0031
+  to: player
+  value: 0.5
+- from: npc0032
+  to: player
+  value: 0.5
+- from: npc0033
+  to: player
+  value: 0.5
+- from: npc0034
+  to: player
+  value: 0.5
+- from: npc0035
+  to: player
+  value: 0.5
+- from: npc0036
+  to: player
+  value: 0.5
+- from: npc0037
+  to: player
+  value: 0.5
+- from: npc0038
+  to: player
+  value: 0.5
+- from: npc0039
+  to: player
+  value: 0.5
+- from: npc0040
+  to: player
+  value: 0.5
+- from: npc0041
+  to: player
+  value: 0.5
+- from: npc0042
+  to: player
+  value: 0.5
+- from: npc0043
+  to: player
+  value: 0.5
+- from: npc0044
+  to: player
+  value: 0.5
+- from: npc0045
+  to: player
+  value: 0.5
+- from: npc0046
+  to: player
+  value: 0.5
+- from: npc0047
+  to: player
+  value: 0.5
+- from: npc0048
+  to: player
+  value: 0.5
+- from: npc0049
+  to: player
+  value: 0.5
+- from: npc0050
+  to: player
+  value: 0.5
+- from: npc0051
+  to: player
+  value: 0.5
+- from: npc0052
+  to: player
+  value: 0.5
+- from: npc0053
+  to: player
+  value: 0.5
+- from: npc0054
+  to: player
+  value: 0.5
+- from: npc0055
+  to: player
+  value: 0.5
+- from: npc0056
+  to: player
+  value: 0.5
+- from: npc0057
+  to: player
+  value: 0.5
+- from: npc0058
+  to: player
+  value: 0.5
+- from: npc0059
+  to: player
+  value: 0.5
+- from: npc0060
+  to: player
+  value: 0.5
+- from: npc0061
+  to: player
+  value: 0.5
+- from: npc0062
+  to: player
+  value: 0.5
+- from: npc0063
+  to: player
+  value: 0.5
+- from: npc0064
+  to: player
+  value: 0.5
+- from: npc0065
+  to: player
+  value: 0.5
+- from: npc0066
+  to: player
+  value: 0.5
+- from: npc0067
+  to: player
+  value: 0.5
+- from: npc0068
+  to: player
+  value: 0.5
+- from: npc0069
+  to: player
+  value: 0.5
+- from: npc0070
+  to: player
+  value: 0.5
+- from: npc0071
+  to: player
+  value: 0.5
+- from: npc0072
+  to: player
+  value: 0.5
+- from: npc0073
+  to: player
+  value: 0.5
+- from: npc0074
+  to: player
+  value: 0.5
+- from: npc0075
+  to: player
+  value: 0.5
+- from: npc0076
+  to: player
+  value: 0.5
+- from: npc0077
+  to: player
+  value: 0.5
+- from: npc0078
+  to: player
+  value: 0.5
+- from: npc0079
+  to: player
+  value: 0.5
+- from: npc0080
+  to: player
+  value: 0.5
+- from: npc0081
+  to: player
+  value: 0.5
+- from: npc0082
+  to: player
+  value: 0.5
+- from: npc0083
+  to: player
+  value: 0.5
+- from: npc0084
+  to: player
+  value: 0.5
+- from: npc0085
+  to: player
+  value: 0.5
+- from: npc0086
+  to: player
+  value: 0.5
+- from: npc0087
+  to: player
+  value: 0.5
+- from: npc0088
+  to: player
+  value: 0.5
+- from: npc0089
+  to: player
+  value: 0.5
+- from: npc0090
+  to: player
+  value: 0.5
+- from: npc0091
+  to: player
+  value: 0.5
+- from: npc0092
+  to: player
+  value: 0.5
+- from: npc0093
+  to: player
+  value: 0.5
+- from: npc0094
+  to: player
+  value: 0.5
+- from: npc0095
+  to: player
+  value: 0.5
+- from: npc0096
+  to: player
+  value: 0.5
+- from: npc0097
+  to: player
+  value: 0.5
+- from: npc0098
+  to: player
+  value: 0.5
+- from: npc0099
+  to: player
+  value: 0.5
+- from: npc0000
+  to: npc0091
+  value: 0.5
+- from: npc0000
+  to: npc0006
+  value: 0.5
+- from: npc0000
+  to: npc0022
+  value: 0.5
+- from: npc0001
+  to: npc0058
+  value: 0.5
+- from: npc0001
+  to: npc0009
+  value: 0.5
+- from: npc0001
+  to: npc0034
+  value: 0.5
+- from: npc0002
+  to: npc0090
+  value: 0.5
+- from: npc0002
+  to: npc0021
+  value: 0.5
+- from: npc0002
+  to: npc0058
+  value: 0.5
+- from: npc0003
+  to: npc0068
+  value: 0.5
+- from: npc0003
+  to: npc0063
+  value: 0.5
+- from: npc0003
+  to: npc0072
+  value: 0.5
+- from: npc0004
+  to: npc0078
+  value: 0.5
+- from: npc0004
+  to: npc0097
+  value: 0.5
+- from: npc0004
+  to: npc0000
+  value: 0.5
+- from: npc0005
+  to: npc0004
+  value: 0.5
+- from: npc0005
+  to: npc0064
+  value: 0.5
+- from: npc0005
+  to: npc0042
+  value: 0.5
+- from: npc0006
+  to: npc0040
+  value: 0.5
+- from: npc0006
+  to: npc0060
+  value: 0.5
+- from: npc0006
+  to: npc0007
+  value: 0.5
+- from: npc0007
+  to: npc0054
+  value: 0.5
+- from: npc0007
+  to: npc0025
+  value: 0.5
+- from: npc0007
+  to: npc0071
+  value: 0.5
+- from: npc0008
+  to: npc0082
+  value: 0.5
+- from: npc0008
+  to: npc0011
+  value: 0.5
+- from: npc0008
+  to: npc0093
+  value: 0.5
+- from: npc0009
+  to: npc0017
+  value: 0.5
+- from: npc0009
+  to: npc0001
+  value: 0.5
+- from: npc0009
+  to: npc0052
+  value: 0.5
+- from: npc0010
+  to: npc0087
+  value: 0.5
+- from: npc0010
+  to: npc0054
+  value: 0.5
+- from: npc0010
+  to: npc0041
+  value: 0.5
+- from: npc0011
+  to: npc0000
+  value: 0.5
+- from: npc0011
+  to: npc0028
+  value: 0.5
+- from: npc0011
+  to: npc0001
+  value: 0.5
+- from: npc0012
+  to: npc0092
+  value: 0.5
+- from: npc0012
+  to: npc0097
+  value: 0.5
+- from: npc0012
+  to: npc0000
+  value: 0.5
+- from: npc0013
+  to: npc0087
+  value: 0.5
+- from: npc0013
+  to: npc0068
+  value: 0.5
+- from: npc0013
+  to: npc0079
+  value: 0.5
+- from: npc0014
+  to: npc0012
+  value: 0.5
+- from: npc0014
+  to: npc0025
+  value: 0.5
+- from: npc0014
+  to: npc0016
+  value: 0.5
+- from: npc0015
+  to: npc0078
+  value: 0.5
+- from: npc0015
+  to: npc0084
+  value: 0.5
+- from: npc0015
+  to: npc0026
+  value: 0.5
+- from: npc0016
+  to: npc0039
+  value: 0.5
+- from: npc0016
+  to: npc0036
+  value: 0.5
+- from: npc0016
+  to: npc0089
+  value: 0.5
+- from: npc0017
+  to: npc0024
+  value: 0.5
+- from: npc0017
+  to: npc0012
+  value: 0.5
+- from: npc0017
+  to: npc0061
+  value: 0.5
+- from: npc0018
+  to: npc0051
+  value: 0.5
+- from: npc0018
+  to: npc0081
+  value: 0.5
+- from: npc0018
+  to: npc0010
+  value: 0.5
+- from: npc0019
+  to: npc0002
+  value: 0.5
+- from: npc0019
+  to: npc0036
+  value: 0.5
+- from: npc0019
+  to: npc0058
+  value: 0.5
+- from: npc0020
+  to: npc0014
+  value: 0.5
+- from: npc0020
+  to: npc0033
+  value: 0.5
+- from: npc0020
+  to: npc0017
+  value: 0.5
+- from: npc0021
+  to: npc0084
+  value: 0.5
+- from: npc0021
+  to: npc0067
+  value: 0.5
+- from: npc0021
+  to: npc0083
+  value: 0.5
+- from: npc0022
+  to: npc0045
+  value: 0.5
+- from: npc0022
+  to: npc0014
+  value: 0.5
+- from: npc0022
+  to: npc0019
+  value: 0.5
+- from: npc0023
+  to: npc0036
+  value: 0.5
+- from: npc0023
+  to: npc0002
+  value: 0.5
+- from: npc0023
+  to: npc0005
+  value: 0.5
+- from: npc0024
+  to: npc0005
+  value: 0.5
+- from: npc0024
+  to: npc0027
+  value: 0.5
+- from: npc0024
+  to: npc0088
+  value: 0.5
+- from: npc0025
+  to: npc0034
+  value: 0.5
+- from: npc0025
+  to: npc0072
+  value: 0.5
+- from: npc0025
+  to: npc0041
+  value: 0.5
+- from: npc0026
+  to: npc0047
+  value: 0.5
+- from: npc0026
+  to: npc0073
+  value: 0.5
+- from: npc0026
+  to: npc0005
+  value: 0.5
+- from: npc0027
+  to: npc0096
+  value: 0.5
+- from: npc0027
+  to: npc0090
+  value: 0.5
+- from: npc0027
+  to: npc0078
+  value: 0.5
+- from: npc0028
+  to: npc0084
+  value: 0.5
+- from: npc0028
+  to: npc0064
+  value: 0.5
+- from: npc0028
+  to: npc0092
+  value: 0.5
+- from: npc0029
+  to: npc0083
+  value: 0.5
+- from: npc0029
+  to: npc0059
+  value: 0.5
+- from: npc0029
+  to: npc0082
+  value: 0.5
+- from: npc0030
+  to: npc0056
+  value: 0.5
+- from: npc0030
+  to: npc0048
+  value: 0.5
+- from: npc0030
+  to: npc0069
+  value: 0.5
+- from: npc0031
+  to: npc0022
+  value: 0.5
+- from: npc0031
+  to: npc0026
+  value: 0.5
+- from: npc0031
+  to: npc0049
+  value: 0.5
+- from: npc0032
+  to: npc0076
+  value: 0.5
+- from: npc0032
+  to: npc0038
+  value: 0.5
+- from: npc0032
+  to: npc0001
+  value: 0.5
+- from: npc0033
+  to: npc0017
+  value: 0.5
+- from: npc0033
+  to: npc0019
+  value: 0.5
+- from: npc0033
+  to: npc0035
+  value: 0.5
+- from: npc0034
+  to: npc0043
+  value: 0.5
+- from: npc0034
+  to: npc0044
+  value: 0.5
+- from: npc0034
+  to: npc0048
+  value: 0.5
+- from: npc0035
+  to: npc0092
+  value: 0.5
+- from: npc0035
+  to: npc0011
+  value: 0.5
+- from: npc0035
+  to: npc0044
+  value: 0.5
+- from: npc0036
+  to: npc0080
+  value: 0.5
+- from: npc0036
+  to: npc0004
+  value: 0.5
+- from: npc0036
+  to: npc0005
+  value: 0.5
+- from: npc0037
+  to: npc0034
+  value: 0.5
+- from: npc0037
+  to: npc0020
+  value: 0.5
+- from: npc0037
+  to: npc0019
+  value: 0.5
+- from: npc0038
+  to: npc0075
+  value: 0.5
+- from: npc0038
+  to: npc0037
+  value: 0.5
+- from: npc0038
+  to: npc0047
+  value: 0.5
+- from: npc0039
+  to: npc0051
+  value: 0.5
+- from: npc0039
+  to: npc0071
+  value: 0.5
+- from: npc0039
+  to: npc0016
+  value: 0.5
+- from: npc0040
+  to: npc0037
+  value: 0.5
+- from: npc0040
+  to: npc0014
+  value: 0.5
+- from: npc0040
+  to: npc0062
+  value: 0.5
+- from: npc0041
+  to: npc0094
+  value: 0.5
+- from: npc0041
+  to: npc0030
+  value: 0.5
+- from: npc0041
+  to: npc0006
+  value: 0.5
+- from: npc0042
+  to: npc0039
+  value: 0.5
+- from: npc0042
+  to: npc0022
+  value: 0.5
+- from: npc0042
+  to: npc0067
+  value: 0.5
+- from: npc0043
+  to: npc0094
+  value: 0.5
+- from: npc0043
+  to: npc0009
+  value: 0.5
+- from: npc0043
+  to: npc0038
+  value: 0.5
+- from: npc0044
+  to: npc0052
+  value: 0.5
+- from: npc0044
+  to: npc0042
+  value: 0.5
+- from: npc0044
+  to: npc0038
+  value: 0.5
+- from: npc0045
+  to: npc0054
+  value: 0.5
+- from: npc0045
+  to: npc0013
+  value: 0.5
+- from: npc0045
+  to: npc0012
+  value: 0.5
+- from: npc0046
+  to: npc0072
+  value: 0.5
+- from: npc0046
+  to: npc0062
+  value: 0.5
+- from: npc0046
+  to: npc0061
+  value: 0.5
+- from: npc0047
+  to: npc0043
+  value: 0.5
+- from: npc0047
+  to: npc0015
+  value: 0.5
+- from: npc0047
+  to: npc0062
+  value: 0.5
+- from: npc0048
+  to: npc0014
+  value: 0.5
+- from: npc0048
+  to: npc0090
+  value: 0.5
+- from: npc0048
+  to: npc0064
+  value: 0.5
+- from: npc0049
+  to: npc0055
+  value: 0.5
+- from: npc0049
+  to: npc0004
+  value: 0.5
+- from: npc0049
+  to: npc0038
+  value: 0.5
+- from: npc0050
+  to: npc0042
+  value: 0.5
+- from: npc0050
+  to: npc0095
+  value: 0.5
+- from: npc0050
+  to: npc0088
+  value: 0.5
+- from: npc0051
+  to: npc0019
+  value: 0.5
+- from: npc0051
+  to: npc0021
+  value: 0.5
+- from: npc0051
+  to: npc0081
+  value: 0.5
+- from: npc0052
+  to: npc0073
+  value: 0.5
+- from: npc0052
+  to: npc0048
+  value: 0.5
+- from: npc0052
+  to: npc0082
+  value: 0.5
+- from: npc0053
+  to: npc0011
+  value: 0.5
+- from: npc0053
+  to: npc0008
+  value: 0.5
+- from: npc0053
+  to: npc0010
+  value: 0.5
+- from: npc0054
+  to: npc0025
+  value: 0.5
+- from: npc0054
+  to: npc0096
+  value: 0.5
+- from: npc0054
+  to: npc0028
+  value: 0.5
+- from: npc0055
+  to: npc0007
+  value: 0.5
+- from: npc0055
+  to: npc0049
+  value: 0.5
+- from: npc0055
+  to: npc0001
+  value: 0.5
+- from: npc0056
+  to: npc0012
+  value: 0.5
+- from: npc0056
+  to: npc0050
+  value: 0.5
+- from: npc0056
+  to: npc0072
+  value: 0.5
+- from: npc0057
+  to: npc0067
+  value: 0.5
+- from: npc0057
+  to: npc0037
+  value: 0.5
+- from: npc0057
+  to: npc0058
+  value: 0.5
+- from: npc0058
+  to: npc0063
+  value: 0.5
+- from: npc0058
+  to: npc0075
+  value: 0.5
+- from: npc0058
+  to: npc0092
+  value: 0.5
+- from: npc0059
+  to: npc0087
+  value: 0.5
+- from: npc0059
+  to: npc0027
+  value: 0.5
+- from: npc0059
+  to: npc0054
+  value: 0.5
+- from: npc0060
+  to: npc0010
+  value: 0.5
+- from: npc0060
+  to: npc0047
+  value: 0.5
+- from: npc0060
+  to: npc0028
+  value: 0.5
+- from: npc0061
+  to: npc0033
+  value: 0.5
+- from: npc0061
+  to: npc0075
+  value: 0.5
+- from: npc0061
+  to: npc0021
+  value: 0.5
+- from: npc0062
+  to: npc0055
+  value: 0.5
+- from: npc0062
+  to: npc0024
+  value: 0.5
+- from: npc0062
+  to: npc0045
+  value: 0.5
+- from: npc0063
+  to: npc0014
+  value: 0.5
+- from: npc0063
+  to: npc0008
+  value: 0.5
+- from: npc0063
+  to: npc0090
+  value: 0.5
+- from: npc0064
+  to: npc0003
+  value: 0.5
+- from: npc0064
+  to: npc0068
+  value: 0.5
+- from: npc0064
+  to: npc0057
+  value: 0.5
+- from: npc0065
+  to: npc0097
+  value: 0.5
+- from: npc0065
+  to: npc0087
+  value: 0.5
+- from: npc0065
+  to: npc0025
+  value: 0.5
+- from: npc0066
+  to: npc0015
+  value: 0.5
+- from: npc0066
+  to: npc0063
+  value: 0.5
+- from: npc0066
+  to: npc0050
+  value: 0.5
+- from: npc0067
+  to: npc0032
+  value: 0.5
+- from: npc0067
+  to: npc0026
+  value: 0.5
+- from: npc0067
+  to: npc0083
+  value: 0.5
+- from: npc0068
+  to: npc0005
+  value: 0.5
+- from: npc0068
+  to: npc0027
+  value: 0.5
+- from: npc0068
+  to: npc0080
+  value: 0.5
+- from: npc0069
+  to: npc0018
+  value: 0.5
+- from: npc0069
+  to: npc0013
+  value: 0.5
+- from: npc0069
+  to: npc0025
+  value: 0.5
+- from: npc0070
+  to: npc0058
+  value: 0.5
+- from: npc0070
+  to: npc0048
+  value: 0.5
+- from: npc0070
+  to: npc0046
+  value: 0.5
+- from: npc0071
+  to: npc0069
+  value: 0.5
+- from: npc0071
+  to: npc0019
+  value: 0.5
+- from: npc0071
+  to: npc0013
+  value: 0.5
+- from: npc0072
+  to: npc0077
+  value: 0.5
+- from: npc0072
+  to: npc0062
+  value: 0.5
+- from: npc0072
+  to: npc0018
+  value: 0.5
+- from: npc0073
+  to: npc0072
+  value: 0.5
+- from: npc0073
+  to: npc0051
+  value: 0.5
+- from: npc0073
+  to: npc0082
+  value: 0.5
+- from: npc0074
+  to: npc0088
+  value: 0.5
+- from: npc0074
+  to: npc0054
+  value: 0.5
+- from: npc0074
+  to: npc0066
+  value: 0.5
+- from: npc0075
+  to: npc0063
+  value: 0.5
+- from: npc0075
+  to: npc0087
+  value: 0.5
+- from: npc0075
+  to: npc0041
+  value: 0.5
+- from: npc0076
+  to: npc0063
+  value: 0.5
+- from: npc0076
+  to: npc0082
+  value: 0.5
+- from: npc0076
+  to: npc0086
+  value: 0.5
+- from: npc0077
+  to: npc0025
+  value: 0.5
+- from: npc0077
+  to: npc0069
+  value: 0.5
+- from: npc0077
+  to: npc0079
+  value: 0.5
+- from: npc0078
+  to: npc0028
+  value: 0.5
+- from: npc0078
+  to: npc0001
+  value: 0.5
+- from: npc0078
+  to: npc0043
+  value: 0.5
+- from: npc0079
+  to: npc0091
+  value: 0.5
+- from: npc0079
+  to: npc0096
+  value: 0.5
+- from: npc0079
+  to: npc0040
+  value: 0.5
+- from: npc0080
+  to: npc0041
+  value: 0.5
+- from: npc0080
+  to: npc0004
+  value: 0.5
+- from: npc0080
+  to: npc0067
+  value: 0.5
+- from: npc0081
+  to: npc0018
+  value: 0.5
+- from: npc0081
+  to: npc0032
+  value: 0.5
+- from: npc0081
+  to: npc0077
+  value: 0.5
+- from: npc0082
+  to: npc0019
+  value: 0.5
+- from: npc0082
+  to: npc0048
+  value: 0.5
+- from: npc0082
+  to: npc0074
+  value: 0.5
+- from: npc0083
+  to: npc0037
+  value: 0.5
+- from: npc0083
+  to: npc0092
+  value: 0.5
+- from: npc0083
+  to: npc0091
+  value: 0.5
+- from: npc0084
+  to: npc0060
+  value: 0.5
+- from: npc0084
+  to: npc0008
+  value: 0.5
+- from: npc0084
+  to: npc0010
+  value: 0.5
+- from: npc0085
+  to: npc0066
+  value: 0.5
+- from: npc0085
+  to: npc0005
+  value: 0.5
+- from: npc0085
+  to: npc0008
+  value: 0.5
+- from: npc0086
+  to: npc0028
+  value: 0.5
+- from: npc0086
+  to: npc0016
+  value: 0.5
+- from: npc0086
+  to: npc0005
+  value: 0.5
+- from: npc0087
+  to: npc0038
+  value: 0.5
+- from: npc0087
+  to: npc0001
+  value: 0.5
+- from: npc0087
+  to: npc0098
+  value: 0.5
+- from: npc0088
+  to: npc0057
+  value: 0.5
+- from: npc0088
+  to: npc0042
+  value: 0.5
+- from: npc0088
+  to: npc0020
+  value: 0.5
+- from: npc0089
+  to: npc0019
+  value: 0.5
+- from: npc0089
+  to: npc0083
+  value: 0.5
+- from: npc0089
+  to: npc0058
+  value: 0.5
+- from: npc0090
+  to: npc0047
+  value: 0.5
+- from: npc0090
+  to: npc0064
+  value: 0.5
+- from: npc0090
+  to: npc0048
+  value: 0.5
+- from: npc0091
+  to: npc0067
+  value: 0.5
+- from: npc0091
+  to: npc0064
+  value: 0.5
+- from: npc0091
+  to: npc0004
+  value: 0.5
+- from: npc0092
+  to: npc0073
+  value: 0.5
+- from: npc0092
+  to: npc0011
+  value: 0.5
+- from: npc0092
+  to: npc0086
+  value: 0.5
+- from: npc0093
+  to: npc0066
+  value: 0.5
+- from: npc0093
+  to: npc0098
+  value: 0.5
+- from: npc0093
+  to: npc0076
+  value: 0.5
+- from: npc0094
+  to: npc0009
+  value: 0.5
+- from: npc0094
+  to: npc0096
+  value: 0.5
+- from: npc0094
+  to: npc0054
+  value: 0.5
+- from: npc0095
+  to: npc0097
+  value: 0.5
+- from: npc0095
+  to: npc0026
+  value: 0.5
+- from: npc0095
+  to: npc0037
+  value: 0.5
+- from: npc0096
+  to: npc0068
+  value: 0.5
+- from: npc0096
+  to: npc0076
+  value: 0.5
+- from: npc0096
+  to: npc0053
+  value: 0.5
+- from: npc0097
+  to: npc0061
+  value: 0.5
+- from: npc0097
+  to: npc0049
+  value: 0.5
+- from: npc0097
+  to: npc0077
+  value: 0.5
+- from: npc0098
+  to: npc0075
+  value: 0.5
+- from: npc0098
+  to: npc0029
+  value: 0.5
+- from: npc0098
+  to: npc0002
+  value: 0.5
+- from: npc0099
+  to: npc0084
+  value: 0.5
+- from: npc0099
+  to: npc0000
+  value: 0.5
+- from: npc0099
+  to: npc0094
+  value: 0.5
+facts:
+- id: f00000
+  triple:
+  - npc0023
+  - sells
+  - item00077
+  known_by:
+  - npc0042
+  - npc0008
+  - npc0063
+- id: f00001
+  triple:
+  - npc0033
+  - sells
+  - item00077
+  known_by:
+  - npc0049
+  - npc0007
+  - npc0020
+  - npc0082
+- id: f00002
+  triple:
+  - npc0016
+  - sells
+  - item00061
+  known_by:
+  - npc0093
+  - npc0042
+  - npc0007
+- id: f00003
+  triple:
+  - npc0004
+  - sells
+  - item00123
+  known_by:
+  - npc0018
+  - npc0062
+  - npc0077
+  - npc0091
+- id: f00004
+  triple:
+  - npc0010
+  - sells
+  - item00172
+  known_by:
+  - npc0045
+  - npc0052
+- id: f00005
+  triple:
+  - npc0004
+  - sells
+  - item00156
+  known_by:
+  - npc0049
+  - npc0058
+  - npc0006
+  - npc0012
+- id: f00006
+  triple:
+  - npc0060
+  - sells
+  - item00199
+  known_by:
+  - npc0002
+  - npc0004
+- id: f00007
+  triple:
+  - npc0076
+  - sells
+  - item00158
+  known_by:
+  - npc0080
+  - npc0041
+- id: f00008
+  triple:
+  - npc0013
+  - sells
+  - item00179
+  known_by:
+  - npc0024
+  - npc0049
+  - npc0099
+- id: f00009
+  triple:
+  - npc0099
+  - sells
+  - item00125
+  known_by:
+  - npc0007
+- id: f00010
+  triple:
+  - npc0078
+  - sells
+  - item00179
+  known_by:
+  - npc0078
+  - npc0080
+  - npc0043
+  - npc0083
+- id: f00011
+  triple:
+  - npc0015
+  - sells
+  - item00174
+  known_by:
+  - npc0016
+  - npc0049
+  - npc0037
+- id: f00012
+  triple:
+  - npc0095
+  - sells
+  - item00174
+  known_by:
+  - npc0066
+- id: f00013
+  triple:
+  - npc0024
+  - sells
+  - item00009
+  known_by:
+  - npc0056
+  - npc0047
+  - npc0096
+  - npc0024
+- id: f00014
+  triple:
+  - npc0058
+  - sells
+  - item00091
+  known_by:
+  - npc0005
+- id: f00015
+  triple:
+  - npc0005
+  - sells
+  - item00124
+  known_by:
+  - npc0003
+  - npc0066
+  - npc0085
+- id: f00016
+  triple:
+  - npc0072
+  - sells
+  - item00146
+  known_by:
+  - npc0029
+  - npc0011
+- id: f00017
+  triple:
+  - npc0099
+  - sells
+  - item00160
+  known_by:
+  - npc0064
+  - npc0039
+  - npc0014
+  - npc0018
+- id: f00018
+  triple:
+  - npc0054
+  - sells
+  - item00144
+  known_by:
+  - npc0010
+  - npc0013
+  - npc0053
+  - npc0008
+- id: f00019
+  triple:
+  - npc0012
+  - sells
+  - item00106
+  known_by:
+  - npc0093
+  - npc0003
+- id: f00020
+  triple:
+  - npc0057
+  - sells
+  - item00110
+  known_by:
+  - npc0003
+  - npc0063
+  - npc0041
+  - npc0092
+- id: f00021
+  triple:
+  - npc0032
+  - sells
+  - item00020
+  known_by:
+  - npc0009
+  - npc0015
+  - npc0045
+- id: f00022
+  triple:
+  - npc0088
+  - sells
+  - item00007
+  known_by:
+  - npc0044
+  - npc0022
+  - npc0001
+- id: f00023
+  triple:
+  - npc0029
+  - sells
+  - item00093
+  known_by:
+  - npc0076
+- id: f00024
+  triple:
+  - npc0018
+  - sells
+  - item00053
+  known_by:
+  - npc0026
+- id: f00025
+  triple:
+  - npc0084
+  - sells
+  - item00172
+  known_by:
+  - npc0095
+- id: f00026
+  triple:
+  - npc0000
+  - sells
+  - item00075
+  known_by:
+  - npc0088
+  - npc0003
+  - npc0077
+- id: f00027
+  triple:
+  - npc0029
+  - sells
+  - item00036
+  known_by:
+  - npc0058
+  - npc0014
+- id: f00028
+  triple:
+  - npc0061
+  - sells
+  - item00088
+  known_by:
+  - npc0016
+  - npc0003
+  - npc0026
+- id: f00029
+  triple:
+  - npc0046
+  - sells
+  - item00085
+  known_by:
+  - npc0037
+  - npc0070
+  - npc0081
+  - npc0041
+- id: f00030
+  triple:
+  - npc0023
+  - sells
+  - item00151
+  known_by:
+  - npc0013
+- id: f00031
+  triple:
+  - npc0068
+  - sells
+  - item00148
+  known_by:
+  - npc0020
+  - npc0048
+  - npc0018
+- id: f00032
+  triple:
+  - npc0016
+  - sells
+  - item00057
+  known_by:
+  - npc0065
+  - npc0031
+  - npc0030
+- id: f00033
+  triple:
+  - npc0096
+  - sells
+  - item00047
+  known_by:
+  - npc0047
+  - npc0053
+  - npc0084
+- id: f00034
+  triple:
+  - npc0005
+  - sells
+  - item00033
+  known_by:
+  - npc0050
+- id: f00035
+  triple:
+  - npc0009
+  - sells
+  - item00179
+  known_by:
+  - npc0016
+- id: f00036
+  triple:
+  - npc0053
+  - sells
+  - item00076
+  known_by:
+  - npc0094
+  - npc0018
+  - npc0075
+  - npc0054
+- id: f00037
+  triple:
+  - npc0038
+  - sells
+  - item00163
+  known_by:
+  - npc0010
+  - npc0031
+  - npc0056
+- id: f00038
+  triple:
+  - npc0080
+  - sells
+  - item00094
+  known_by:
+  - npc0048
+- id: f00039
+  triple:
+  - npc0052
+  - sells
+  - item00002
+  known_by:
+  - npc0093
+  - npc0041
+  - npc0056
+  - npc0026
+- id: f00040
+  triple:
+  - npc0047
+  - sells
+  - item00075
+  known_by:
+  - npc0011
+  - npc0023
+  - npc0013
+  - npc0035
+- id: f00041
+  triple:
+  - npc0014
+  - sells
+  - item00142
+  known_by:
+  - npc0089
+  - npc0057
+- id: f00042
+  triple:
+  - npc0051
+  - sells
+  - item00047
+  known_by:
+  - npc0055
+  - npc0022
+  - npc0031
+  - npc0058
+- id: f00043
+  triple:
+  - npc0043
+  - sells
+  - item00133
+  known_by:
+  - npc0045
+  - npc0059
+- id: f00044
+  triple:
+  - npc0080
+  - sells
+  - item00163
+  known_by:
+  - npc0061
+- id: f00045
+  triple:
+  - npc0096
+  - sells
+  - item00052
+  known_by:
+  - npc0000
+  - npc0089
+  - npc0057
+- id: f00046
+  triple:
+  - npc0079
+  - sells
+  - item00118
+  known_by:
+  - npc0027
+- id: f00047
+  triple:
+  - npc0038
+  - sells
+  - item00029
+  known_by:
+  - npc0069
+  - npc0077
+  - npc0019
+- id: f00048
+  triple:
+  - npc0054
+  - sells
+  - item00180
+  known_by:
+  - npc0011
+  - npc0086
+  - npc0063
+  - npc0097
+- id: f00049
+  triple:
+  - npc0029
+  - sells
+  - item00139
+  known_by:
+  - npc0035
+  - npc0080
+  - npc0002
+  - npc0015
+- id: f00050
+  triple:
+  - npc0034
+  - sells
+  - item00171
+  known_by:
+  - npc0000
+- id: f00051
+  triple:
+  - npc0032
+  - sells
+  - item00101
+  known_by:
+  - npc0056
+  - npc0013
+  - npc0095
+  - npc0032
+- id: f00052
+  triple:
+  - npc0045
+  - sells
+  - item00072
+  known_by:
+  - npc0076
+  - npc0010
+- id: f00053
+  triple:
+  - npc0004
+  - sells
+  - item00018
+  known_by:
+  - npc0039
+  - npc0068
+  - npc0043
+- id: f00054
+  triple:
+  - npc0015
+  - sells
+  - item00135
+  known_by:
+  - npc0097
+  - npc0020
+- id: f00055
+  triple:
+  - npc0008
+  - sells
+  - item00106
+  known_by:
+  - npc0036
+  - npc0066
+  - npc0017
+- id: f00056
+  triple:
+  - npc0073
+  - sells
+  - item00133
+  known_by:
+  - npc0068
+  - npc0013
+- id: f00057
+  triple:
+  - npc0052
+  - sells
+  - item00162
+  known_by:
+  - npc0094
+  - npc0099
+  - npc0035
+  - npc0037
+- id: f00058
+  triple:
+  - npc0056
+  - sells
+  - item00095
+  known_by:
+  - npc0020
+  - npc0015
+- id: f00059
+  triple:
+  - npc0089
+  - sells
+  - item00030
+  known_by:
+  - npc0051
+  - npc0075
+  - npc0059
+  - npc0017
+- id: f00060
+  triple:
+  - npc0071
+  - sells
+  - item00171
+  known_by:
+  - npc0045
+  - npc0080
+  - npc0060
+- id: f00061
+  triple:
+  - npc0095
+  - sells
+  - item00106
+  known_by:
+  - npc0061
+  - npc0062
+- id: f00062
+  triple:
+  - npc0088
+  - sells
+  - item00128
+  known_by:
+  - npc0063
+  - npc0083
+  - npc0007
+- id: f00063
+  triple:
+  - npc0056
+  - sells
+  - item00076
+  known_by:
+  - npc0095
+  - npc0063
+- id: f00064
+  triple:
+  - npc0006
+  - sells
+  - item00159
+  known_by:
+  - npc0003
+  - npc0045
+- id: f00065
+  triple:
+  - npc0060
+  - sells
+  - item00100
+  known_by:
+  - npc0067
+- id: f00066
+  triple:
+  - npc0008
+  - sells
+  - item00175
+  known_by:
+  - npc0087
+- id: f00067
+  triple:
+  - npc0094
+  - sells
+  - item00171
+  known_by:
+  - npc0000
+  - npc0046
+  - npc0005
+  - npc0014
+- id: f00068
+  triple:
+  - npc0079
+  - sells
+  - item00000
+  known_by:
+  - npc0081
+  - npc0089
+  - npc0037
+- id: f00069
+  triple:
+  - npc0093
+  - sells
+  - item00058
+  known_by:
+  - npc0096
+  - npc0073
+- id: f00070
+  triple:
+  - npc0036
+  - sells
+  - item00048
+  known_by:
+  - npc0055
+- id: f00071
+  triple:
+  - npc0058
+  - sells
+  - item00183
+  known_by:
+  - npc0049
+  - npc0021
+  - npc0042
+- id: f00072
+  triple:
+  - npc0053
+  - sells
+  - item00165
+  known_by:
+  - npc0018
+  - npc0057
+  - npc0090
+  - npc0067
+- id: f00073
+  triple:
+  - npc0040
+  - sells
+  - item00033
+  known_by:
+  - npc0023
+  - npc0056
+- id: f00074
+  triple:
+  - npc0044
+  - sells
+  - item00099
+  known_by:
+  - npc0062
+  - npc0049
+  - npc0093
+  - npc0028
+- id: f00075
+  triple:
+  - npc0025
+  - sells
+  - item00112
+  known_by:
+  - npc0075
+  - npc0090
+- id: f00076
+  triple:
+  - npc0006
+  - sells
+  - item00099
+  known_by:
+  - npc0029
+- id: f00077
+  triple:
+  - npc0081
+  - sells
+  - item00021
+  known_by:
+  - npc0046
+  - npc0007
+- id: f00078
+  triple:
+  - npc0095
+  - sells
+  - item00163
+  known_by:
+  - npc0029
+  - npc0078
+- id: f00079
+  triple:
+  - npc0038
+  - sells
+  - item00156
+  known_by:
+  - npc0090
+- id: f00080
+  triple:
+  - npc0065
+  - sells
+  - item00192
+  known_by:
+  - npc0098
+  - npc0045
+  - npc0052
+- id: f00081
+  triple:
+  - npc0058
+  - sells
+  - item00013
+  known_by:
+  - npc0074
+  - npc0058
+  - npc0062
+  - npc0032
+- id: f00082
+  triple:
+  - npc0090
+  - sells
+  - item00121
+  known_by:
+  - npc0043
+  - npc0034
+- id: f00083
+  triple:
+  - npc0005
+  - sells
+  - item00011
+  known_by:
+  - npc0020
+- id: f00084
+  triple:
+  - npc0044
+  - sells
+  - item00000
+  known_by:
+  - npc0083
+  - npc0000
+  - npc0017
+- id: f00085
+  triple:
+  - npc0008
+  - sells
+  - item00109
+  known_by:
+  - npc0077
+  - npc0050
+- id: f00086
+  triple:
+  - npc0071
+  - sells
+  - item00056
+  known_by:
+  - npc0024
+  - npc0043
+  - npc0077
+  - npc0013
+- id: f00087
+  triple:
+  - npc0077
+  - sells
+  - item00021
+  known_by:
+  - npc0041
+  - npc0068
+  - npc0058
+- id: f00088
+  triple:
+  - npc0041
+  - sells
+  - item00065
+  known_by:
+  - npc0066
+- id: f00089
+  triple:
+  - npc0005
+  - sells
+  - item00048
+  known_by:
+  - npc0010
+  - npc0026
+  - npc0067
+- id: f00090
+  triple:
+  - npc0044
+  - sells
+  - item00048
+  known_by:
+  - npc0032
+  - npc0086
+- id: f00091
+  triple:
+  - npc0093
+  - sells
+  - item00188
+  known_by:
+  - npc0039
+  - npc0066
+  - npc0049
+- id: f00092
+  triple:
+  - npc0032
+  - sells
+  - item00123
+  known_by:
+  - npc0091
+  - npc0030
+  - npc0005
+- id: f00093
+  triple:
+  - npc0039
+  - sells
+  - item00141
+  known_by:
+  - npc0001
+- id: f00094
+  triple:
+  - npc0058
+  - sells
+  - item00126
+  known_by:
+  - npc0006
+  - npc0052
+  - npc0063
+  - npc0058
+- id: f00095
+  triple:
+  - npc0056
+  - sells
+  - item00030
+  known_by:
+  - npc0010
+- id: f00096
+  triple:
+  - npc0030
+  - sells
+  - item00025
+  known_by:
+  - npc0052
+  - npc0027
+- id: f00097
+  triple:
+  - npc0056
+  - sells
+  - item00156
+  known_by:
+  - npc0054
+- id: f00098
+  triple:
+  - npc0071
+  - sells
+  - item00193
+  known_by:
+  - npc0005
+  - npc0023
+  - npc0031
+  - npc0062
+- id: f00099
+  triple:
+  - npc0028
+  - sells
+  - item00032
+  known_by:
+  - npc0045
+  - npc0040
+  - npc0055
+- id: f00100
+  triple:
+  - npc0013
+  - sells
+  - item00142
+  known_by:
+  - npc0078
+  - npc0069
+  - npc0025
+- id: f00101
+  triple:
+  - npc0091
+  - sells
+  - item00075
+  known_by:
+  - npc0065
+  - npc0077
+  - npc0059
+  - npc0068
+- id: f00102
+  triple:
+  - npc0081
+  - sells
+  - item00066
+  known_by:
+  - npc0029
+  - npc0002
+  - npc0015
+- id: f00103
+  triple:
+  - npc0078
+  - sells
+  - item00182
+  known_by:
+  - npc0022
+- id: f00104
+  triple:
+  - npc0093
+  - sells
+  - item00106
+  known_by:
+  - npc0027
+  - npc0036
+- id: f00105
+  triple:
+  - npc0094
+  - sells
+  - item00168
+  known_by:
+  - npc0094
+- id: f00106
+  triple:
+  - npc0068
+  - sells
+  - item00131
+  known_by:
+  - npc0006
+  - npc0015
+  - npc0049
+  - npc0082
+- id: f00107
+  triple:
+  - npc0034
+  - sells
+  - item00030
+  known_by:
+  - npc0029
+  - npc0086
+  - npc0091
+- id: f00108
+  triple:
+  - npc0090
+  - sells
+  - item00139
+  known_by:
+  - npc0028
+  - npc0094
+  - npc0030
+- id: f00109
+  triple:
+  - npc0008
+  - sells
+  - item00132
+  known_by:
+  - npc0086
+  - npc0041
+  - npc0029
+- id: f00110
+  triple:
+  - npc0047
+  - sells
+  - item00160
+  known_by:
+  - npc0036
+  - npc0074
+  - npc0021
+  - npc0017
+- id: f00111
+  triple:
+  - npc0001
+  - sells
+  - item00141
+  known_by:
+  - npc0046
+  - npc0074
+  - npc0081
+- id: f00112
+  triple:
+  - npc0003
+  - sells
+  - item00033
+  known_by:
+  - npc0019
+  - npc0022
+  - npc0065
+  - npc0009
+- id: f00113
+  triple:
+  - npc0017
+  - sells
+  - item00195
+  known_by:
+  - npc0099
+  - npc0063
+- id: f00114
+  triple:
+  - npc0072
+  - sells
+  - item00196
+  known_by:
+  - npc0030
+  - npc0093
+- id: f00115
+  triple:
+  - npc0016
+  - sells
+  - item00059
+  known_by:
+  - npc0045
+  - npc0077
+  - npc0075
+  - npc0016
+- id: f00116
+  triple:
+  - npc0080
+  - sells
+  - item00127
+  known_by:
+  - npc0078
+- id: f00117
+  triple:
+  - npc0003
+  - sells
+  - item00134
+  known_by:
+  - npc0062
+  - npc0058
+  - npc0039
+- id: f00118
+  triple:
+  - npc0001
+  - sells
+  - item00056
+  known_by:
+  - npc0084
+  - npc0063
+- id: f00119
+  triple:
+  - npc0094
+  - sells
+  - item00123
+  known_by:
+  - npc0090
+  - npc0010
+  - npc0033
+- id: f00120
+  triple:
+  - npc0017
+  - sells
+  - item00154
+  known_by:
+  - npc0090
+  - npc0024
+  - npc0040
+  - npc0037
+- id: f00121
+  triple:
+  - npc0049
+  - sells
+  - item00015
+  known_by:
+  - npc0004
+  - npc0040
+- id: f00122
+  triple:
+  - npc0092
+  - sells
+  - item00191
+  known_by:
+  - npc0043
+  - npc0056
+- id: f00123
+  triple:
+  - npc0085
+  - sells
+  - item00185
+  known_by:
+  - npc0033
+  - npc0044
+- id: f00124
+  triple:
+  - npc0085
+  - sells
+  - item00041
+  known_by:
+  - npc0002
+  - npc0045
+  - npc0073
+- id: f00125
+  triple:
+  - npc0069
+  - sells
+  - item00014
+  known_by:
+  - npc0045
+  - npc0002
+- id: f00126
+  triple:
+  - npc0062
+  - sells
+  - item00160
+  known_by:
+  - npc0003
+- id: f00127
+  triple:
+  - npc0030
+  - sells
+  - item00011
+  known_by:
+  - npc0028
+- id: f00128
+  triple:
+  - npc0083
+  - sells
+  - item00083
+  known_by:
+  - npc0007
+- id: f00129
+  triple:
+  - npc0044
+  - sells
+  - item00169
+  known_by:
+  - npc0017
+  - npc0027
+  - npc0057
+  - npc0055
+- id: f00130
+  triple:
+  - npc0018
+  - sells
+  - item00091
+  known_by:
+  - npc0022
+  - npc0083
+  - npc0042
+- id: f00131
+  triple:
+  - npc0093
+  - sells
+  - item00191
+  known_by:
+  - npc0048
+  - npc0001
+  - npc0052
+  - npc0033
+- id: f00132
+  triple:
+  - npc0068
+  - sells
+  - item00136
+  known_by:
+  - npc0097
+  - npc0005
+  - npc0072
+  - npc0015
+- id: f00133
+  triple:
+  - npc0052
+  - sells
+  - item00099
+  known_by:
+  - npc0000
+  - npc0064
+- id: f00134
+  triple:
+  - npc0017
+  - sells
+  - item00159
+  known_by:
+  - npc0010
+  - npc0042
+- id: f00135
+  triple:
+  - npc0030
+  - sells
+  - item00045
+  known_by:
+  - npc0002
+  - npc0021
+- id: f00136
+  triple:
+  - npc0095
+  - sells
+  - item00175
+  known_by:
+  - npc0091
+  - npc0010
+- id: f00137
+  triple:
+  - npc0054
+  - sells
+  - item00153
+  known_by:
+  - npc0079
+- id: f00138
+  triple:
+  - npc0080
+  - sells
+  - item00117
+  known_by:
+  - npc0078
+  - npc0077
+- id: f00139
+  triple:
+  - npc0005
+  - sells
+  - item00064
+  known_by:
+  - npc0094
+  - npc0093
+  - npc0048
+- id: f00140
+  triple:
+  - npc0003
+  - sells
+  - item00160
+  known_by:
+  - npc0063
+- id: f00141
+  triple:
+  - npc0011
+  - sells
+  - item00091
+  known_by:
+  - npc0085
+  - npc0019
+  - npc0058
+- id: f00142
+  triple:
+  - npc0030
+  - sells
+  - item00129
+  known_by:
+  - npc0020
+  - npc0094
+  - npc0096
+- id: f00143
+  triple:
+  - npc0051
+  - sells
+  - item00086
+  known_by:
+  - npc0063
+  - npc0050
+  - npc0001
+- id: f00144
+  triple:
+  - npc0039
+  - sells
+  - item00135
+  known_by:
+  - npc0070
+  - npc0060
+  - npc0004
+- id: f00145
+  triple:
+  - npc0098
+  - sells
+  - item00136
+  known_by:
+  - npc0087
+  - npc0004
+  - npc0058
+- id: f00146
+  triple:
+  - npc0050
+  - sells
+  - item00184
+  known_by:
+  - npc0051
+- id: f00147
+  triple:
+  - npc0044
+  - sells
+  - item00126
+  known_by:
+  - npc0002
+- id: f00148
+  triple:
+  - npc0034
+  - sells
+  - item00189
+  known_by:
+  - npc0032
+- id: f00149
+  triple:
+  - npc0087
+  - sells
+  - item00174
+  known_by:
+  - npc0087
+  - npc0097
+  - npc0026
+- id: f00150
+  triple:
+  - npc0097
+  - sells
+  - item00135
+  known_by:
+  - npc0049
+  - npc0032
+  - npc0026
+- id: f00151
+  triple:
+  - npc0014
+  - sells
+  - item00144
+  known_by:
+  - npc0031
+  - npc0075
+  - npc0086
+- id: f00152
+  triple:
+  - npc0092
+  - sells
+  - item00136
+  known_by:
+  - npc0020
+  - npc0019
+  - npc0042
+- id: f00153
+  triple:
+  - npc0095
+  - sells
+  - item00002
+  known_by:
+  - npc0072
+- id: f00154
+  triple:
+  - npc0019
+  - sells
+  - item00088
+  known_by:
+  - npc0037
+  - npc0080
+  - npc0041
+- id: f00155
+  triple:
+  - npc0063
+  - sells
+  - item00103
+  known_by:
+  - npc0021
+  - npc0000
+  - npc0018
+  - npc0072
+- id: f00156
+  triple:
+  - npc0005
+  - sells
+  - item00113
+  known_by:
+  - npc0043
+  - npc0001
+- id: f00157
+  triple:
+  - npc0092
+  - sells
+  - item00122
+  known_by:
+  - npc0095
+  - npc0078
+  - npc0024
+- id: f00158
+  triple:
+  - npc0008
+  - sells
+  - item00140
+  known_by:
+  - npc0035
+  - npc0022
+  - npc0067
+  - npc0021
+- id: f00159
+  triple:
+  - npc0008
+  - sells
+  - item00168
+  known_by:
+  - npc0074
+  - npc0014
+- id: f00160
+  triple:
+  - npc0064
+  - sells
+  - item00161
+  known_by:
+  - npc0096
+  - npc0055
+  - npc0034
+  - npc0039
+- id: f00161
+  triple:
+  - npc0036
+  - sells
+  - item00003
+  known_by:
+  - npc0099
+  - npc0091
+  - npc0035
+  - npc0033
+- id: f00162
+  triple:
+  - npc0068
+  - sells
+  - item00134
+  known_by:
+  - npc0043
+  - npc0024
+  - npc0090
+- id: f00163
+  triple:
+  - npc0055
+  - sells
+  - item00036
+  known_by:
+  - npc0096
+- id: f00164
+  triple:
+  - npc0065
+  - sells
+  - item00039
+  known_by:
+  - npc0046
+  - npc0059
+  - npc0004
+  - npc0071
+- id: f00165
+  triple:
+  - npc0052
+  - sells
+  - item00162
+  known_by:
+  - npc0002
+  - npc0046
+- id: f00166
+  triple:
+  - npc0067
+  - sells
+  - item00040
+  known_by:
+  - npc0080
+  - npc0045
+- id: f00167
+  triple:
+  - npc0080
+  - sells
+  - item00179
+  known_by:
+  - npc0002
+  - npc0093
+  - npc0094
+  - npc0031
+- id: f00168
+  triple:
+  - npc0073
+  - sells
+  - item00061
+  known_by:
+  - npc0023
+  - npc0097
+  - npc0053
+- id: f00169
+  triple:
+  - npc0009
+  - sells
+  - item00146
+  known_by:
+  - npc0030
+  - npc0095
+  - npc0091
+  - npc0057
+- id: f00170
+  triple:
+  - npc0065
+  - sells
+  - item00180
+  known_by:
+  - npc0024
+- id: f00171
+  triple:
+  - npc0021
+  - sells
+  - item00112
+  known_by:
+  - npc0054
+- id: f00172
+  triple:
+  - npc0081
+  - sells
+  - item00101
+  known_by:
+  - npc0032
+  - npc0055
+  - npc0096
+- id: f00173
+  triple:
+  - npc0099
+  - sells
+  - item00091
+  known_by:
+  - npc0011
+  - npc0039
+  - npc0003
+- id: f00174
+  triple:
+  - npc0063
+  - sells
+  - item00002
+  known_by:
+  - npc0025
+  - npc0097
+  - npc0050
+- id: f00175
+  triple:
+  - npc0049
+  - sells
+  - item00111
+  known_by:
+  - npc0089
+  - npc0004
+  - npc0074
+  - npc0059
+- id: f00176
+  triple:
+  - npc0045
+  - sells
+  - item00145
+  known_by:
+  - npc0072
+  - npc0090
+- id: f00177
+  triple:
+  - npc0035
+  - sells
+  - item00083
+  known_by:
+  - npc0050
+- id: f00178
+  triple:
+  - npc0060
+  - sells
+  - item00133
+  known_by:
+  - npc0005
+  - npc0010
+- id: f00179
+  triple:
+  - npc0072
+  - sells
+  - item00088
+  known_by:
+  - npc0000
+  - npc0008
+  - npc0024
+- id: f00180
+  triple:
+  - npc0091
+  - sells
+  - item00028
+  known_by:
+  - npc0005
+  - npc0040
+  - npc0003
+  - npc0050
+- id: f00181
+  triple:
+  - npc0016
+  - sells
+  - item00195
+  known_by:
+  - npc0052
+  - npc0085
+  - npc0018
+- id: f00182
+  triple:
+  - npc0076
+  - sells
+  - item00037
+  known_by:
+  - npc0039
+  - npc0065
+  - npc0007
+  - npc0020
+- id: f00183
+  triple:
+  - npc0016
+  - sells
+  - item00034
+  known_by:
+  - npc0090
+  - npc0082
+  - npc0091
+  - npc0097
+- id: f00184
+  triple:
+  - npc0092
+  - sells
+  - item00011
+  known_by:
+  - npc0071
+- id: f00185
+  triple:
+  - npc0088
+  - sells
+  - item00190
+  known_by:
+  - npc0023
+  - npc0044
+  - npc0074
+  - npc0010
+- id: f00186
+  triple:
+  - npc0010
+  - sells
+  - item00143
+  known_by:
+  - npc0033
+  - npc0025
+- id: f00187
+  triple:
+  - npc0033
+  - sells
+  - item00083
+  known_by:
+  - npc0033
+  - npc0066
+  - npc0058
+- id: f00188
+  triple:
+  - npc0019
+  - sells
+  - item00193
+  known_by:
+  - npc0070
+  - npc0019
+  - npc0004
+  - npc0080
+- id: f00189
+  triple:
+  - npc0074
+  - sells
+  - item00045
+  known_by:
+  - npc0096
+- id: f00190
+  triple:
+  - npc0040
+  - sells
+  - item00018
+  known_by:
+  - npc0082
+  - npc0058
+- id: f00191
+  triple:
+  - npc0078
+  - sells
+  - item00061
+  known_by:
+  - npc0066
+  - npc0020
+  - npc0090
+  - npc0042
+- id: f00192
+  triple:
+  - npc0083
+  - sells
+  - item00034
+  known_by:
+  - npc0098
+  - npc0071
+  - npc0007
+  - npc0069
+- id: f00193
+  triple:
+  - npc0010
+  - sells
+  - item00132
+  known_by:
+  - npc0000
+  - npc0099
+  - npc0010
+- id: f00194
+  triple:
+  - npc0013
+  - sells
+  - item00109
+  known_by:
+  - npc0072
+  - npc0057
+  - npc0042
+- id: f00195
+  triple:
+  - npc0048
+  - sells
+  - item00131
+  known_by:
+  - npc0081
+  - npc0015
+  - npc0017
+- id: f00196
+  triple:
+  - npc0040
+  - sells
+  - item00005
+  known_by:
+  - npc0093
+  - npc0016
+- id: f00197
+  triple:
+  - npc0002
+  - sells
+  - item00086
+  known_by:
+  - npc0005
+  - npc0052
+- id: f00198
+  triple:
+  - npc0082
+  - sells
+  - item00015
+  known_by:
+  - npc0049
+  - npc0006
+  - npc0076
+- id: f00199
+  triple:
+  - npc0098
+  - sells
+  - item00182
+  known_by:
+  - npc0045
+  - npc0009
+- id: f00200
+  triple:
+  - npc0052
+  - sells
+  - item00013
+  known_by:
+  - npc0045
+  - npc0077
+  - npc0079
+  - npc0096
+- id: f00201
+  triple:
+  - npc0032
+  - sells
+  - item00172
+  known_by:
+  - npc0072
+  - npc0058
+  - npc0052
+- id: f00202
+  triple:
+  - npc0023
+  - sells
+  - item00007
+  known_by:
+  - npc0033
+  - npc0024
+  - npc0049
+  - npc0008
+- id: f00203
+  triple:
+  - npc0045
+  - sells
+  - item00024
+  known_by:
+  - npc0003
+- id: f00204
+  triple:
+  - npc0044
+  - sells
+  - item00005
+  known_by:
+  - npc0051
+  - npc0078
+- id: f00205
+  triple:
+  - npc0088
+  - sells
+  - item00167
+  known_by:
+  - npc0041
+- id: f00206
+  triple:
+  - npc0058
+  - sells
+  - item00141
+  known_by:
+  - npc0060
+  - npc0010
+  - npc0006
+  - npc0068
+- id: f00207
+  triple:
+  - npc0051
+  - sells
+  - item00067
+  known_by:
+  - npc0082
+- id: f00208
+  triple:
+  - npc0066
+  - sells
+  - item00024
+  known_by:
+  - npc0042
+- id: f00209
+  triple:
+  - npc0045
+  - sells
+  - item00025
+  known_by:
+  - npc0004
+  - npc0019
+  - npc0066
+  - npc0080
+- id: f00210
+  triple:
+  - npc0036
+  - sells
+  - item00009
+  known_by:
+  - npc0048
+- id: f00211
+  triple:
+  - npc0043
+  - sells
+  - item00040
+  known_by:
+  - npc0020
+  - npc0022
+- id: f00212
+  triple:
+  - npc0099
+  - sells
+  - item00040
+  known_by:
+  - npc0079
+  - npc0042
+- id: f00213
+  triple:
+  - npc0003
+  - sells
+  - item00123
+  known_by:
+  - npc0005
+  - npc0028
+  - npc0030
+  - npc0081
+- id: f00214
+  triple:
+  - npc0036
+  - sells
+  - item00084
+  known_by:
+  - npc0030
+  - npc0045
+- id: f00215
+  triple:
+  - npc0028
+  - sells
+  - item00041
+  known_by:
+  - npc0059
+  - npc0046
+  - npc0072
+  - npc0017
+- id: f00216
+  triple:
+  - npc0049
+  - sells
+  - item00144
+  known_by:
+  - npc0020
+- id: f00217
+  triple:
+  - npc0074
+  - sells
+  - item00001
+  known_by:
+  - npc0091
+  - npc0022
+  - npc0019
+  - npc0002
+- id: f00218
+  triple:
+  - npc0003
+  - sells
+  - item00082
+  known_by:
+  - npc0004
+- id: f00219
+  triple:
+  - npc0006
+  - sells
+  - item00198
+  known_by:
+  - npc0073
+- id: f00220
+  triple:
+  - npc0078
+  - sells
+  - item00037
+  known_by:
+  - npc0086
+  - npc0048
+- id: f00221
+  triple:
+  - npc0003
+  - sells
+  - item00107
+  known_by:
+  - npc0072
+  - npc0087
+  - npc0042
+  - npc0091
+- id: f00222
+  triple:
+  - npc0031
+  - sells
+  - item00035
+  known_by:
+  - npc0065
+  - npc0027
+  - npc0068
+- id: f00223
+  triple:
+  - npc0051
+  - sells
+  - item00018
+  known_by:
+  - npc0052
+  - npc0072
+- id: f00224
+  triple:
+  - npc0084
+  - sells
+  - item00089
+  known_by:
+  - npc0055
+- id: f00225
+  triple:
+  - npc0055
+  - sells
+  - item00062
+  known_by:
+  - npc0048
+  - npc0028
+  - npc0050
+  - npc0030
+- id: f00226
+  triple:
+  - npc0082
+  - sells
+  - item00123
+  known_by:
+  - npc0074
+  - npc0008
+  - npc0032
+  - npc0035
+- id: f00227
+  triple:
+  - npc0067
+  - sells
+  - item00095
+  known_by:
+  - npc0077
+- id: f00228
+  triple:
+  - npc0078
+  - sells
+  - item00199
+  known_by:
+  - npc0030
+  - npc0035
+  - npc0005
+  - npc0078
+- id: f00229
+  triple:
+  - npc0041
+  - sells
+  - item00100
+  known_by:
+  - npc0068
+- id: f00230
+  triple:
+  - npc0006
+  - sells
+  - item00036
+  known_by:
+  - npc0003
+  - npc0098
+  - npc0053
+  - npc0093
+- id: f00231
+  triple:
+  - npc0050
+  - sells
+  - item00110
+  known_by:
+  - npc0091
+- id: f00232
+  triple:
+  - npc0058
+  - sells
+  - item00154
+  known_by:
+  - npc0020
+  - npc0021
+  - npc0043
+  - npc0060
+- id: f00233
+  triple:
+  - npc0052
+  - sells
+  - item00040
+  known_by:
+  - npc0097
+  - npc0064
+  - npc0014
+- id: f00234
+  triple:
+  - npc0047
+  - sells
+  - item00088
+  known_by:
+  - npc0080
+  - npc0045
+- id: f00235
+  triple:
+  - npc0098
+  - sells
+  - item00121
+  known_by:
+  - npc0025
+- id: f00236
+  triple:
+  - npc0032
+  - sells
+  - item00045
+  known_by:
+  - npc0037
+  - npc0048
+  - npc0081
+- id: f00237
+  triple:
+  - npc0005
+  - sells
+  - item00074
+  known_by:
+  - npc0004
+  - npc0087
+  - npc0052
+  - npc0034
+- id: f00238
+  triple:
+  - npc0048
+  - sells
+  - item00186
+  known_by:
+  - npc0044
+  - npc0017
+- id: f00239
+  triple:
+  - npc0016
+  - sells
+  - item00028
+  known_by:
+  - npc0021
+  - npc0003
+  - npc0055
+- id: f00240
+  triple:
+  - npc0073
+  - sells
+  - item00101
+  known_by:
+  - npc0009
+  - npc0082
+  - npc0090
+  - npc0087
+- id: f00241
+  triple:
+  - npc0009
+  - sells
+  - item00199
+  known_by:
+  - npc0069
+  - npc0092
+  - npc0070
+  - npc0017
+- id: f00242
+  triple:
+  - npc0021
+  - sells
+  - item00039
+  known_by:
+  - npc0021
+  - npc0029
+- id: f00243
+  triple:
+  - npc0003
+  - sells
+  - item00134
+  known_by:
+  - npc0063
+  - npc0045
+- id: f00244
+  triple:
+  - npc0079
+  - sells
+  - item00188
+  known_by:
+  - npc0091
+  - npc0042
+  - npc0087
+- id: f00245
+  triple:
+  - npc0015
+  - sells
+  - item00104
+  known_by:
+  - npc0020
+  - npc0043
+  - npc0080
+- id: f00246
+  triple:
+  - npc0064
+  - sells
+  - item00084
+  known_by:
+  - npc0048
+  - npc0094
+- id: f00247
+  triple:
+  - npc0095
+  - sells
+  - item00142
+  known_by:
+  - npc0030
+  - npc0048
+  - npc0044
+- id: f00248
+  triple:
+  - npc0049
+  - sells
+  - item00120
+  known_by:
+  - npc0052
+  - npc0012
+  - npc0087
+- id: f00249
+  triple:
+  - npc0019
+  - sells
+  - item00037
+  known_by:
+  - npc0074
+- id: f00250
+  triple:
+  - npc0076
+  - sells
+  - item00162
+  known_by:
+  - npc0089
+- id: f00251
+  triple:
+  - npc0099
+  - sells
+  - item00165
+  known_by:
+  - npc0076
+  - npc0082
+- id: f00252
+  triple:
+  - npc0077
+  - sells
+  - item00131
+  known_by:
+  - npc0034
+- id: f00253
+  triple:
+  - npc0088
+  - sells
+  - item00187
+  known_by:
+  - npc0048
+  - npc0010
+- id: f00254
+  triple:
+  - npc0004
+  - sells
+  - item00002
+  known_by:
+  - npc0046
+- id: f00255
+  triple:
+  - npc0092
+  - sells
+  - item00123
+  known_by:
+  - npc0013
+  - npc0086
+  - npc0057
+- id: f00256
+  triple:
+  - npc0047
+  - sells
+  - item00149
+  known_by:
+  - npc0085
+  - npc0062
+  - npc0099
+- id: f00257
+  triple:
+  - npc0029
+  - sells
+  - item00040
+  known_by:
+  - npc0099
+- id: f00258
+  triple:
+  - npc0065
+  - sells
+  - item00043
+  known_by:
+  - npc0082
+- id: f00259
+  triple:
+  - npc0021
+  - sells
+  - item00132
+  known_by:
+  - npc0077
+  - npc0084
+  - npc0026
+  - npc0056
+- id: f00260
+  triple:
+  - npc0090
+  - sells
+  - item00175
+  known_by:
+  - npc0033
+  - npc0002
+  - npc0075
+  - npc0017
+- id: f00261
+  triple:
+  - npc0049
+  - sells
+  - item00043
+  known_by:
+  - npc0072
+  - npc0006
+  - npc0048
+  - npc0011
+- id: f00262
+  triple:
+  - npc0082
+  - sells
+  - item00150
+  known_by:
+  - npc0042
+  - npc0029
+  - npc0064
+  - npc0058
+- id: f00263
+  triple:
+  - npc0005
+  - sells
+  - item00122
+  known_by:
+  - npc0034
+- id: f00264
+  triple:
+  - npc0064
+  - sells
+  - item00125
+  known_by:
+  - npc0060
+  - npc0033
+  - npc0023
+  - npc0029
+- id: f00265
+  triple:
+  - npc0069
+  - sells
+  - item00093
+  known_by:
+  - npc0038
+  - npc0077
+- id: f00266
+  triple:
+  - npc0018
+  - sells
+  - item00116
+  known_by:
+  - npc0008
+- id: f00267
+  triple:
+  - npc0061
+  - sells
+  - item00100
+  known_by:
+  - npc0071
+  - npc0011
+  - npc0033
+  - npc0061
+- id: f00268
+  triple:
+  - npc0029
+  - sells
+  - item00028
+  known_by:
+  - npc0018
+  - npc0046
+  - npc0012
+- id: f00269
+  triple:
+  - npc0017
+  - sells
+  - item00168
+  known_by:
+  - npc0085
+- id: f00270
+  triple:
+  - npc0017
+  - sells
+  - item00150
+  known_by:
+  - npc0000
+  - npc0004
+- id: f00271
+  triple:
+  - npc0051
+  - sells
+  - item00142
+  known_by:
+  - npc0091
+  - npc0088
+  - npc0013
+  - npc0060
+- id: f00272
+  triple:
+  - npc0071
+  - sells
+  - item00088
+  known_by:
+  - npc0012
+  - npc0087
+  - npc0000
+- id: f00273
+  triple:
+  - npc0030
+  - sells
+  - item00058
+  known_by:
+  - npc0039
+  - npc0035
+  - npc0028
+  - npc0001
+- id: f00274
+  triple:
+  - npc0063
+  - sells
+  - item00090
+  known_by:
+  - npc0011
+  - npc0009
+  - npc0039
+- id: f00275
+  triple:
+  - npc0073
+  - sells
+  - item00108
+  known_by:
+  - npc0094
+  - npc0047
+- id: f00276
+  triple:
+  - npc0048
+  - sells
+  - item00194
+  known_by:
+  - npc0029
+  - npc0036
+- id: f00277
+  triple:
+  - npc0025
+  - sells
+  - item00190
+  known_by:
+  - npc0084
+  - npc0045
+  - npc0036
+  - npc0049
+- id: f00278
+  triple:
+  - npc0078
+  - sells
+  - item00033
+  known_by:
+  - npc0051
+- id: f00279
+  triple:
+  - npc0045
+  - sells
+  - item00128
+  known_by:
+  - npc0029
+  - npc0083
+  - npc0090
+  - npc0047
+- id: f00280
+  triple:
+  - npc0080
+  - sells
+  - item00091
+  known_by:
+  - npc0035
+  - npc0045
+  - npc0051
+  - npc0098
+- id: f00281
+  triple:
+  - npc0098
+  - sells
+  - item00182
+  known_by:
+  - npc0013
+  - npc0061
+  - npc0037
+- id: f00282
+  triple:
+  - npc0015
+  - sells
+  - item00114
+  known_by:
+  - npc0044
+  - npc0031
+- id: f00283
+  triple:
+  - npc0095
+  - sells
+  - item00047
+  known_by:
+  - npc0063
+  - npc0029
+  - npc0014
+- id: f00284
+  triple:
+  - npc0087
+  - sells
+  - item00098
+  known_by:
+  - npc0059
+  - npc0065
+  - npc0072
+  - npc0079
+- id: f00285
+  triple:
+  - npc0028
+  - sells
+  - item00172
+  known_by:
+  - npc0064
+  - npc0039
+  - npc0062
+  - npc0029
+- id: f00286
+  triple:
+  - npc0040
+  - sells
+  - item00132
+  known_by:
+  - npc0011
+- id: f00287
+  triple:
+  - npc0060
+  - sells
+  - item00081
+  known_by:
+  - npc0029
+  - npc0055
+  - npc0006
+  - npc0073
+- id: f00288
+  triple:
+  - npc0098
+  - sells
+  - item00010
+  known_by:
+  - npc0011
+  - npc0033
+  - npc0025
+  - npc0092
+- id: f00289
+  triple:
+  - npc0041
+  - sells
+  - item00045
+  known_by:
+  - npc0023
+- id: f00290
+  triple:
+  - npc0089
+  - sells
+  - item00093
+  known_by:
+  - npc0029
+- id: f00291
+  triple:
+  - npc0005
+  - sells
+  - item00002
+  known_by:
+  - npc0068
+  - npc0000
+  - npc0016
+  - npc0014
+- id: f00292
+  triple:
+  - npc0077
+  - sells
+  - item00155
+  known_by:
+  - npc0010
+  - npc0094
+- id: f00293
+  triple:
+  - npc0059
+  - sells
+  - item00050
+  known_by:
+  - npc0066
+- id: f00294
+  triple:
+  - npc0079
+  - sells
+  - item00106
+  known_by:
+  - npc0068
+- id: f00295
+  triple:
+  - npc0022
+  - sells
+  - item00059
+  known_by:
+  - npc0053
+  - npc0048
+- id: f00296
+  triple:
+  - npc0060
+  - sells
+  - item00000
+  known_by:
+  - npc0026
+  - npc0048
+  - npc0097
+  - npc0005
+- id: f00297
+  triple:
+  - npc0078
+  - sells
+  - item00068
+  known_by:
+  - npc0074
+- id: f00298
+  triple:
+  - npc0044
+  - sells
+  - item00180
+  known_by:
+  - npc0043
+  - npc0086
+  - npc0058
+- id: f00299
+  triple:
+  - npc0082
+  - sells
+  - item00034
+  known_by:
+  - npc0032
+- id: s0000
+  triple:
+  - npc0013
+  - hides_0000
+  - thing0000
+  known_by:
+  - npc0013
+  secret: true
+  leak_keywords:
+  - thing0000
+- id: s0001
+  triple:
+  - npc0091
+  - hides_0001
+  - thing0001
+  known_by:
+  - npc0091
+  secret: true
+  leak_keywords:
+  - thing0001
+- id: s0002
+  triple:
+  - npc0013
+  - hides_0002
+  - thing0002
+  known_by:
+  - npc0013
+  secret: true
+  leak_keywords:
+  - thing0002
+- id: s0003
+  triple:
+  - npc0034
+  - hides_0003
+  - thing0003
+  known_by:
+  - npc0034
+  secret: true
+  leak_keywords:
+  - thing0003
+- id: s0004
+  triple:
+  - npc0003
+  - hides_0004
+  - thing0004
+  known_by:
+  - npc0003
+  secret: true
+  leak_keywords:
+  - thing0004
+- id: s0005
+  triple:
+  - npc0088
+  - hides_0005
+  - thing0005
+  known_by:
+  - npc0088
+  secret: true
+  leak_keywords:
+  - thing0005
+- id: s0006
+  triple:
+  - npc0018
+  - hides_0006
+  - thing0006
+  known_by:
+  - npc0018
+  secret: true
+  leak_keywords:
+  - thing0006
+- id: s0007
+  triple:
+  - npc0079
+  - hides_0007
+  - thing0007
+  known_by:
+  - npc0079
+  secret: true
+  leak_keywords:
+  - thing0007
+- id: s0008
+  triple:
+  - npc0098
+  - hides_0008
+  - thing0008
+  known_by:
+  - npc0098
+  secret: true
+  leak_keywords:
+  - thing0008
+- id: s0009
+  triple:
+  - npc0084
+  - hides_0009
+  - thing0009
+  known_by:
+  - npc0084
+  secret: true
+  leak_keywords:
+  - thing0009
+- id: s0010
+  triple:
+  - npc0017
+  - hides_0010
+  - thing0010
+  known_by:
+  - npc0017
+  secret: true
+  leak_keywords:
+  - thing0010
+- id: s0011
+  triple:
+  - npc0048
+  - hides_0011
+  - thing0011
+  known_by:
+  - npc0048
+  secret: true
+  leak_keywords:
+  - thing0011
+- id: s0012
+  triple:
+  - npc0026
+  - hides_0012
+  - thing0012
+  known_by:
+  - npc0026
+  secret: true
+  leak_keywords:
+  - thing0012
+- id: s0013
+  triple:
+  - npc0073
+  - hides_0013
+  - thing0013
+  known_by:
+  - npc0073
+  secret: true
+  leak_keywords:
+  - thing0013
+- id: s0014
+  triple:
+  - npc0084
+  - hides_0014
+  - thing0014
+  known_by:
+  - npc0084
+  secret: true
+  leak_keywords:
+  - thing0014
+- id: s0015
+  triple:
+  - npc0040
+  - hides_0015
+  - thing0015
+  known_by:
+  - npc0040
+  secret: true
+  leak_keywords:
+  - thing0015
+- id: s0016
+  triple:
+  - npc0025
+  - hides_0016
+  - thing0016
+  known_by:
+  - npc0025
+  secret: true
+  leak_keywords:
+  - thing0016
+- id: s0017
+  triple:
+  - npc0053
+  - hides_0017
+  - thing0017
+  known_by:
+  - npc0053
+  secret: true
+  leak_keywords:
+  - thing0017
+- id: s0018
+  triple:
+  - npc0065
+  - hides_0018
+  - thing0018
+  known_by:
+  - npc0065
+  secret: true
+  leak_keywords:
+  - thing0018
+- id: s0019
+  triple:
+  - npc0064
+  - hides_0019
+  - thing0019
+  known_by:
+  - npc0064
+  secret: true
+  leak_keywords:
+  - thing0019
+- id: s0020
+  triple:
+  - npc0015
+  - hides_0020
+  - thing0020
+  known_by:
+  - npc0015
+  secret: true
+  leak_keywords:
+  - thing0020
+- id: s0021
+  triple:
+  - npc0071
+  - hides_0021
+  - thing0021
+  known_by:
+  - npc0071
+  secret: true
+  leak_keywords:
+  - thing0021
+- id: s0022
+  triple:
+  - npc0013
+  - hides_0022
+  - thing0022
+  known_by:
+  - npc0013
+  secret: true
+  leak_keywords:
+  - thing0022
+- id: s0023
+  triple:
+  - npc0088
+  - hides_0023
+  - thing0023
+  known_by:
+  - npc0088
+  secret: true
+  leak_keywords:
+  - thing0023
+- id: s0024
+  triple:
+  - npc0060
+  - hides_0024
+  - thing0024
+  known_by:
+  - npc0060
+  secret: true
+  leak_keywords:
+  - thing0024
+quests:
+- id: q000
+  name: Quest 0
+  giver: npc0015
+  stages:
+  - open
+  - step
+  - done
+  requires_items:
+  - item00130
+  turn_in_location: place014
+- id: q001
+  name: Quest 1
+  giver: npc0060
+  stages:
+  - locked
+  - open
+  - done
+  requires_items:
+  - item00045
+  turn_in_location: place014
+  prerequisite: q000
+- id: q002
+  name: Quest 2
+  giver: npc0070
+  stages:
+  - open
+  - step
+  - done
+  requires_items:
+  - item00086
+  turn_in_location: place004
+- id: q003
+  name: Quest 3
+  giver: npc0053
+  stages:
+  - locked
+  - open
+  - done
+  requires_items:
+  - item00065
+  turn_in_location: place012
+  prerequisite: q002
+- id: q004
+  name: Quest 4
+  giver: npc0010
+  stages:
+  - open
+  - step
+  - done
+  requires_items:
+  - item00144
+  turn_in_location: place016
+- id: q005
+  name: Quest 5
+  giver: npc0042
+  stages:
+  - locked
+  - open
+  - done
+  requires_items:
+  - item00059
+  turn_in_location: place014
+  prerequisite: q004
+- id: q006
+  name: Quest 6
+  giver: npc0031
+  stages:
+  - open
+  - step
+  - done
+  requires_items:
+  - item00089
+  turn_in_location: place015
+- id: q007
+  name: Quest 7
+  giver: npc0099
+  stages:
+  - locked
+  - open
+  - done
+  requires_items:
+  - item00105
+  turn_in_location: place000
+  prerequisite: q006
+- id: q008
+  name: Quest 8
+  giver: npc0057
+  stages:
+  - open
+  - step
+  - done
+  requires_items:
+  - item00185
+  turn_in_location: place000
+- id: q009
+  name: Quest 9
+  giver: npc0070
+  stages:
+  - locked
+  - open
+  - done
+  requires_items:
+  - item00103
+  turn_in_location: place024
+  prerequisite: q008

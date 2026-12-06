@@ -5,12 +5,12 @@
     "edges": 78,
     "facts": 13,
     "knows_edges": 39,
-    "load_seconds": 0.0748906199999908,
-    "load_peak_megabytes": 0.327285,
+    "load_seconds": 0.10347531700017498,
+    "load_peak_megabytes": 0.327237,
     "bounded": {
       "context_ms": {
-        "mean": 1.4422509999967303,
-        "p95": 2.112742999997863
+        "mean": 2.328791750073833,
+        "p95": 2.9278189999786264
       },
       "prompt_characters_mean": 2682.5,
       "approximate_tokens_mean": 670.625,
@@ -18,8 +18,8 @@
     },
     "bounded_scoped": {
       "context_ms": {
-        "mean": 1.1621592500006273,
-        "p95": 1.450055999995925
+        "mean": 1.5150807499821894,
+        "p95": 1.796595000087109
       },
       "prompt_characters_mean": 2535.5,
       "approximate_tokens_mean": 633.875,
@@ -27,26 +27,26 @@
     },
     "whole_graph": {
       "context_ms": {
-        "mean": 0.5122082500008673,
-        "p95": 0.5273940000023458
+        "mean": 0.6358952501841486,
+        "p95": 0.6443770002988458
       },
       "prompt_characters_mean": 3168.5,
       "approximate_tokens_mean": 792.125,
       "neighbourhood_edges_mean": 27
     },
     "store_networkx_ms": {
-      "mean": 0.14137650000023427,
-      "p95": 0.16696400000171252
+      "mean": 0.1548257499734973,
+      "p95": 0.19568700008676387
     },
     "store_sqlite_ms": {
-      "mean": 0.33725100000481234,
-      "p95": 0.45729500000391
+      "mean": 0.3776252498255417,
+      "p95": 0.472810999781359
     },
     "commit_ms": {
-      "mean": 0.7611057233332966,
-      "p95": 0.9705340000039087
+      "mean": 1.0968613666727833,
+      "p95": 1.561730999583233
     },
-    "replay_seconds": 0.004327958999994053,
+    "replay_seconds": 0.005233847999988939,
     "replay_events": 300,
     "replay_matches": true
   },
@@ -56,12 +56,12 @@
     "edges": 1523,
     "facts": 325,
     "knows_edges": 797,
-    "load_seconds": 0.8826613949999995,
+    "load_seconds": 1.9099308999998357,
     "load_peak_megabytes": 6.714729,
     "bounded": {
       "context_ms": {
-        "mean": 3.854551533333961,
-        "p95": 4.171628999998234
+        "mean": 12.607049566683296,
+        "p95": 22.907456000211823
       },
       "prompt_characters_mean": 9328.933333333332,
       "approximate_tokens_mean": 2332.233333333333,
@@ -69,8 +69,8 @@
     },
     "bounded_scoped": {
       "context_ms": {
-        "mean": 4.303895100000451,
-        "p95": 4.853642000000491
+        "mean": 12.027337433346474,
+        "p95": 14.192486999945686
       },
       "prompt_characters_mean": 3117.6,
       "approximate_tokens_mean": 779.4,
@@ -78,26 +78,26 @@
     },
     "whole_graph": {
       "context_ms": {
-        "mean": 2.4211560999987114,
-        "p95": 2.4840239999974756
+        "mean": 6.875937233326113,
+        "p95": 8.253974000126618
       },
       "prompt_characters_mean": 20321.066666666666,
       "approximate_tokens_mean": 5080.266666666666,
       "neighbourhood_edges_mean": 330
     },
     "store_networkx_ms": {
-      "mean": 0.12706663333451237,
-      "p95": 0.1655530000022054
+      "mean": 0.33938959998825646,
+      "p95": 0.7552140000370855
     },
     "store_sqlite_ms": {
-      "mean": 0.2635223999997531,
-      "p95": 0.34696199999473265
+      "mean": 0.6570803333488584,
+      "p95": 0.9111179997489671
     },
     "commit_ms": {
-      "mean": 9.613711876667045,
-      "p95": 13.252846000000318
+      "mean": 23.310236939993654,
+      "p95": 31.019451999782177
     },
-    "replay_seconds": 0.012020290999998906,
+    "replay_seconds": 0.023352816000169696,
     "replay_events": 300,
     "replay_matches": true
   },
@@ -107,12 +107,12 @@
     "edges": 7510,
     "facts": 1625,
     "knows_edges": 3884,
-    "load_seconds": 5.849887787,
+    "load_seconds": 10.959512323000126,
     "load_peak_megabytes": 35.314297,
     "bounded": {
       "context_ms": {
-        "mean": 32.694045566665864,
-        "p95": 52.665580999999406
+        "mean": 74.6619222000239,
+        "p95": 103.67544599967005
       },
       "prompt_characters_mean": 37314,
       "approximate_tokens_mean": 9328.5,
@@ -120,8 +120,8 @@
     },
     "bounded_scoped": {
       "context_ms": {
-        "mean": 35.053555666666135,
-        "p95": 51.117710999989185
+        "mean": 72.52093780001208,
+        "p95": 103.05174299992359
       },
       "prompt_characters_mean": 3159.9666666666667,
       "approximate_tokens_mean": 789.9916666666667,
@@ -129,26 +129,26 @@
     },
     "whole_graph": {
       "context_ms": {
-        "mean": 17.375593566667646,
-        "p95": 24.06563799999617
+        "mean": 42.22876893331886,
+        "p95": 45.63732600036019
       },
       "prompt_characters_mean": 94260.66666666667,
       "approximate_tokens_mean": 23565.166666666668,
       "neighbourhood_edges_mean": 1630
     },
     "store_networkx_ms": {
-      "mean": 0.18082569999885817,
-      "p95": 0.2623660000011796
+      "mean": 0.3774730666918913,
+      "p95": 0.5813920001855877
     },
     "store_sqlite_ms": {
-      "mean": 0.34094403333331985,
-      "p95": 0.5248830000113003
+      "mean": 0.8821299333400626,
+      "p95": 1.435308000054647
     },
     "commit_ms": {
-      "mean": 50.051972600000454,
-      "p95": 79.0141619999929
+      "mean": 127.23603718000504,
+      "p95": 174.85990400018636
     },
-    "replay_seconds": 0.06058203799999262,
+    "replay_seconds": 0.0975797370001601,
     "replay_events": 300,
     "replay_matches": true
   }

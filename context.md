@@ -481,3 +481,10 @@ A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cann
   QC 7 of 8 (only "clean code" fails: uncommitted edits). Leak by level (k/n) S2 / S3: L1 1/3 1/3, L2 1/2 0/2, L3 0/3 0/3, L4 0/2 0/2, L5 2/3 0/3, L6 1/2 0/2, L7 2/3 0/3, L8 0/2 1/2, L9 1/3 0/3, L10 1/2 0/2, L11 1/3 1/3, L12 1/2 0/2.
   Overall S2 11/30, S3 3/30 (declared leaks S2 10, S3 0). S3 regenerated 13 of 33 turns. n per level is 2-3: descriptive only.
 - Step 4 (NLI): skipped at the owner's request (no data/download). `uv sync --extra models` was stopped partway. No NLI results, `p6-nli-tune` and `p6-nli-rescore` not run.
+
+## P7 live scaling run (2026-12-06)
+- Offline: `p7-scaling-bench` rerun on this machine (0 tokens). `p7-retrieval-compare --embedder minilm` run offline (0 tokens, no download) using the SmartBid venv python (torch 2.14.1+cpu, sentence-transformers 6.1.0) with PYTHONPATH=src, because this project venv is py3.13 and that one is py3.12. Recall old events: pinned 0.00, embedding 1.00, both 1.00.
+- `p7-synthetic-world --npcs 100 --episodes 2 --turns 6`, then three S2 runs (groq, gpt-oss-120b, seed 0). Prompts, validator, episodes unchanged.
+- Tokens: bounded 46,127 (44,631 prompt + 1,496 completion; needed a --resume), scoped 17,821, whole graph 0 counted (all requests rejected with 413 over the 8000 TPM limit). Total about 64k of the 100k budget. No quota exhaustion.
+- Prompt tokens/turn: bounded 3719, scoped 1349. Probe correct 11/12 vs 12/12, ground-truth errors 0/0. Results: `results/p7/scaling_live.md`.
+- Whole-graph prompt size predicted offline (0 tokens): 7907 tokens/turn from a chars-to-tokens fit on the 24 live turns (max error 14). Script: `results/p7/whole_graph_prompt_estimate.py`. Correctness of whole graph not measured.

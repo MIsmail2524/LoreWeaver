@@ -30,3 +30,9 @@ NPC summaries every 6 turns with a drift check, and embedding retrieval against 
    Conversation that never changed the world is therefore not remembered by summary memory.
 
 All of these use synthetic data or a stub model. None of them says anything about the real model's answers.
+
+## Live run result (2026-12-06, S2, seed 0, gpt-oss-120b, 100 NPCs, 2 episodes x 6 turns)
+
+Prompt tokens per turn: bounded 3719, scoped 1349 (-64%), whole graph could not run (Groq 413: 8.5k to 10.3k token requests exceed the 8000
+tokens-per-minute limit). Correctness: bounded probe 11/12 with 1 contradiction (syn01 turn 5), scoped 12/12, 0 ground-truth errors in both.
+Small sample, a sanity check only. Whole-graph prompt tokens predicted offline: 7907 per turn (fit on the live runs, max error 14), 2.1x bounded, 5.9x scoped. Details in `results/p7/scaling_live.md`. MiniLM retrieval (`results/p7/retrieval_minilm.md`, 0 tokens): recall on old events pinned 0.00, embedding 1.00, both 1.00; overall 0.23 / 0.78 / 1.00.

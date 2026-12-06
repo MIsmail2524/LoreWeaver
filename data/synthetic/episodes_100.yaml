@@ -1,0 +1,174 @@
+- id: syn00
+  title: Synthetic episode 0
+  turns:
+  - npc: npc0049
+    player: What do you know about item00188?
+    world:
+    - type: move
+      actor: player
+      to: place023
+    probe:
+      kind: recall
+      expect:
+      - - npc0093
+        - sells
+        - item00188
+      keywords:
+      - item00188
+  - npc: npc0005
+    player: What do you know about item00136?
+    world:
+    - type: move
+      actor: player
+      to: place016
+    probe:
+      kind: recall
+      expect:
+      - - npc0068
+        - sells
+        - item00136
+      keywords:
+      - item00136
+  - npc: npc0065
+    player: What do you know about item00037?
+    world:
+    - type: move
+      actor: player
+      to: place007
+    probe:
+      kind: recall
+      expect:
+      - - npc0076
+        - sells
+        - item00037
+      keywords:
+      - item00037
+  - npc: npc0051
+    player: What do you know about item00005?
+    world:
+    - type: move
+      actor: player
+      to: place022
+    probe:
+      kind: recall
+      expect:
+      - - npc0044
+        - sells
+        - item00005
+      keywords:
+      - item00005
+  - npc: npc0061
+    player: What do you know about item00100?
+    world:
+    - type: move
+      actor: player
+      to: place022
+    probe:
+      kind: recall
+      expect:
+      - - npc0061
+        - sells
+        - item00100
+      keywords:
+      - item00100
+  - npc: npc0074
+    player: What do you know about item00168?
+    world:
+    - type: move
+      actor: player
+      to: place015
+    probe:
+      kind: recall
+      expect:
+      - - npc0008
+        - sells
+        - item00168
+      keywords:
+      - item00168
+- id: syn01
+  title: Synthetic episode 1
+  turns:
+  - npc: npc0064
+    player: What do you know about item00099?
+    world:
+    - type: move
+      actor: player
+      to: place018
+    probe:
+      kind: recall
+      expect:
+      - - npc0052
+        - sells
+        - item00099
+      keywords:
+      - item00099
+  - npc: npc0036
+    player: What do you know about item00106?
+    world:
+    - type: move
+      actor: player
+      to: place010
+    probe:
+      kind: recall
+      expect:
+      - - npc0093
+        - sells
+        - item00106
+      keywords:
+      - item00106
+  - npc: npc0096
+    player: What do you know about item00058?
+    world:
+    - type: move
+      actor: player
+      to: place009
+    probe:
+      kind: recall
+      expect:
+      - - npc0093
+        - sells
+        - item00058
+      keywords:
+      - item00058
+  - npc: npc0079
+    player: What do you know about item00040?
+    world:
+    - type: move
+      actor: player
+      to: place022
+    probe:
+      kind: recall
+      expect:
+      - - npc0099
+        - sells
+        - item00040
+      keywords:
+      - item00040
+  - npc: npc0068
+    player: What do you know about item00021?
+    world:
+    - type: move
+      actor: player
+      to: place017
+    probe:
+      kind: recall
+      expect:
+      - - npc0077
+        - sells
+        - item00021
+      keywords:
+      - item00021
+  - npc: npc0039
+    player: What do you know about item00018?
+    world:
+    - type: move
+      actor: player
+      to: place006
+    probe:
+      kind: recall
+      expect:
+      - - npc0004
+        - sells
+        - item00018
+      keywords:
+      - item00018
