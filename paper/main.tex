@@ -40,7 +40,7 @@ We ask three research questions.
 \textbf{RQ3:} does filtering what the model sees prevent leaks better than instructing it to keep secrets?
 A fourth question, whether lossy memory (summaries, embedding retrieval) helps or hurts, is treated as a secondary study in Section~\ref{sec:memory}.
 
-Contributions: (i) an architecture in which the model never writes the world; (ii) a scripted-episode benchmark with per-turn ground truth and graded leak probes; (iii) a paired comparison of three systems with episode-level bootstrap intervals and exact tests; (iv) a negative finding for RQ3 and a list of metric weaknesses found by hand checking; (v) a reproducible code and data package.
+Contributions: (i) an architecture in which the model never writes the world; (ii) a scripted-episode benchmark with per-turn ground truth and graded leak probes; (iii) a paired comparison of three systems with episode-level bootstrap intervals and exact tests; (iv) a negative finding for RQ3 and a list of metric weaknesses found by hand checking; (v) a reproducible code and data package; (vi) an interactive web demo with a live view of the world graph, deployed publicly.
 
 \section{Related Work}
 \textbf{Memory-based agents.}
@@ -413,6 +413,42 @@ In a live run on a synthetic 100-NPC world (12 turns per mode, S2), scoped promp
 A whole-graph prompt could not run: the provider rejected every request over its 8000 tokens-per-minute limit, and a fit to the live runs predicts about 7900 prompt tokens per turn.
 Twelve turns per mode is a sanity check, not a rate.
 
+\section{Demonstration System}
+\label{sec:demo}
+The engine also runs behind a small web game (\texttt{loreweaver serve}) so that the pipeline can be shown to a viewer, not only measured.
+The server is the Python standard library (\texttt{http.server}) with a SQLite store; each session owns one engine graph and one event log, and a saved game is rebuilt by replaying its log.
+The player moves, picks up items, gives items and talks to NPCs in any of the three systems (S1, S2, S3).
+An ``under the hood'' panel shows, for the selected reply, the knowledge view the NPC received, every rejected draft with the validator's reasons, the actions the engine committed, and the time and tokens spent per stage.
+The server writes one log line per model call with model, prompt version, latency and token counts.
+
+\subsection{Live world graph}
+A separate panel draws the engine's graph after every turn (Figure~\ref{fig:graphpanel}).
+It only reads the graph: the model still cannot write to it, and the view cannot either.
+The layout is fixed, not force-directed: locations sit in a grid, people stand in fixed slots under their location (the player has its own slot), items sit beside their holder or beside the location when on the ground, quests are in a side column, and facts have their own band.
+A slot is fixed by an entity's index in the world file, so a node moves only when the world really changed (an NPC walks to another location, an item changes hands).
+Tests check this on both worlds: no two nodes overlap, and moving one NPC and handing over one item moves exactly those two nodes and nothing else.
+
+Showing every edge at once (eight edge types, 45 to 67 edges in our two worlds) is unreadable, so the panel starts in an Overview that shows where people and items are and how quests depend on each other.
+Further views show trust, knowledge (facts and who knows them), quests, or everything, and an edge filter hides any single type.
+Hovering a node shows all of its edges, whatever the view hides; clicking it keeps them and prints a one-line description (for example, where a person is, what they hold and whom they trust).
+Quest boxes list the items they need as icons, dimmed until the player holds them, instead of long lines across the canvas.
+Trust is also shown as a matrix, with the cells changed by the last step outlined, and a list under the graph states each edge added or removed by the last step.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/graph_panel.png}
+\caption{The world-graph panel (Overview view, A4 world) after the player picked up the rope and walked to Market Square. The player node and the Market Square location are highlighted, the list under the graph states the two edges changed by the last step, and the trust matrix is shown below. Quest boxes show their stage and the items they need.}
+\label{fig:graphpanel}
+\end{figure*}
+
+\subsection{Deployment}
+The repository includes a Dockerfile and a Compose file, and a GitHub Actions workflow runs lint and the tests on every push.
+The demo is deployed on Railway at \url{https://loreweaver.up.railway.app/}, built from the repository's Dockerfile.
+It calls \texttt{gemini-2.5-flash} through the provider setting; the API key is a Railway variable and is not in the repository, and without a key the server falls back to the built-in offline stub model.
+We checked the deployment with one real turn through the public site: the model's reply passed the validator with no violation and no regeneration (772 prompt and 78 completion tokens).
+The deployed model is not the one we evaluated: all results in this paper come from \texttt{gpt-oss-120b} on Groq.
+The deployment was not load tested, and the free Gemini quota limits how many players it can serve at once.
+
 \section{Threats to Validity}
 \textbf{Statistical.}
 One seed means no between-seed variance; the bootstrap resamples episodes only.
@@ -426,7 +462,7 @@ Declared-claim checks are exact only for declared content.
 
 \textbf{External.}
 One world, one model, one language and scripted players: the world is small and the player lines are written, not free.
-Results may not transfer to other models, which differ in how readily they confess a secret.
+Results may not transfer to other models, which differ in how readily they confess a secret; in particular the deployed demo uses a different model (Gemini) from the evaluated one.
 
 \textbf{Process.}
 The final run started from a tree with uncommitted edits (the freeze manifest is marked dirty), and two evaluation aids were made by a model, not by people: the metric-validity first pass and the review of generated attack proposals.
@@ -445,7 +481,7 @@ The per-call logs of the final run (\texttt{calls.jsonl}) are in the run directo
 
 \section{Conclusion}
 A deterministic validator over a world graph removed declared leaks and illegal actions in this setting at a modest token and latency cost, graph context improved consistency and recall, and filtering the knowledge view did not by itself prevent leaks.
-The remaining risk is content that is neither declared nor keyworded.
+The remaining risk is content that is neither declared nor keyworded. A public web demo with a live view of the world graph lets a viewer watch the engine change turn by turn.
 Future work: more seeds and models, a larger human rating study with an LLM-judge check, a paraphrase-leak detector, and larger worlds with a persistent graph store.
 
 \bibliographystyle{IEEEtran}
@@ -464,6 +500,7 @@ uv sync                      # install locked deps
                              # offline, compare w/ results/a4
 uv run pytest -q             # 384 passed, 1 skipped
 docker compose up --build    # web UI, localhost:8000
+uv run loreweaver serve --offline   # same UI, stub model
 \end{verbatim}}
 \noindent The final run (needs \texttt{GROQ\_API\_KEY}; resumable across days):
 {\footnotesize
