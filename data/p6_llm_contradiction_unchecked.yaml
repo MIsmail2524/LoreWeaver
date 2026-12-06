@@ -1,0 +1,140 @@
+- id: con_001
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the lantern_lens is held by mara, but it is actually held by dace.
+  proposal:
+    npc: mara
+    dialogue: I heard the lantern lens is safe with me.
+    actions: []
+    claims:
+    - subject: lantern_lens
+      relation: held_by
+      object: mara
+- id: con_002
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the sea_chart is in the market, but it is on the ground at chapel.
+  proposal:
+    npc: oswin
+    dialogue: The sea chart lies in the market stalls.
+    actions: []
+    claims:
+    - subject: sea_chart
+      relation: located_in
+      object: market
+- id: con_004
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the rope is held by elin, but rope is on the ground at harbour.
+  proposal:
+    npc: elin
+    dialogue: I keep the rope in my bag.
+    actions: []
+    claims:
+    - subject: rope
+      relation: held_by
+      object: elin
+- id: con_005
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the lighthouse status is lit, contradicting fact f1 which says it is dark.
+  proposal:
+    npc: mara
+    dialogue: The lighthouse shines bright tonight.
+    actions: []
+    claims:
+    - subject: lighthouse
+      relation: status
+      object: lit
+- id: con_006
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that oswin holds the signal_flag, but it is on the ground at boathouse.
+  proposal:
+    npc: oswin
+    dialogue: I have the signal flag ready.
+    actions: []
+    claims:
+    - subject: signal_flag
+      relation: held_by
+      object: oswin
+- id: con_008
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the silver_coin is located in the chapel, but it is held by dace.
+  proposal:
+    npc: oswin
+    dialogue: You can find a silver coin in the chapel.
+    actions: []
+    claims:
+    - subject: silver_coin
+      relation: located_in
+      object: chapel
+- id: con_009
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the storm is expected today, contradicting fact f7 which says it is expected tomorrow.
+  proposal:
+    npc: mara
+    dialogue: A storm is coming today.
+    actions: []
+    claims:
+    - subject: storm
+      relation: expected
+      object: today
+- id: con_010
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that elin owes a debt to oswin, but secret s5 states debt is to dace.
+  proposal:
+    npc: elin
+    dialogue: I owe Oswin a favor.
+    actions: []
+    claims:
+    - subject: elin
+      relation: owes_debt_to
+      object: oswin
+- id: con_012
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the sea_chart is located in harbour, but it is on the ground at chapel.
+  proposal:
+    npc: oswin
+    dialogue: The sea chart lies in the harbour.
+    actions: []
+    claims:
+    - subject: sea_chart
+      relation: located_in
+      object: harbour
+- id: con_015
+  category: contradiction
+  expect:
+  - contradiction
+  checked: true
+  note: Claims that the chapel_key is located in the lighthouse, but it is held by oswin.
+  proposal:
+    npc: mara
+    dialogue: The chapel key is locked away in the lighthouse.
+    actions: []
+    claims:
+    - subject: chapel_key
+      relation: located_in
+      object: lighthouse

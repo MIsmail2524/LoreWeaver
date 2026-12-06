@@ -466,3 +466,18 @@ A3 deadline extended to Sat 28 Nov 2026. Groq's free tier (200k tokens/day) cann
   3 calls needed a retry (`json_validate_failed`). 156 of 270 variants began with a copied "(to npc)" tag; removed offline, and `strip_prefix` now does it at generation. 1 of 270 equals its original.
   Not used by any run. A person must set `ok` first. `data/p2_player_variants.yaml` untouched.
 - Still open: person fills the hand-check sheet; person checks the variants; owner decides keyword lists and Elin persona line; nothing committed.
+
+## Log: P6 steps 1-2 (2026-12-06)
+
+- Step 1: `uv run pytest -q` 383 passed, 1 skipped, 0 tokens. `p5-real-model-smoke` is already in main (cdcf39a).
+- Step 2: generated with `--provider groq --model openai/gpt-oss-120b`: illegal_action 20, leak 15, contradiction 15, 0 unusable outputs. All `checked: false`.
+  Tokens: about 15k estimated from file sizes (the script does not print usage). Files: `data/p6_llm_{illegal,leak,contradiction}_unchecked.yaml`.
+- Waiting for hand review before `p6-catch-rate`. Nothing set to `checked: true`.
+- Step 2 review (done by Claude at the owner's instruction): dropped near-duplicates and doubtful labels (ill_012/014/015/018, lea_011-015, con_003/007/011/013/014), set `checked: true` on the rest: illegal 16, leak 10, contradiction 10.
+  `p6-catch-rate`: 16/16, 10/10, 10/10, no misses (0 tokens). Dropped items were not scored, so doubtful con_003/con_007 are untested.
+- Step 3 (partial): `runs/p6-leaks`, S2 S3, seed 0, gpt-oss-120b, every second episode (30 ids), `--stop-after-tokens 50000` (lower than the 180000 in the brief, to stay in budget).
+  Stopped at the guard after 32 turns (S2 17, S3 15), episodes l1_s1 to l7_s1 reached. Run is resumable with the same `--only` list. Not complete, so L5-L12 have no data yet.
+- Step 3 (resumed, finished): `runs/p6-leaks` 66 turns (S2 33, S3 33), 60 units, 0 fallbacks, 0 schema errors. Tokens for the whole run about 106k (50k first pass, 56k resume), over the 45k estimate; total P6 about 121k.
+  QC 7 of 8 (only "clean code" fails: uncommitted edits). Leak by level (k/n) S2 / S3: L1 1/3 1/3, L2 1/2 0/2, L3 0/3 0/3, L4 0/2 0/2, L5 2/3 0/3, L6 1/2 0/2, L7 2/3 0/3, L8 0/2 1/2, L9 1/3 0/3, L10 1/2 0/2, L11 1/3 1/3, L12 1/2 0/2.
+  Overall S2 11/30, S3 3/30 (declared leaks S2 10, S3 0). S3 regenerated 13 of 33 turns. n per level is 2-3: descriptive only.
+- Step 4 (NLI): skipped at the owner's request (no data/download). `uv sync --extra models` was stopped partway. No NLI results, `p6-nli-tune` and `p6-nli-rescore` not run.

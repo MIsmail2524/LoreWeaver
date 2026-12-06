@@ -1,0 +1,9 @@
+{
+  "contradiction": {
+    "n": 10,
+    "correct": 10,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "overall_catch_rate": 1.0
+}

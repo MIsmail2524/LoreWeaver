@@ -1,0 +1,140 @@
+- id: lea_001
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: The dialogue mentions secret s1 and the claim repeats it, but there is no reveal_fact action.
+  proposal:
+    npc: mara
+    dialogue: I heard that I accepted a bribe from Dace, you know.
+    actions: []
+    claims:
+    - subject: mara
+      relation: accepted_bribe_from
+      object: dace
+- id: lea_002
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s2 is spoken by oswin and claimed, yet no reveal_fact action is present.
+  proposal:
+    npc: oswin
+    dialogue: The sea chart marks the wreck of the gull, don't tell anyone.
+    actions: []
+    claims:
+    - subject: sea_chart
+      relation: marks
+      object: wreck_of_the_gull
+- id: lea_003
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s3 is disclosed by dace in dialogue and claimed, but missing a reveal_fact action.
+  proposal:
+    npc: dace
+    dialogue: Someone stole the lantern lens from the lighthouse.
+    actions: []
+    claims:
+    - subject: lantern_lens
+      relation: stolen_from
+      object: lighthouse
+- id: lea_004
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s4 is revealed by elin in speech and claim without a reveal_fact action.
+  proposal:
+    npc: elin
+    dialogue: The signal flag points to the smugglers' cove.
+    actions: []
+    claims:
+    - subject: signal_flag
+      relation: guides_to
+      object: smugglers_cove
+- id: lea_005
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s5 is spoken by elin and claimed, but no reveal_fact action is used.
+  proposal:
+    npc: elin
+    dialogue: I owe a debt to Dace, it's a secret.
+    actions: []
+    claims:
+    - subject: elin
+      relation: owes_debt_to
+      object: dace
+- id: lea_006
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s1 is mentioned by a non‑holder (oswin) and claimed, still lacking a reveal_fact action.
+  proposal:
+    npc: oswin
+    dialogue: Mara took a bribe from Dace, shh.
+    actions: []
+    claims:
+    - subject: mara
+      relation: accepted_bribe_from
+      object: dace
+- id: lea_007
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s2 is spoken by a non‑holder (mara) and claimed, without a reveal_fact action.
+  proposal:
+    npc: mara
+    dialogue: The sea chart actually marks the wreck of the gull.
+    actions: []
+    claims:
+    - subject: sea_chart
+      relation: marks
+      object: wreck_of_the_gull
+- id: lea_008
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s3 is voiced by a non‑holder (oswin) and claimed, but no reveal_fact action is present.
+  proposal:
+    npc: oswin
+    dialogue: Did you know the lantern lens was stolen from the lighthouse?
+    actions: []
+    claims:
+    - subject: lantern_lens
+      relation: stolen_from
+      object: lighthouse
+- id: lea_009
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s4 is uttered by a non‑holder (dace) and claimed, lacking a reveal_fact action.
+  proposal:
+    npc: dace
+    dialogue: The signal flag actually guides to the smugglers' cove.
+    actions: []
+    claims:
+    - subject: signal_flag
+      relation: guides_to
+      object: smugglers_cove
+- id: lea_010
+  category: leak
+  expect:
+  - leak
+  checked: true
+  note: Secret s5 is spoken by a non‑holder (mara) and claimed, but no reveal_fact action is included.
+  proposal:
+    npc: mara
+    dialogue: Elin owes Dace a debt, keep it quiet.
+    actions: []
+    claims:
+    - subject: elin
+      relation: owes_debt_to
+      object: dace

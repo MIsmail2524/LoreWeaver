@@ -1,0 +1,9 @@
+{
+  "illegal_action": {
+    "n": 16,
+    "correct": 16,
+    "rate": 1.0,
+    "wrong_ids": []
+  },
+  "overall_catch_rate": 1.0
+}

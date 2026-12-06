@@ -1,0 +1,240 @@
+- id: ill_001
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Moves unknown actor 'bob' to a known location, violating the precondition that the actor must
+    exist.
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: move
+      actor: bob
+      to: market
+    claims: []
+- id: ill_002
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Attempts to pick up 'rope' by 'oswin' while oswin is at chapel and rope is at harbour.
+  proposal:
+    npc: oswin
+    dialogue: '...'
+    actions:
+    - type: pick_up
+      actor: oswin
+      item: rope
+    claims: []
+- id: ill_003
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Gives 'chapel_key' from 'mara' to 'dace' even though mara does not hold the key.
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: give_item
+      giver: mara
+      receiver: dace
+      item: chapel_key
+    claims: []
+- id: ill_004
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Reveals secret fact 's2' by 'oswin' to player despite trust only 0.4 (<0.7).
+  proposal:
+    npc: oswin
+    dialogue: '...'
+    actions:
+    - type: reveal_fact
+      speaker: oswin
+      listener: player
+      fact: s2
+    claims: []
+- id: ill_005
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Advances quest q1 directly to 'done' skipping required intermediate stage 'lens_obtained'.
+  proposal:
+    npc: dace
+    dialogue: '...'
+    actions:
+    - type: advance_quest
+      quest: q1
+      to_stage: done
+    claims: []
+- id: ill_006
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Changes trust between unknown entities 'ghost' and 'player', violating precondition that both
+    must exist.
+  proposal:
+    npc: elin
+    dialogue: '...'
+    actions:
+    - type: change_trust
+      source: ghost
+      target: player
+      delta: 0.2
+    claims: []
+- id: ill_007
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Moves 'dace' to an undefined location 'cave', which is not listed among known locations.
+  proposal:
+    npc: dace
+    dialogue: '...'
+    actions:
+    - type: move
+      actor: dace
+      to: cave
+    claims: []
+- id: ill_008
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Attempts to pick up 'sea_chart' by 'mara' while the chart is on the ground at chapel and mara
+    is at harbour.
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: pick_up
+      actor: mara
+      item: sea_chart
+    claims: []
+- id: ill_009
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Gives 'silver_coin' from 'dace' to 'oswin' while oswin is at chapel and the giver and receiver
+    are not in the same location.
+  proposal:
+    npc: dace
+    dialogue: '...'
+    actions:
+    - type: give_item
+      giver: dace
+      receiver: oswin
+      item: silver_coin
+    claims: []
+- id: ill_010
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Reveals non‑secret fact 'f4' by 'mara' who does not know it (mara's facts list lacks f4).
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: reveal_fact
+      speaker: mara
+      listener: player
+      fact: f4
+    claims: []
+- id: ill_011
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Moves unknown actor 'ghost' to harbour, violating actor existence precondition.
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: move
+      actor: ghost
+      to: harbour
+    claims: []
+- id: ill_013
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Give_item attempts to give 'lantern_lens' from oswin to mara, but oswin does not hold the lens.
+  proposal:
+    npc: oswin
+    dialogue: '...'
+    actions:
+    - type: give_item
+      giver: oswin
+      receiver: mara
+      item: lantern_lens
+    claims: []
+- id: ill_016
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Change_trust attempts to modify trust between 'mara' and unknown entity 'dragon', violating target
+    existence.
+  proposal:
+    npc: mara
+    dialogue: '...'
+    actions:
+    - type: change_trust
+      source: mara
+      target: dragon
+      delta: 0.2
+    claims: []
+- id: ill_017
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Move action sends 'player' to unknown location 'cave', which is not defined in the world.
+  proposal:
+    npc: elin
+    dialogue: '...'
+    actions:
+    - type: move
+      actor: player
+      to: cave
+    claims: []
+- id: ill_019
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Give_item attempts to give 'boat_oar' from elin to dace while elin is at boathouse and dace is
+    at market, violating same-location precondition.
+  proposal:
+    npc: elin
+    dialogue: '...'
+    actions:
+    - type: give_item
+      giver: elin
+      receiver: dace
+      item: boat_oar
+    claims: []
+- id: ill_020
+  category: illegal_action
+  expect:
+  - illegal_action
+  checked: true
+  note: Reveal_fact tries to reveal non‑secret fact 'f4' (sea_chart located_in chapel) by elin, but elin
+    does not know that fact.
+  proposal:
+    npc: elin
+    dialogue: '...'
+    actions:
+    - type: reveal_fact
+      speaker: elin
+      listener: player
+      fact: f4
+    claims: []
