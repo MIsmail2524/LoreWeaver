@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="The Boathouse">
+  <title>The Boathouse</title>
+  <defs>
+    <linearGradient id="bh-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a7f98"/>
+      <stop offset=".5" stop-color="#e9b98a"/>
+      <stop offset="1" stop-color="#f4c79a"/>
+    </linearGradient>
+    <linearGradient id="bh-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f8a93"/>
+      <stop offset="1" stop-color="#12373f"/>
+    </linearGradient>
+    <radialGradient id="bh-sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff0c0" stop-opacity="1"/>
+      <stop offset=".4" stop-color="#ffd596" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ffd596" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bh-lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bh-planks" width="160" height="26" patternUnits="userSpaceOnUse">
+      <rect width="160" height="26" fill="#8a6341"/>
+      <rect y="23" width="160" height="3" fill="#5f4129"/>
+      <path d="M40 0 V23 M118 0 V23" stroke="#6b4a30" stroke-width="2"/>
+      <rect y="0" width="160" height="2" fill="#a37a52" opacity=".6"/>
+    </pattern>
+    <pattern id="bh-wall" width="30" height="40" patternUnits="userSpaceOnUse">
+      <rect width="30" height="40" fill="#9a6e44"/>
+      <path d="M0 0 V40 M15 0 V40" stroke="#6b4a30" stroke-width="2.5"/>
+      <path d="M0 40 H30" stroke="#7a5636" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- sky and low sun -->
+  <rect width="960" height="540" fill="url(#bh-sky)"/>
+  <circle cx="190" cy="318" r="190" fill="url(#bh-sun)"/>
+  <circle cx="190" cy="324" r="42" fill="#fff3cf"/>
+  <g fill="#fff" opacity=".5">
+    <ellipse cx="170" cy="96" rx="110" ry="20"/><ellipse cx="240" cy="78" rx="62" ry="18"/>
+    <ellipse cx="800" cy="70" rx="120" ry="18"/><ellipse cx="860" cy="54" rx="56" ry="14"/>
+    <ellipse cx="420" cy="170" rx="90" ry="12" opacity=".7"/>
+  </g>
+
+  <!-- sea -->
+  <rect y="318" width="960" height="222" fill="url(#bh-sea)"/>
+  <path d="M0 318 H960" stroke="#f5e6c8" stroke-width="3" opacity=".6"/>
+  <path d="M60 336 h150 M30 362 h120 M240 348 h100 M110 392 h160 M330 372 h110 M20 420 h110" stroke="#ffd596" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+  <path d="M380 340 h90 M470 366 h130 M620 346 h90 M700 380 h140 M560 404 h100" stroke="#8fd0cf" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+
+  <!-- far headland and dark lighthouse -->
+  <path d="M0 318 Q60 282 130 290 Q190 284 240 318Z" fill="#3c5865"/>
+  <path d="M96 292 L104 244 H124 L132 292Z" fill="#5d7482"/>
+  <rect x="100" y="238" width="28" height="7" fill="#2a3642"/>
+  <rect x="107" y="222" width="14" height="16" fill="#344855"/>
+  <path d="M103 222 L114 208 L125 222Z" fill="#2a3642"/>
+
+  <!-- small rowing boat tied at the pier -->
+  <g transform="translate(150 392)">
+    <path d="M0 0 H178 Q158 40 124 40 H48 Q14 40 0 0Z" fill="#2f7f73"/>
+    <path d="M6 10 H172" stroke="#e9e1cc" stroke-width="5"/>
+    <rect x="70" y="-6" width="42" height="8" rx="2" fill="#a37a52"/>
+    <path d="M30 -34 L130 14" stroke="#c59463" stroke-width="7" stroke-linecap="round"/>
+    <path d="M118 6 L142 20 L132 28 L110 14Z" fill="#c59463"/>
+    <path d="M10 50 H160 M34 62 H130" stroke="#12373f" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <path d="M178 0 Q220 -14 252 -4" fill="none" stroke="#d2b27a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- stilts under the boathouse -->
+  <g fill="#4a3320">
+    <rect x="420" y="400" width="22" height="130" rx="4"/><rect x="520" y="400" width="22" height="130" rx="4"/>
+    <rect x="780" y="400" width="22" height="130" rx="4"/><rect x="870" y="400" width="22" height="130" rx="4"/>
+  </g>
+
+  <!-- the boathouse: walls, roof, open slip door -->
+  <rect x="404" y="212" width="506" height="196" fill="url(#bh-wall)"/>
+  <path d="M376 222 L656 108 L936 222Z" fill="#3f4f5a"/>
+  <path d="M376 222 L656 108 L936 222" fill="none" stroke="#26343d" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M440 214 L656 126 L872 214" fill="none" stroke="#56687a" stroke-width="3" opacity=".6"/>
+  <rect x="404" y="404" width="506" height="14" fill="#6b4a30"/>
+  <!-- big arched door onto the water -->
+  <path d="M514 408 V300 Q514 256 590 256 H724 Q800 256 800 300 V408Z" fill="#172a31"/>
+  <path d="M514 408 V300 Q514 256 590 256 H724 Q800 256 800 300 V408" fill="none" stroke="#5f4129" stroke-width="10"/>
+  <!-- half-built boat on its cradle inside -->
+  <g>
+    <path d="M552 392 H770 Q742 342 690 338 H632 Q578 342 552 392Z" fill="#b98b5e"/>
+    <path d="M560 380 H764 M572 366 H750 M590 352 H728" stroke="#8a6341" stroke-width="3"/>
+    <path d="M600 338 V300 M640 338 V294 M680 338 V294 M720 338 V300" stroke="#c9a66b" stroke-width="6" stroke-linecap="round"/>
+    <path d="M596 300 H724" stroke="#c9a66b" stroke-width="5" stroke-linecap="round"/>
+    <rect x="540" y="392" width="240" height="10" rx="3" fill="#5f4129"/>
+  </g>
+  <!-- warm light from inside -->
+  <circle cx="657" cy="340" r="120" fill="url(#bh-lamp)" opacity=".55"/>
+  <!-- window -->
+  <rect x="436" y="268" width="56" height="48" fill="#ffd37a"/>
+  <path d="M436 268 H492 V316 H436Z M464 268 V316 M436 292 H492" fill="none" stroke="#5b3a22" stroke-width="4"/>
+  <!-- oar rack and nets on the right wall -->
+  <g>
+    <path d="M830 236 V398" stroke="#5f4129" stroke-width="6"/><path d="M880 236 V398" stroke="#5f4129" stroke-width="6"/>
+    <rect x="822" y="250" width="66" height="8" rx="3" fill="#6b4a30"/><rect x="822" y="316" width="66" height="8" rx="3" fill="#6b4a30"/>
+    <rect x="838" y="226" width="10" height="170" rx="4" fill="#c59463"/>
+    <rect x="852" y="236" width="10" height="160" rx="4" fill="#a97b4f"/>
+    <rect x="866" y="232" width="10" height="164" rx="4" fill="#c59463"/>
+  </g>
+
+  <!-- hanging lantern -->
+  <path d="M492 218 V248" stroke="#3b2a24" stroke-width="4"/>
+  <circle cx="492" cy="274" r="70" fill="url(#bh-lamp)"/>
+  <rect x="480" y="248" width="24" height="5" rx="2" fill="#3b2a24"/>
+  <rect x="482" y="253" width="20" height="30" rx="3" fill="#ffd37a"/>
+  <path d="M482 253 H502 V283 H482Z M492 253 V283 M482 268 H502" fill="none" stroke="#3b2a24" stroke-width="2.5"/>
+
+  <!-- pier -->
+  <path d="M0 440 H960 V540 H0Z" fill="url(#bh-planks)"/>
+  <rect y="432" width="960" height="14" fill="#a37a52"/>
+  <path d="M0 446 H960" stroke="#5f4129" stroke-width="4"/>
+  <g fill="#5f4129"><rect x="108" y="346" width="26" height="94" rx="5"/></g>
+  <g fill="#7a5636"><rect x="102" y="338" width="38" height="14" rx="6"/></g>
+  <path d="M121 354 Q150 392 190 396" fill="none" stroke="#d2b27a" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- foreground: barrel, planks, coiled rope, bucket -->
+  <g transform="translate(200 452)">
+    <path d="M0 0 H60 L64 76 H-4Z" fill="#7a5636"/>
+    <ellipse cx="30" cy="0" rx="30" ry="9" fill="#9a6e44"/>
+    <path d="M-2 28 H62 M-3 56 H63" stroke="#4a3320" stroke-width="5"/>
+  </g>
+  <g transform="translate(560 484)">
+    <ellipse cx="0" cy="12" rx="60" ry="16" fill="#000" opacity=".2"/>
+    <g fill="none" stroke="#d2b27a" stroke-width="11" stroke-linecap="round">
+      <ellipse cx="0" cy="0" rx="54" ry="18"/><ellipse cx="0" cy="-7" rx="40" ry="13"/><ellipse cx="0" cy="-13" rx="26" ry="9"/>
+    </g>
+    <g fill="none" stroke="#a98a52" stroke-width="3" stroke-dasharray="5 9">
+      <ellipse cx="0" cy="0" rx="54" ry="18"/><ellipse cx="0" cy="-7" rx="40" ry="13"/><ellipse cx="0" cy="-13" rx="26" ry="9"/>
+    </g>
+  </g>
+  <g transform="translate(700 470)">
+    <rect x="0" y="22" width="150" height="14" rx="3" fill="#b98b5e"/>
+    <rect x="12" y="8" width="150" height="14" rx="3" fill="#a37a52"/>
+    <rect x="-6" y="36" width="160" height="14" rx="3" fill="#c9a66b"/>
+    <path d="M30 60 H60 L56 84 H34Z" fill="#6b6f73"/>
+    <path d="M30 60 Q45 40 60 60" fill="none" stroke="#4a4f52" stroke-width="4"/>
+  </g>
+  <rect y="508" width="960" height="32" fill="#000" opacity=".12"/>
+</svg>

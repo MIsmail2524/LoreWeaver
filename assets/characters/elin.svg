@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Elin, boatwright">
+  <title>Elin, boatwright</title>
+  <defs>
+    <clipPath id="elin-frame"><rect width="512" height="512" rx="56"/></clipPath>
+    <linearGradient id="elin-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f9fa4"/>
+      <stop offset=".52" stop-color="#efd8ac"/>
+      <stop offset=".52" stop-color="#2c6a6e"/>
+      <stop offset="1" stop-color="#143b3d"/>
+    </linearGradient>
+    <radialGradient id="elin-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#elin-frame)">
+    <!-- background: boathouse at dusk -->
+    <rect width="512" height="512" fill="url(#elin-sky)"/>
+    <ellipse cx="110" cy="92" rx="70" ry="15" fill="#fff" opacity=".4"/>
+    <ellipse cx="150" cy="80" rx="42" ry="12" fill="#fff" opacity=".4"/>
+    <ellipse cx="420" cy="120" rx="58" ry="12" fill="#fff" opacity=".35"/>
+    <path d="M40 300 h70 M150 316 h90 M330 304 h100 M60 350 h120 M300 356 h130 M440 340 h50" stroke="#8fc9c4" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <!-- oars leaning on the wall -->
+    <g>
+      <rect x="40" y="150" width="12" height="300" rx="5" fill="#a97b4f" transform="rotate(8 46 300)"/>
+      <path d="M26 118 L66 118 L60 190 L32 190Z" fill="#c59463" transform="rotate(8 46 300)"/>
+      <rect x="74" y="150" width="12" height="300" rx="5" fill="#8a6341" transform="rotate(14 80 300)"/>
+      <path d="M60 126 L100 126 L94 198 L66 198Z" fill="#a97b4f" transform="rotate(14 80 300)"/>
+    </g>
+    <!-- hanging lantern -->
+    <path d="M440 0 V92" stroke="#3b2a24" stroke-width="4"/>
+    <circle cx="440" cy="126" r="62" fill="url(#elin-glow)"/>
+    <rect x="426" y="92" width="28" height="6" rx="2" fill="#3b2a24"/>
+    <rect x="428" y="98" width="24" height="38" rx="4" fill="#ffd37a"/>
+    <path d="M428 98 H452 V136 H428Z M440 98 V136 M428 117 H452" fill="none" stroke="#3b2a24" stroke-width="3"/>
+    <rect x="426" y="136" width="28" height="6" rx="2" fill="#3b2a24"/>
+
+    <!-- wool shirt -->
+    <path d="M30 512 C34 440 70 398 150 366 L256 392 L362 366 C442 398 478 440 482 512Z" fill="#3f6a63"/>
+    <!-- hair mass behind head and a loose braid over the right shoulder -->
+    <ellipse cx="256" cy="222" rx="92" ry="100" fill="#3b2a24"/>
+    <g fill="#3b2a24">
+      <ellipse cx="344" cy="296" rx="13" ry="17"/><ellipse cx="348" cy="320" rx="13" ry="17"/>
+      <ellipse cx="351" cy="344" rx="12" ry="16"/><ellipse cx="353" cy="368" rx="11" ry="15"/>
+    </g>
+    <path d="M338 304 l22 -7 M341 328 l21 -7 M345 352 l19 -7" stroke="#241913" stroke-width="3" stroke-linecap="round"/>
+    <rect x="344" y="380" width="18" height="9" rx="3" fill="#d9a441"/>
+    <!-- neck -->
+    <rect x="226" y="282" width="60" height="84" fill="#b5805b"/>
+    <!-- leather apron with straps and a tool in the pocket -->
+    <path d="M176 372 L214 354 L226 384 L206 512 H150Z" fill="#7a4e2f"/>
+    <path d="M336 372 L298 354 L286 384 L306 512 H362Z" fill="#7a4e2f"/>
+    <path d="M196 410 H316 L330 512 H182Z" fill="#8f5d38"/>
+    <path d="M196 410 H316" stroke="#5e3a22" stroke-width="4"/>
+    <rect x="214" y="438" width="84" height="56" rx="6" fill="#7a4e2f" stroke="#5e3a22" stroke-width="3"/>
+    <rect x="232" y="418" width="14" height="40" rx="3" fill="#b08a5a"/>
+    <rect x="224" y="414" width="30" height="10" rx="3" fill="#6b6f73"/>
+    <path d="M258 424 L270 420 L284 468 L272 472Z" fill="#c9b48a"/>
+    <circle cx="214" cy="372" r="6" fill="#d9a441"/><circle cx="298" cy="372" r="6" fill="#d9a441"/>
+    <!-- collar -->
+    <path d="M222 350 L256 392 L290 350 L272 346 L256 366 L240 346Z" fill="#e9e1cc"/>
+    <!-- ears and face -->
+    <ellipse cx="184" cy="236" rx="11" ry="17" fill="#bf8860"/>
+    <ellipse cx="328" cy="236" rx="11" ry="17" fill="#bf8860"/>
+    <path d="M186 194 C186 146 326 146 326 194 L324 240 C322 286 292 316 256 316 C220 316 190 286 188 240Z" fill="#d0976d"/>
+    <circle cx="210" cy="262" r="15" fill="#d98c6a" opacity=".38"/>
+    <circle cx="302" cy="262" r="15" fill="#d98c6a" opacity=".38"/>
+    <g fill="#a96f4c" opacity=".55">
+      <circle cx="226" cy="252" r="1.8"/><circle cx="236" cy="256" r="1.8"/><circle cx="218" cy="258" r="1.8"/>
+      <circle cx="286" cy="252" r="1.8"/><circle cx="276" cy="256" r="1.8"/><circle cx="294" cy="258" r="1.8"/>
+    </g>
+    <!-- watchful eyes: narrow, glancing to the side -->
+    <path d="M212 228 Q226 218 242 228 Q226 238 212 228Z" fill="#f6f1e6"/>
+    <path d="M270 228 Q286 218 300 228 Q286 238 270 228Z" fill="#f6f1e6"/>
+    <circle cx="235" cy="228" r="6.5" fill="#2c4a46"/><circle cx="293" cy="228" r="6.5" fill="#2c4a46"/>
+    <circle cx="237" cy="226" r="2" fill="#fff"/><circle cx="295" cy="226" r="2" fill="#fff"/>
+    <path d="M209 226 Q226 214 244 224 M268 224 Q286 214 303 226" fill="none" stroke="#2a1d18" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M208 214 Q226 206 244 212 M268 212 Q286 206 304 214" fill="none" stroke="#3b2a24" stroke-width="5.5" stroke-linecap="round"/>
+    <!-- nose, small closed mouth -->
+    <path d="M256 234 C251 254 248 266 253 274 Q258 278 263 274" fill="none" stroke="#a96f4c" stroke-width="4" stroke-linecap="round"/>
+    <path d="M236 292 Q250 296 262 292 Q270 290 278 286" fill="none" stroke="#7a3b2e" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M222 268 Q217 280 223 292" fill="none" stroke="#a96f4c" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+    <!-- headscarf, knotted at the side -->
+    <path d="M176 188 C172 104 340 104 336 188 C334 170 300 150 256 150 C212 150 178 170 176 188Z" fill="#2f7f73"/>
+    <path d="M176 188 C200 160 230 152 256 152 C282 152 312 160 336 188 C320 170 290 162 256 162 C222 162 192 170 176 188Z" fill="#256a60"/>
+    <path d="M182 180 C180 140 222 124 256 124 C290 124 332 140 330 180" fill="none" stroke="#e9c97a" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>
+    <path d="M326 150 C346 138 366 150 360 170 C350 160 338 160 326 166Z" fill="#2f7f73"/>
+    <path d="M338 160 C352 178 350 202 340 216 C336 196 332 180 330 168Z" fill="#256a60"/>
+    <path d="M344 156 C368 172 376 198 372 220 C362 202 354 184 346 168Z" fill="#2f7f73"/>
+    <path d="M188 190 C190 178 204 170 218 170 M296 170 C312 170 322 178 324 190" fill="none" stroke="#3b2a24" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>
