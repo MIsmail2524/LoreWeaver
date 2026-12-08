@@ -541,7 +541,8 @@ def model_error_message(error: Exception) -> str:
 class App:
     def __init__(self, llm, world_path: str | Path = DEFAULT_WORLD,
                  data_dir: str | Path = DEFAULT_DATA_DIR, db_path: str | Path | None = None,
-                 quiet: bool = False, asset_dir: str | Path | None = ASSET_DIR):
+                 quiet: bool = False, asset_dir: str | Path | None = ASSET_DIR,
+                 saves_dir: str | Path | None = None):
         self.llm = llm
         self.asset_dir = Path(asset_dir) if asset_dir is not None else None
         self.world_path = str(world_path)
@@ -551,6 +552,16 @@ class App:
         self.sessions: dict[str, GameSession] = {}
         self.lock = threading.Lock()
         self.quiet = quiet
+        self.imported_saves = self.import_saves(saves_dir) if saves_dir else []
+
+    def import_saves(self, saves_dir: str | Path) -> list[str]:
+        """Add the demo save games in a folder as stored sessions (see saves.py). A save whose
+        id already exists is left alone, so play continued from a save survives a restart."""
+        from .saves import import_save, load_saves
+        if not Path(saves_dir).is_dir():
+            return []
+        return [s["id"] for s in load_saves(saves_dir)
+                if import_save(self.store, self.data_dir, s)]
 
     def info(self) -> dict:
         return {"provider": getattr(self.llm, "provider", None),

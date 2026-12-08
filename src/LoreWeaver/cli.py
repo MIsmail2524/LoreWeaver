@@ -90,7 +90,8 @@ def serve_cmd(args) -> None:
                       log_path=data_dir / "calls.jsonl", provider=args.provider)
         except (RuntimeError, ValueError) as e:
             raise SystemExit(f"{e}\nStart with --offline to try the UI without an API key.")
-    app = webapp.App(llm, world_path=args.world, data_dir=data_dir)
+    app = webapp.App(llm, world_path=args.world, data_dir=data_dir,
+                     saves_dir=args.saves or None)
     webapp.serve(app, args.host, args.port)
 
 
@@ -191,6 +192,8 @@ def main(argv=None) -> None:
     w.add_argument("--seed", type=int, default=0)
     w.add_argument("--data-dir", default="runs/web",
                    help="where the SQLite database and per-session event logs go")
+    w.add_argument("--saves", default="saves",
+                   help="folder of demo save games to import at start-up (see saves.py); '' to skip")
     w.set_defaults(func=serve_cmd)
     args = ap.parse_args(argv)
     args.func(args)

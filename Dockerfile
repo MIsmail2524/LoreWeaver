@@ -10,6 +10,7 @@ COPY src ./src
 COPY world ./world
 COPY episodes ./episodes
 COPY assets ./assets
+COPY saves ./saves
 RUN uv sync --frozen --no-dev
 
 ENV PATH="/app/.venv/bin:$PATH"
